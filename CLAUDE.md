@@ -41,7 +41,7 @@ Las hojas de captura (TRAN-ALL, UTM, CEM) usan el mismo componente `createSheet(
 
 ### ArMAPS
 
-- El catálogo es de datos: agregar una capa es agregar un objeto en `layers.js`. Mapa base en `shparro.armaps.basemap`. RGNA en ITRF2008 época 2010.0.
+- El catálogo es de datos: agregar una capa es agregar un objeto en `layers.js`. Mapa base en `shparro.armaps.basemap`; sin valor guardado sigue al tema (gris oscuro o claro de Esri). RGNA en ITRF2008 época 2010.0.
 - KMZ/KML (`files.js`) van en el pane `userFiles`, sobre los WMS. Solo vectores; GroundOverlay y NetworkLink se avisan. La opacidad global no los afecta. Plan: `docs/plan-armaps-kmz.md`.
 - Recibe relieve del CEM como capa `kind:"dem"`, con pane propio y elevación bajo el cursor.
 - Medir y Perfil van en el pane `tools` (620), con `draw.js` como trazo compartido. `measure.js` da la distancia geodésica. El perfil (`profile.js`, `profile-chart.js`, `terrain.js`) hace el alineamiento en UTM con `core/alignment.js` y toma las elevaciones de una carta 5 m que cubra la línea o del WCS del CEM por corredor. Plan: `docs/plan-armaps-perfil.md`.

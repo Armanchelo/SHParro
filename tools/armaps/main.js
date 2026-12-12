@@ -4,7 +4,7 @@
  */
 import { $, $$, html, raw, render, on } from "../../assets/js/core/dom.js";
 import { icon } from "../../assets/js/core/icons.js";
-import { initTheme } from "../../assets/js/core/theme.js";
+import { initTheme, onThemeChange } from "../../assets/js/core/theme.js";
 import { setStatus, toast } from "../../assets/js/core/ui.js";
 import { matchesQuery } from "../../assets/js/core/format.js";
 import { CATALOG, BASEMAPS, INEGI_WMS, INEGI_MDM61_WMS } from "./layers.js";
@@ -200,7 +200,7 @@ function syncCheckboxes(id, checked) {
 
 /* ---------- Archivos del usuario (KMZ/KML) ---------- */
 
-const accentColor = () => getComputedStyle(document.documentElement).getPropertyValue("--accent").trim() || "#3f4aa0";
+const accentColor = () => getComputedStyle(document.documentElement).getPropertyValue("--accent").trim() || "#22d3ee";
 let fileSeq = 0;
 
 function featureStyle(feature) {
@@ -631,14 +631,14 @@ function basemapPreview(basemap) {
   return basemap.url.replace("{s}", "a").replace("{z}", "5").replace("{x}", "6").replace("{y}", "13");
 }
 
-function setBasemap(id) {
+function setBasemap(id, { save = true } = {}) {
   const basemap = BASEMAPS.find(item => item.id === id) || BASEMAPS[0];
   if (activeBase) map.removeLayer(activeBase.leaflet);
   activeBase = { id: basemap.id, leaflet: L.tileLayer(basemap.url, basemap.options).addTo(map) };
   activeBase.leaflet.bringToBack();
   $$("[data-basemap]").forEach(button => button.setAttribute("aria-checked", String(button.dataset.basemap === basemap.id)));
   $("#toggleBasemap").title = `Mapa base: ${basemap.label}`;
-  try { localStorage.setItem("shparro.armaps.basemap", basemap.id); } catch { /* storage blocked */ }
+  if (save) try { localStorage.setItem("shparro.armaps.basemap", basemap.id); } catch { /* storage blocked */ }
 }
 
 function setBasemapMenu(open) {
@@ -718,7 +718,7 @@ $("#locate").addEventListener("click", () => {
     button.classList.add("is-active");
     button.removeAttribute("aria-busy");
     const latLng = [position.coords.latitude, position.coords.longitude];
-    const color = getComputedStyle(document.documentElement).getPropertyValue("--accent").trim() || "#3f4aa0";
+    const color = getComputedStyle(document.documentElement).getPropertyValue("--accent").trim() || "#22d3ee";
     locationLayers.forEach(layer => map.removeLayer(layer));
     locationLayers = [
       L.circle(latLng, { radius: position.coords.accuracy, color, fillColor: color, fillOpacity: 0.12, weight: 1 }).addTo(map),
@@ -802,7 +802,14 @@ renderCatalog();
 renderActive();
 let storedBasemap = null;
 try { storedBasemap = localStorage.getItem("shparro.armaps.basemap"); } catch { /* storage blocked */ }
-setBasemap(storedBasemap || "streets");
+// Sin elección guardada, el mapa base sigue al tema (gris oscuro o claro de Esri) y no se guarda.
+const themeBasemap = () => document.documentElement.dataset.theme === "light" ? "light" : "dark";
+if (storedBasemap) setBasemap(storedBasemap);
+else {
+  setBasemap(themeBasemap(), { save: false });
+  const stopFollowing = onThemeChange(() => setBasemap(themeBasemap(), { save: false }));
+  on($("#basemapMenu"), "click", "[data-basemap]", () => stopFollowing());
+}
 showCoordinates(map.getCenter());
 syncStationLabels();
 loadMdm61();

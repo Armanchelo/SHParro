@@ -9,11 +9,11 @@ Rama: `rediseno-hud`, con un commit por fase. Al terminar cada fase, su texto se
 Se actualiza tras cada paso. Lo marcado `[x]` ya está en disco; lo que no tiene commit se ve con `git status`.
 
 - [x] Fase 1: tokens y tipografía (ver nota en Fases)
-- [x] Fase 2 · [x] Fase 3 · [ ] Fase 4 · [ ] Fase 5 · [ ] Fase 6 · [ ] Fase 7
+- [x] Fase 2 · [x] Fase 3 · [x] Fase 4 · [ ] Fase 5 · [ ] Fase 6 · [ ] Fase 7
 
-Siguiente paso: fase 4 (ArMAPS).
+Siguiente paso: fase 5 (Cielo GNSS).
 
-Colores viejos fijos en código, para su fase: `tools/armaps/draw.js` (trazo por omisión `#3f4aa0`, fase 4) y la hoja de impresión de `tools/tran-all/report.js` (paleta marfil e índigo, fase 6).
+Colores viejos fijos en código, para su fase: la hoja de impresión de `tools/tran-all/report.js` (paleta marfil e índigo, fase 6).
 
 ## Objetivo
 
@@ -68,12 +68,7 @@ Hecha, en `shell.css` e `index.html`. Brújula en línea (SVG inline con `curren
 
 ### Fase 4: ArMAPS
 
-- Mapa base según el tema, sin pisar la elección guardada.
-- Revisar las capas principales de INEGI (curvas, toponimia, cuadrículas) sobre el gris oscuro de Esri. Si no se leen, te lo planteo antes de tocar la decisión del mapa base según el tema.
-- Panel de capas, tarjetas de Medir y Perfil, ficha RGNA y leyenda con el nuevo estilo. `--glass` se mantiene solo sobre el mapa, más oscuro y con borde fino.
-- **Retícula** como cursor del mapa mientras se mide o se traza el perfil.
-- Lectura de coordenadas abajo a la derecha con estilo de instrumento: rótulo técnico y cifras mono.
-- Perfil de terreno: rejilla y escalas con marcas, terreno en cian y los PI con el estilo nuevo. Se respetan las reglas de "Gráficas" de la guía.
+Hecha, en `main.js`, `draw.js` y `armaps.css`. Sin `shparro.armaps.basemap` guardado, el mapa base es el gris oscuro o claro de Esri según el tema, sigue los cambios de tema en vivo y no se guarda; elegir uno en el menú lo guarda y deja de seguir al tema. Trazo y archivos por omisión en cian (`#22d3ee`) en lugar del índigo viejo. Rótulos de grupo, leyenda, tarjetas de Medir y Perfil y estadísticas del perfil con rótulo técnico; distancia y estadísticas en mono tabular. Coordenadas con el CRS como rótulo a la izquierda y esquinas rectas. Cursor de retícula cian con halo oscuro al medir o trazar. El perfil ya tenía rejilla mayor/menor, terreno en `--accent` y PI rayados: solo cambió la tipografía. Sobre el gris oscuro se leen carreteras, localidades y agua de INEGI; las curvas del Mapa Digital v6.1 solo cargan en JARVIS (prueba manual en `../PENDING.md`). Revisado a 1280 y 390 px en los dos temas, con Medir, Perfil (CEM 15 m) y la ficha RGNA, sin desbordes.
 
 ### Fase 5: Cielo GNSS "centro de control"
 

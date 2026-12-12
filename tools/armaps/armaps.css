@@ -95,7 +95,7 @@ body { overflow: hidden; }
 
 .am-active { display: grid; gap: var(--sp-2); padding-bottom: var(--sp-4); border-bottom: 1px solid var(--border); }
 .am-active__head { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-2); }
-.am-active__head h3 { color: var(--text-3); font-size: var(--fs-xs); letter-spacing: .06em; text-transform: uppercase; }
+.am-active__head h3 { color: var(--text-3); font-size: var(--label-size); font-weight: var(--label-weight); letter-spacing: var(--label-tracking); text-transform: uppercase; }
 .am-opacity { display: flex; align-items: center; gap: var(--sp-2); color: var(--text-3); font-size: var(--fs-xs); }
 .am-opacity input { width: 110px; }
 .am-active__list { display: grid; gap: 4px; list-style: none; }
@@ -149,7 +149,7 @@ body { overflow: hidden; }
 /* ---------- RGNA station results (layer search) ---------- */
 
 .am-stations { display: grid; gap: var(--sp-2); padding-bottom: var(--sp-4); border-bottom: 1px solid var(--border); }
-.am-stations h3 { color: var(--text-3); font-size: var(--fs-xs); letter-spacing: .06em; text-transform: uppercase; }
+.am-stations h3 { color: var(--text-3); font-size: var(--label-size); font-weight: var(--label-weight); letter-spacing: var(--label-tracking); text-transform: uppercase; }
 .am-station-result { grid-template-columns: 18px auto minmax(0, 1fr); align-items: center; column-gap: var(--sp-2); }
 .am-station-result span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
@@ -202,6 +202,7 @@ body { overflow: hidden; }
   font-size: var(--fs-xs);
 }
 .am-legend__head { display: flex; flex-wrap: wrap; align-items: center; gap: 4px var(--sp-2); }
+.am-legend__head strong { color: var(--text-2); font-size: var(--label-size); font-weight: var(--label-weight); letter-spacing: var(--label-tracking); text-transform: uppercase; }
 .am-legend__items { display: flex; flex-wrap: wrap; gap: 4px var(--sp-3); list-style: none; color: var(--text-2); }
 .am-legend__items li { display: flex; align-items: center; gap: 4px; }
 .am-legend__items .am-station-shape { width: 14px; height: 14px; }
@@ -367,7 +368,7 @@ button.am-control:not(.am-glass) { border: 0; background: transparent; }
 }
 .am-basemap-option:hover { background: var(--surface-3); }
 .am-basemap-option[aria-checked="true"] { border-color: var(--accent); color: var(--accent-text); }
-.am-basemap-option img { width: 100%; height: 52px; border-radius: 6px; object-fit: cover; background: var(--surface-3); }
+.am-basemap-option img { width: 100%; height: 52px; border-radius: var(--r-sm); object-fit: cover; background: var(--surface-3); }
 
 /* ---------- Coordinates ---------- */
 
@@ -379,12 +380,13 @@ button.am-control:not(.am-glass) { border: 0; background: transparent; }
   display: flex;
   align-items: center;
   gap: var(--sp-2);
-  padding: 5px 12px;
-  border-radius: var(--r-full);
+  padding: 5px 10px;
+  border-radius: var(--r-sm);
   font-size: var(--fs-xs);
+  font-variant-numeric: tabular-nums;
   pointer-events: none;
 }
-.am-coords__crs { color: var(--text-3); }
+.am-coords__crs { order: -1; padding-right: var(--sp-2); border-right: 1px solid var(--border); color: var(--text-3); font-size: var(--label-size); font-weight: var(--label-weight); letter-spacing: var(--label-tracking); text-transform: uppercase; }
 
 /* ---------- Leaflet integration ---------- */
 
@@ -466,8 +468,11 @@ button.am-control:not(.am-glass) { border: 0; background: transparent; }
 
 .am-control[aria-pressed="true"] { background: var(--accent-soft); color: var(--accent-text); }
 
+/* Retícula cian con halo oscuro: se lee sobre mapa claro, oscuro o satélite. */
 .am-drawing.leaflet-container,
-.am-drawing .leaflet-interactive { cursor: crosshair; }
+.am-drawing .leaflet-interactive {
+  cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' fill='none'%3E%3Cg stroke='%230a0e13' stroke-width='4'%3E%3Cpath d='M16 2v9M16 21v9M2 16h9M21 16h9'/%3E%3Ccircle cx='16' cy='16' r='5'/%3E%3C/g%3E%3Cg stroke='%2322d3ee' stroke-width='2'%3E%3Cpath d='M16 2v9M16 21v9M2 16h9M21 16h9'/%3E%3Ccircle cx='16' cy='16' r='5'/%3E%3C/g%3E%3C/svg%3E") 16 16, crosshair;
+}
 /* While drawing, other layers must not steal the click (file popups, RGNA stations). */
 .am-drawing .leaflet-interactive:not(.leaflet-tools-pane *) { pointer-events: none; }
 
@@ -507,10 +512,10 @@ button.am-control:not(.am-glass) { border: 0; background: transparent; }
   transform: translateX(-50%);
 }
 .am-tool__head { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-2); }
-.am-tool__title { display: flex; align-items: center; gap: var(--sp-2); font-size: var(--fs-sm); font-weight: 650; }
+.am-tool__title { display: flex; align-items: center; gap: var(--sp-2); font-size: var(--fs-xs); font-weight: var(--label-weight); letter-spacing: var(--label-tracking); text-transform: uppercase; }
 .am-tool__title .sp-icon { width: 16px; height: 16px; color: var(--accent-text); }
 .am-tool__metric { display: grid; gap: 2px; }
-.am-tool__value { font-size: var(--fs-xl); font-weight: 650; line-height: 1.2; }
+.am-tool__value { font: 600 var(--fs-xl) / 1.2 var(--font-mono); font-variant-numeric: tabular-nums; }
 .am-tool__sub,
 .am-tool__hint { color: var(--text-2); font-size: var(--fs-xs); }
 .am-tool__hint { color: var(--text-3); }
@@ -573,13 +578,13 @@ button.am-control:not(.am-glass) { border: 0; background: transparent; }
 .am-profile--collapsed .am-profile__collapse .sp-icon { transform: rotate(180deg); }
 .am-profile__head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-1) var(--sp-4); padding-bottom: var(--sp-1); }
 .am-profile__title { display: flex; align-items: baseline; gap: var(--sp-2); }
-.am-profile__title h2 { display: flex; align-items: center; gap: var(--sp-2); font-size: var(--fs-sm); font-weight: 650; }
+.am-profile__title h2 { display: flex; align-items: center; gap: var(--sp-2); font-size: var(--fs-xs); font-weight: var(--label-weight); letter-spacing: var(--label-tracking); text-transform: uppercase; }
 .am-profile__title .sp-icon { width: 16px; height: 16px; color: var(--accent-text); }
 .am-profile__source { color: var(--text-3); font-size: var(--fs-xs); }
 .am-profile__stats { display: flex; flex-wrap: wrap; gap: 2px var(--sp-4); }
 .am-profile__stat { display: grid; }
-.am-profile__stat dt { color: var(--text-3); font-size: var(--fs-2xs); }
-.am-profile__stat dd { font-size: var(--fs-xs); font-weight: 600; }
+.am-profile__stat dt { color: var(--text-3); font-size: var(--fs-2xs); letter-spacing: .08em; text-transform: uppercase; }
+.am-profile__stat dd { font: 600 var(--fs-xs) / 1.3 var(--font-mono); font-variant-numeric: tabular-nums; }
 .am-profile__msg { flex-basis: 100%; font-size: var(--fs-xs); }
 .am-profile__actions { display: flex; align-items: center; gap: var(--sp-2); margin-left: auto; }
 .am-profile__chart { position: relative; overflow-x: hidden; overflow-y: auto; }

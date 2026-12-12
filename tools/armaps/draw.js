@@ -15,7 +15,7 @@
 const SAME_POINT_PX = 6;
 const HOVER = window.matchMedia("(hover: hover)"); // sin puntero fino (táctil): sin línea elástica
 
-export function createDrawer(map, { pane = "tools", color = "#3f4aa0", onChange = () => {}, onPointer = () => {} } = {}) {
+export function createDrawer(map, { pane = "tools", color = "#22d3ee", onChange = () => {}, onPointer = () => {} } = {}) {
   let points = [];
   let drawing = false;
   let handles = [];

@@ -73,6 +73,7 @@ El tema **oscuro es el predeterminado** (sin preferencia guardada). `auto` sigue
 - Profundidad con líneas de 1 px, no con sombras: `--shadow-sm` es invisible (`0 0 #0000`); `--shadow-md` en flotantes, `--shadow-lg` en diálogos y toasts.
 - `--glow` (brillo cian tenue) para lo activo; `--focus-ring` (2 px cian + brillo) para el foco.
 - Translucidez sólo sobre el mapa (`--glass` en ArMAPS).
+- Mientras se traza sobre el mapa (Medir, Perfil), el cursor es una retícula cian con halo oscuro (`.am-drawing` en `armaps.css`).
 - Lo activo en una lista (barra lateral, paleta) se marca con fondo `--accent-soft` y una barra cian de 2 px a la izquierda (`inset 2px 0 0 var(--accent)`).
 - Marca: brújula en SVG con `currentColor` (`index.html`) y `assets/favicon.svg` sobre fondo `#0a0e13`; "SHPARRO" en Michroma, mayúsculas, `letter-spacing: .14em`.
 
