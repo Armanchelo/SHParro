@@ -11,6 +11,9 @@ Inventario de lo que cada herramienta debe seguir haciendo después de cualquier
 - [ ] Sin preferencia guardada (`shparro.theme`) abre en oscuro; claro, oscuro y "auto" (sigue al sistema) se respetan y se propagan a la herramienta abierta.
 - [ ] Los títulos se ven en Michroma (sin negrita falsa) y no desbordan a 390 px.
 - [ ] Botones, pestañas, insignias y encabezados de tabla con el estilo nuevo no recortan su texto a 390 px.
+- [ ] La brújula del logotipo y el favicon se ven en los dos temas y con la barra lateral plegada.
+- [ ] Portada en celdas: bordes de 1 px sin huecos ni dobles líneas a 1280 y 390 px; la última fila incompleta queda limpia.
+- [ ] Paleta `Ctrl K` y cajón móvil: el elemento activo lleva la barra cian.
 - [ ] Abrir la herramienta en una pestaña nueva.
 - [ ] Dentro de JARVIS aparece "Volver a JARVIS" en la barra lateral; fuera de JARVIS, no.
 - [ ] El monitor del cuarto de JARVIS lista todas las herramientas con su icono SVG.

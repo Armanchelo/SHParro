@@ -9,9 +9,9 @@ Rama: `rediseno-hud`, con un commit por fase. Al terminar cada fase, su texto se
 Se actualiza tras cada paso. Lo marcado `[x]` ya está en disco; lo que no tiene commit se ve con `git status`.
 
 - [x] Fase 1: tokens y tipografía (ver nota en Fases)
-- [x] Fase 2 · [ ] Fase 3 · [ ] Fase 4 · [ ] Fase 5 · [ ] Fase 6 · [ ] Fase 7
+- [x] Fase 2 · [x] Fase 3 · [ ] Fase 4 · [ ] Fase 5 · [ ] Fase 6 · [ ] Fase 7
 
-Siguiente paso: fase 3. Alto: el dueño elige entre 2 o 3 propuestas de logotipo.
+Siguiente paso: fase 4 (ArMAPS).
 
 Colores viejos fijos en código, para su fase: `tools/armaps/draw.js` (trazo por omisión `#3f4aa0`, fase 4) y la hoja de impresión de `tools/tran-all/report.js` (paleta marfil e índigo, fase 6).
 
@@ -33,7 +33,7 @@ El cambio es visual: no se toca la lógica de ninguna herramienta.
 | Movimiento | **Sutil**: transiciones cortas, brillo cian tenue en el foco y en lo activo, sin animaciones en reposo. Se respeta `prefers-reduced-motion`. |
 | Fondo oscuro | **Carbón azulado liso** (del orden de `#0a0e13`), sin cuadrícula de fondo. |
 | Mapa base de ArMAPS | **Según el tema**: Esri gris oscuro o gris claro mientras el usuario no haya elegido uno. Si lo eligió (`shparro.armaps.basemap`), se respeta. |
-| Marca | **Logotipo nuevo**: "SHPARRO" con la letra ancha y un símbolo sencillo (retícula o brújula). El favicon va a juego. |
+| Marca | **Logotipo nuevo**: "SHPARRO" en Michroma con una **brújula** (aguja norte llena, sur hueca y marcas este-oeste), elegida sobre la retícula y el vértice geodésico. El favicon va a juego. |
 | Cielo GNSS | Pasa a **"centro de control"** (referencias Sky GNSS): globo protagonista, paneles alrededor y el mismo sistema de tokens. |
 | Alcance | Todo SHParro, por fases. **JARVIS no entra**; si el resultado gusta, se anota en `../PENDING.md`. |
 
@@ -64,10 +64,7 @@ Hecha, en `components.css`. Tarjetas con línea de 1 px, sin sombra y con títul
 
 ### Fase 3: shell, portada y marca
 
-- Logotipo nuevo en SVG (símbolo + "SHPARRO") y favicon a juego.
-- Barra lateral y barra superior con líneas finas y rótulos técnicos.
-- Portada en cuadrícula de celdas, como Landpage 2: cada herramienta en una celda con icono, nombre en letra ancha, descripción y estado. Las celdas se separan con bordes de 1 px.
-- Paleta `Ctrl K` y cajón móvil con el mismo estilo.
+Hecha, en `shell.css` e `index.html`. Brújula en línea (SVG inline con `currentColor`) en la barra lateral y en `assets/favicon.svg` sobre fondo carbón. "SHPARRO" en mayúsculas espaciadas. Rótulos de grupo y de sección con `--label-*`. Elemento activo de la barra lateral y de la paleta con barra cian de 2 px. Icono de la barra superior y de las tarjetas con borde cian tenue. Portada en celdas con filete de 1 px (la cuadrícula pone borde arriba e izquierda; cada celda, derecha y abajo, así los huecos de la última fila quedan limpios); nombre en Michroma; al pasar el mouse, fondo `surface-2` y raya cian arriba. Título de portada en Michroma 400. El cajón móvil hereda el estilo de la barra lateral. Revisado en los dos temas a 1280 y 390 px, con paleta y cajón abiertos, sin desbordes.
 
 ### Fase 4: ArMAPS
 
