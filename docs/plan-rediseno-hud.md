@@ -9,9 +9,9 @@ Rama: `rediseno-hud`, con un commit por fase. Al terminar cada fase, su texto se
 Se actualiza tras cada paso. Lo marcado `[x]` ya está en disco; lo que no tiene commit se ve con `git status`.
 
 - [x] Fase 1: tokens y tipografía (ver nota en Fases)
-- [ ] Fase 2 · [ ] Fase 3 · [ ] Fase 4 · [ ] Fase 5 · [ ] Fase 6 · [ ] Fase 7
+- [x] Fase 2 · [ ] Fase 3 · [ ] Fase 4 · [ ] Fase 5 · [ ] Fase 6 · [ ] Fase 7
 
-Siguiente paso: fase 2, componentes compartidos.
+Siguiente paso: fase 3. Alto: el dueño elige entre 2 o 3 propuestas de logotipo.
 
 Colores viejos fijos en código, para su fase: `tools/armaps/draw.js` (trazo por omisión `#3f4aa0`, fase 4) y la hoja de impresión de `tools/tran-all/report.js` (paleta marfil e índigo, fase 6).
 
@@ -58,17 +58,9 @@ Aprobar el plan no aprueba estas elecciones de gusto. En cada una me detengo y t
 
 Hecha. `tokens.css` reescrito: paletas oscura (predeterminada) y clara con cian puro, radios de 2 a 4 px, sombras mínimas, `--glow`, `--hairline`, rótulos técnicos (`--label-*`) y `--good`/`--fair`/`--bad` globales (Cielo GNSS ya no los define y sus rellenos usan `color-mix`). Michroma en `assets/fonts/` con su OFL; títulos y marca a peso 400, sin tracking negativo ni negritas falsas. `boot.js` y `core/theme.js` usan oscuro cuando no hay preferencia guardada. `tests/contrast.test.js` verifica AA en los dos temas. Valores en la guía. La cifra grande del DOP de Cielo GNSS pasó a `--font-mono` por cambiar con el deslizador.
 
-### Fase 2: componentes compartidos
+### Fase 2: componentes compartidos ✔
 
-- `components.css` y `base.css`:
-  - Tarjetas con borde de 1 px y sin sombra; encabezado con rótulo técnico.
-  - Botones: el primario relleno en cian; los secundarios con contorno, como "Discover" de Landpage 2.
-  - Pestañas y controles segmentados con subrayado o relleno cian.
-  - Campos con borde fino y foco con brillo.
-  - Tablas con líneas finas y encabezado en rótulo técnico.
-  - Avisos, insignias y estados con los colores de estado nuevos.
-- Componente nuevo: **esquinas en escuadra** (`.sp-corners`, con pseudoelementos) para el elemento activo o seleccionado. Se documenta en la guía y en el catálogo.
-- Actualizar `docs/componentes.html` y revisar cada sección en los dos temas.
+Hecha, en `components.css`. Tarjetas con línea de 1 px, sin sombra y con título en rótulo técnico. Primario cian (con `--glow` al pasar el mouse) y secundarios con contorno. Pestañas con relleno cian y subrayado. Tablas, métricas, barra de herramientas y `.sp-eyebrow` con los tokens `--label-*`. Avisos con barra de estado y resultado con borde cian. Insignias, conteos y pasos con esquinas rectas. Componente nuevo `.sp-corners`, documentado en la guía y el catálogo. `base.css` no necesitó cambios: el foco ya sale de `--focus-ring`. Revisado en las 7 herramientas con `sp-*`, en los dos temas, a 1280 y 390 px, sin desbordes.
 
 ### Fase 3: shell, portada y marca
 

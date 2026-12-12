@@ -97,6 +97,8 @@ Reglas ya decididas (salieron de la skill `/dataviz` al hacer Cielo GNSS). Sigue
 
 Ejemplos vivos en [componentes.html](componentes.html).
 
+Estilo "instrumento de precisión": tarjetas con borde de 1 px y sin sombra, con título en rótulo técnico (mayúsculas); botón primario relleno en cian y secundarios con contorno, que se iluminan en cian al pasar el mouse; pestañas con relleno cian tenue y subrayado; encabezados de tabla, etiquetas de métricas y `.sp-eyebrow` en rótulo técnico (`--label-*`); avisos con una barra de 2 px a la izquierda en el color del estado; insignias y pasos con esquinas rectas.
+
 | Componente | Clases | Uso |
 |---|---|---|
 | Página | `.sp-page` (`--wide`), `.sp-page-header`, `.sp-eyebrow`, `.sp-lead` | Contenedor y encabezado de cada herramienta. |
@@ -113,6 +115,7 @@ Ejemplos vivos en [componentes.html](componentes.html).
 | Resultado | `.sp-result`, `.sp-result__grid`, `.sp-metric` (`--hero`), `.sp-kv` | Valores calculados o consultados. |
 | Carga de archivos | `.sp-dropzone`, `.sp-file` | Zona de arrastre o botón con `input[type=file]`. |
 | Despliegue | `.sp-disclosure` con `.sp-disclosure__chevron` | `<details>` con estilo. |
+| Esquinas en escuadra | `.sp-corners` (`--corner`, `--corner-color`) | Cuatro escuadras cian en el elemento activo o seleccionado. Usa su `::after`. Nunca como adorno. |
 | Diálogo | `confirmDialog()`, `promptDialog()` | `<dialog>` nativo con foco atrapado y `Escape`. |
 | Aviso temporal | `toast()` | Confirmaciones breves; los errores también se anuncian. No lo uses para algo que el usuario deba leer con calma. |
 

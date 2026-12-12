@@ -22,7 +22,7 @@
   justify-content: space-between;
   gap: var(--sp-4);
 }
-.sp-page-header h1 { font-size: var(--fs-3xl); letter-spacing: -.02em; }
+.sp-page-header h1 { font-size: var(--fs-3xl); }
 .sp-page-header__text { display: grid; gap: var(--sp-2); }
 
 /* Inside the shell iframe the shell toolbar already names the tool. */
@@ -31,9 +31,9 @@ html[data-embedded] .sp-page-header { display: none; }
 
 .sp-eyebrow {
   color: var(--accent-text);
-  font-size: var(--fs-2xs);
-  font-weight: 700;
-  letter-spacing: .08em;
+  font-size: var(--label-size);
+  font-weight: var(--label-weight);
+  letter-spacing: var(--label-tracking);
   text-transform: uppercase;
 }
 .sp-lead { max-width: 72ch; color: var(--text-2); font-size: var(--fs-md); }
@@ -62,6 +62,24 @@ html[data-embedded] .sp-page-header { display: none; }
   stroke-linejoin: round;
 }
 
+/* ---------- Corners (square brackets on the active or selected element) ---------- */
+
+/* Draws four 2 px brackets with one ::after; don't combine with another ::after on the same element. */
+.sp-corners { position: relative; --corner: 10px; --corner-color: var(--accent); }
+.sp-corners::after {
+  content: "";
+  position: absolute;
+  inset: -3px;
+  pointer-events: none;
+  --l: linear-gradient(var(--corner-color), var(--corner-color));
+  background:
+    var(--l) top left / var(--corner) 2px, var(--l) top left / 2px var(--corner),
+    var(--l) top right / var(--corner) 2px, var(--l) top right / 2px var(--corner),
+    var(--l) bottom left / var(--corner) 2px, var(--l) bottom left / 2px var(--corner),
+    var(--l) bottom right / var(--corner) 2px, var(--l) bottom right / 2px var(--corner);
+  background-repeat: no-repeat;
+}
+
 /* ---------- Card ---------- */
 
 .sp-card {
@@ -73,9 +91,8 @@ html[data-embedded] .sp-page-header { display: none; }
   border: 1px solid var(--border);
   border-radius: var(--r-lg);
   background: var(--surface);
-  box-shadow: var(--shadow-sm);
 }
-.sp-card--muted { background: var(--surface-2); box-shadow: none; }
+.sp-card--muted { background: var(--surface-2); }
 .sp-card--flush { padding: 0; overflow: hidden; }
 .sp-card__header {
   display: flex;
@@ -86,7 +103,7 @@ html[data-embedded] .sp-page-header { display: none; }
   min-width: 0;
 }
 .sp-card__heading { display: grid; gap: 2px; min-width: 0; }
-.sp-card__title { font-size: var(--fs-lg); }
+.sp-card__title { font-size: var(--fs-sm); letter-spacing: .06em; text-transform: uppercase; }
 .sp-card__subtitle { color: var(--text-3); font-size: var(--fs-sm); }
 .sp-card__footer {
   display: flex;
@@ -110,7 +127,7 @@ html[data-embedded] .sp-page-header { display: none; }
   padding: 0 var(--sp-4);
   border: 1px solid var(--border-strong);
   border-radius: var(--r-md);
-  background: var(--surface);
+  background: transparent;
   color: var(--text);
   font-size: var(--fs-sm);
   font-weight: 600;
@@ -120,17 +137,17 @@ html[data-embedded] .sp-page-header { display: none; }
   -webkit-tap-highlight-color: transparent;
   transition: background var(--dur-fast), border-color var(--dur-fast), color var(--dur-fast), box-shadow var(--dur-fast);
 }
-.sp-btn:hover:not(:disabled) { background: var(--surface-3); color: var(--text); }
+.sp-btn:hover:not(:disabled) { border-color: var(--accent); background: var(--accent-soft); color: var(--accent-text); }
 .sp-btn:focus-visible { outline: none; box-shadow: var(--focus-ring); }
 .sp-btn:disabled { opacity: .45; }
 .sp-btn .sp-icon { width: 16px; height: 16px; }
 .sp-btn[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); color: var(--accent-text); }
 
 .sp-btn--primary { border-color: var(--accent); background: var(--accent); color: var(--text-on-accent); }
-.sp-btn--primary:hover:not(:disabled) { border-color: var(--accent-hover); background: var(--accent-hover); color: var(--text-on-accent); }
+.sp-btn--primary:hover:not(:disabled) { border-color: var(--accent-hover); background: var(--accent-hover); color: var(--text-on-accent); box-shadow: var(--glow); }
 
 .sp-btn--ghost { border-color: transparent; background: transparent; color: var(--text-2); }
-.sp-btn--ghost:hover:not(:disabled) { background: var(--surface-3); }
+.sp-btn--ghost:hover:not(:disabled) { border-color: transparent; background: var(--surface-3); color: var(--text); }
 
 .sp-btn--danger { color: var(--danger); }
 .sp-btn--danger:hover:not(:disabled) { border-color: var(--danger); background: var(--danger-soft); color: var(--danger); }
@@ -206,10 +223,11 @@ input[type="checkbox"], input[type="radio"], input[type="range"], progress { acc
   gap: 2px;
   width: fit-content;
   max-width: 100%;
-  padding: 3px;
+  padding: 2px;
   overflow-x: auto;
+  border: 1px solid var(--border);
   border-radius: var(--r-md);
-  background: var(--surface-3);
+  background: var(--surface-2);
 }
 .sp-tabs--fill { width: 100%; }
 .sp-tabs--fill .sp-tab { flex: 1; }
@@ -222,7 +240,7 @@ input[type="checkbox"], input[type="radio"], input[type="range"], progress { acc
   height: 32px;
   padding: 0 var(--sp-3);
   border: 0;
-  border-radius: 7px;
+  border-radius: var(--r-sm);
   background: transparent;
   color: var(--text-2);
   font-size: var(--fs-sm);
@@ -233,7 +251,7 @@ input[type="checkbox"], input[type="radio"], input[type="range"], progress { acc
 .sp-tab:hover { color: var(--text); }
 .sp-tab:focus-visible { outline: none; box-shadow: var(--focus-ring); }
 .sp-tab[aria-selected="true"],
-.sp-tab[aria-pressed="true"] { background: var(--surface); color: var(--text); box-shadow: var(--shadow-sm); }
+.sp-tab[aria-pressed="true"] { background: var(--accent-soft); color: var(--accent-text); box-shadow: inset 0 -2px 0 var(--accent); }
 .sp-tab .sp-icon { width: 15px; height: 15px; }
 
 /* ---------- Badge ---------- */
@@ -245,7 +263,7 @@ input[type="checkbox"], input[type="radio"], input[type="range"], progress { acc
   gap: 5px;
   height: 22px;
   padding: 0 8px;
-  border-radius: var(--r-full);
+  border-radius: var(--r-sm);
   background: var(--surface-3);
   color: var(--text-2);
   font-size: var(--fs-2xs);
@@ -264,7 +282,7 @@ input[type="checkbox"], input[type="radio"], input[type="range"], progress { acc
   min-width: 20px;
   height: 20px;
   padding: 0 6px;
-  border-radius: var(--r-full);
+  border-radius: var(--r-sm);
   background: var(--surface-3);
   color: var(--text-2);
   font-family: var(--font-sans);
@@ -282,15 +300,16 @@ input[type="checkbox"], input[type="radio"], input[type="range"], progress { acc
   padding: var(--sp-3) var(--sp-4);
   border-radius: var(--r-md);
   background: var(--accent-soft);
+  box-shadow: inset 2px 0 0 var(--accent);
   color: var(--text);
   font-size: var(--fs-sm);
 }
 .sp-notice > .sp-icon { width: 18px; height: 18px; margin-top: 1px; color: var(--accent-text); }
-.sp-notice--success { background: var(--success-soft); }
+.sp-notice--success { background: var(--success-soft); box-shadow: inset 2px 0 0 var(--success); }
 .sp-notice--success > .sp-icon { color: var(--success); }
-.sp-notice--warning { background: var(--warning-soft); }
+.sp-notice--warning { background: var(--warning-soft); box-shadow: inset 2px 0 0 var(--warning); }
 .sp-notice--warning > .sp-icon { color: var(--warning); }
-.sp-notice--danger { background: var(--danger-soft); }
+.sp-notice--danger { background: var(--danger-soft); box-shadow: inset 2px 0 0 var(--danger); }
 .sp-notice--danger > .sp-icon { color: var(--danger); }
 .sp-notice__body { display: grid; gap: 2px; min-width: 0; overflow-wrap: anywhere; }
 .sp-notice__title { font-weight: 650; }
@@ -344,8 +363,10 @@ input[type="checkbox"], input[type="radio"], input[type="range"], progress { acc
   border-bottom: 1px solid var(--border);
   background: var(--surface-2);
   color: var(--text-2);
-  font-size: var(--fs-xs);
-  font-weight: 650;
+  font-size: var(--label-size);
+  font-weight: var(--label-weight);
+  letter-spacing: var(--label-tracking);
+  text-transform: uppercase;
   text-align: left;
   white-space: nowrap;
 }
@@ -389,19 +410,20 @@ input[type="checkbox"], input[type="radio"], input[type="range"], progress { acc
   display: grid;
   gap: var(--sp-3);
   padding: var(--sp-4);
+  border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent);
   border-radius: var(--r-md);
   background: var(--accent-soft);
 }
 .sp-result__grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: var(--sp-3) var(--sp-4); }
 .sp-metric { display: grid; gap: 2px; min-width: 0; }
-.sp-metric__label { color: var(--text-2); font-size: var(--fs-xs); font-weight: 600; }
+.sp-metric__label { color: var(--text-2); font-size: var(--label-size); font-weight: var(--label-weight); letter-spacing: var(--label-tracking); text-transform: uppercase; }
 .sp-metric__value { color: var(--text); font-family: var(--font-mono); font-size: var(--fs-lg); font-weight: 600; overflow-wrap: anywhere; }
 .sp-metric--hero .sp-metric__value { font-family: var(--font-display); font-size: var(--fs-3xl); font-weight: 400; letter-spacing: 0; }
 
 /* ---------- Toolbar ---------- */
 
 .sp-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2); min-width: 0; }
-.sp-toolbar__label { color: var(--text-3); font-size: var(--fs-xs); font-weight: 650; }
+.sp-toolbar__label { color: var(--text-3); font-size: var(--label-size); font-weight: var(--label-weight); letter-spacing: var(--label-tracking); text-transform: uppercase; }
 .sp-divider-v { align-self: stretch; width: 1px; margin: 4px var(--sp-1); background: var(--border); }
 
 /* ---------- Steps ---------- */
@@ -414,7 +436,7 @@ input[type="checkbox"], input[type="radio"], input[type="range"], progress { acc
   gap: var(--sp-2);
   padding: 5px 14px 5px 5px;
   border: 1px solid var(--border);
-  border-radius: var(--r-full);
+  border-radius: var(--r-sm);
   background: var(--surface);
   color: var(--text-3);
   font-size: var(--fs-sm);

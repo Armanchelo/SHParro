@@ -10,6 +10,7 @@ Inventario de lo que cada herramienta debe seguir haciendo después de cualquier
 - [ ] Indicador de conexión online/offline que cambia en vivo.
 - [ ] Sin preferencia guardada (`shparro.theme`) abre en oscuro; claro, oscuro y "auto" (sigue al sistema) se respetan y se propagan a la herramienta abierta.
 - [ ] Los títulos se ven en Michroma (sin negrita falsa) y no desbordan a 390 px.
+- [ ] Botones, pestañas, insignias y encabezados de tabla con el estilo nuevo no recortan su texto a 390 px.
 - [ ] Abrir la herramienta en una pestaña nueva.
 - [ ] Dentro de JARVIS aparece "Volver a JARVIS" en la barra lateral; fuera de JARVIS, no.
 - [ ] El monitor del cuarto de JARVIS lista todas las herramientas con su icono SVG.
