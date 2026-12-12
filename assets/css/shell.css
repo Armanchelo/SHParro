@@ -188,21 +188,21 @@ body { overflow: hidden; }
 .shell-recent { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
 .shell-recent .sp-btn .sp-icon { color: var(--accent-text); }
 
-.tool-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr)); border-top: 1px solid var(--border); border-left: 1px solid var(--border); }
+/* Filete de 1 px: las sombras vecinas se solapan en el hueco de 1 px y una celda vacía no dibuja nada. */
+.tool-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr)); gap: 1px; padding: 1px; }
 .tool-card {
   display: grid;
   grid-template-columns: 44px minmax(0, 1fr);
   gap: var(--sp-2) var(--sp-4);
   position: relative;
   padding: var(--sp-5) var(--sp-4);
-  border-right: 1px solid var(--border);
-  border-bottom: 1px solid var(--border);
   background: var(--surface);
   color: var(--text);
   text-decoration: none;
+  box-shadow: 0 0 0 1px var(--border);
   transition: background var(--dur-fast), box-shadow var(--dur-fast);
 }
-.tool-card:hover { background: var(--surface-2); color: var(--text); box-shadow: inset 0 2px 0 var(--accent); }
+.tool-card:hover { background: var(--surface-2); color: var(--text); box-shadow: 0 0 0 1px var(--border), inset 0 2px 0 var(--accent); }
 .tool-card:focus-visible { z-index: 1; outline: none; box-shadow: var(--focus-ring); }
 .tool-card__icon {
   display: grid;

@@ -64,7 +64,7 @@ Hecha, en `components.css`. Tarjetas con línea de 1 px, sin sombra y con títul
 
 ### Fase 3: shell, portada y marca
 
-Hecha, en `shell.css` e `index.html`. Brújula en línea (SVG inline con `currentColor`) en la barra lateral y en `assets/favicon.svg` sobre fondo carbón. "SHPARRO" en mayúsculas espaciadas. Rótulos de grupo y de sección con `--label-*`. Elemento activo de la barra lateral y de la paleta con barra cian de 2 px. Icono de la barra superior y de las tarjetas con borde cian tenue. Portada en celdas con filete de 1 px (la cuadrícula pone borde arriba e izquierda; cada celda, derecha y abajo, así los huecos de la última fila quedan limpios); nombre en Michroma; al pasar el mouse, fondo `surface-2` y raya cian arriba. Título de portada en Michroma 400. El cajón móvil hereda el estilo de la barra lateral. Revisado en los dos temas a 1280 y 390 px, con paleta y cajón abiertos, sin desbordes.
+Hecha, en `shell.css` e `index.html`. Brújula en línea (SVG inline con `currentColor`) en la barra lateral y en `assets/favicon.svg` sobre fondo carbón. "SHPARRO" en mayúsculas espaciadas. Rótulos de grupo y de sección con `--label-*`. Elemento activo de la barra lateral y de la paleta con barra cian de 2 px. Icono de la barra superior y de las tarjetas con borde cian tenue. Portada en celdas con filete de 1 px (cada celda lleva `box-shadow: 0 0 0 1px` y la cuadrícula `gap: 1px`, así las sombras vecinas forman una sola línea y los huecos de la última fila quedan limpios); nombre en Michroma; al pasar el mouse, fondo `surface-2` y raya cian arriba. Título de portada en Michroma 400. El cajón móvil hereda el estilo de la barra lateral. Revisado en los dos temas a 1280 y 390 px, con paleta y cajón abiertos, sin desbordes.
 
 ### Fase 4: ArMAPS
 
