@@ -42,28 +42,36 @@ Reglas:
 
 ### Color
 
+El tema **oscuro es el predeterminado** (sin preferencia guardada). `auto` sigue al sistema.
+
 | Token | Uso | Claro | Oscuro |
 |---|---|---|---|
-| `--bg`, `--bg-subtle` | Fondo de página, barra lateral | `#f3efe8`, `#ebe5dc` | `#141519`, `#1a1b20` |
-| `--surface`, `--surface-2`, `--surface-3` | Tarjetas, superficies secundarias, controles hundidos | `#fffdf9`, `#f8f4ee`, `#efe9e0` | `#1f2026`, `#25262d`, `#2d2e36` |
-| `--text`, `--text-2`, `--text-3` | Texto principal, secundario, terciario | `#22242a`, `#4f525a`, `#62656d` | `#edece8`, `#c2c1bb`, `#9e9d98` |
-| `--border`, `--border-strong` | Separadores, bordes de control | `#e0d8cc`, `#c9bfb1` | `#32333b`, `#464751` |
-| `--accent`, `--accent-soft`, `--accent-text` | Acción principal, selección, foco | `#3f4aa0`, `#e8eaf7`, `#36408f` | `#8e98ea`, `#272a46`, `#aeb5f4` |
-| `--success`, `--warning`, `--danger` (+ `-soft`) | Estados | `#2c6a48`, `#855700`, `#b42a22` | `#74c79a`, `#e6b65c`, `#f2948b` |
+| `--bg`, `--bg-subtle` | Fondo de página, barra lateral | `#eef2f5`, `#e6ebef` | `#0a0e13`, `#0d1218` |
+| `--surface`, `--surface-2`, `--surface-3` | Tarjetas, superficies secundarias, controles hundidos | `#fbfcfd`, `#f3f6f8`, `#e9eef2` | `#10161d`, `#151c24`, `#1b232d` |
+| `--text`, `--text-2`, `--text-3` | Texto principal, secundario, terciario | `#0f1720`, `#38444f`, `#56626e` | `#e6edf3`, `#a9b4bf`, `#8a97a4` |
+| `--border`, `--hairline` | Separadores y rejillas (decorativos) | `#d6dde3`, negro 10 % | `#222b35`, blanco 10 % |
+| `--border-strong` | Bordes de control (≥ 3:1) | `#7f8c98` | `#5d6a78` |
+| `--accent`, `--accent-soft`, `--accent-text` | Cian: acción principal, selección, foco | `#0e7490`, `#e0f2f6`, `#0b6577` | `#22d3ee`, `#0c2a31`, `#5fe0f2` |
+| `--success`, `--warning`, `--danger` (+ `-soft`) | Estados, siempre con icono + texto | `#0f7b57`, `#946000`, `#d1242f` | `#4fd48b`, `#f5c542`, `#ff6b6b` |
+| `--good`, `--fair`, `--bad` | Estado en gráficas (mismos tonos) | igual que los estados | igual que los estados |
 
-Todas las combinaciones de texto sobre fondo usadas por los componentes superan 4.5:1 (WCAG AA) en ambos temas. Si agregas un token, verifica su contraste con los fondos donde aparecerá.
+`tests/contrast.test.js` verifica AA en los dos temas: 4.5:1 para texto y 3:1 para bordes de control, acento y colores de gráfica. Si agregas o cambias un token de color, agrégalo ahí y corre `node --test tests/`. En claro, el cian brillante nunca lleva texto; para eso está `--accent-text`. En daltonismo, el rojo y el ámbar claros se confunden: por eso los estados siempre llevan icono y texto.
 
 ### Tipografía
 
-- Interfaz: `--font-sans` (Segoe UI Variable, Inter, sistema). Títulos: `--font-display`.
+- Interfaz: `--font-sans` (Segoe UI Variable, Inter, sistema).
+- Títulos y valores fijos: `--font-display` = **Michroma** (`assets/fonts/`, OFL). Tiene un solo peso: úsala a 400 y con `letter-spacing` ≥ 0. `font-synthesis-weight: none` impide negritas falsas.
+- Lecturas que cambian en vivo (cursor, deslizador, tracker): siempre `--font-mono`, nunca Michroma.
+- Rótulos técnicos: mayúsculas con `--label-size`, `--label-tracking` y `--label-weight`.
 - Coordenadas, números y claves: `--font-mono` con `font-variant-numeric: tabular-nums`.
 - Escala: `--fs-2xs` 11 px · `--fs-xs` 12 · `--fs-sm` 13 · `--fs-md` 14 (base) · `--fs-lg` 16 · `--fs-xl` 20 · `--fs-2xl` 26 · `--fs-3xl` fluida.
 
 ### Espacio, forma y profundidad
 
 - Espaciado en múltiplos de 4 px (`--sp-1` … `--sp-12`).
-- Radios: `--r-sm` 6 · `--r-md` 10 (controles) · `--r-lg` 14 (tarjetas) · `--r-xl` 20 (diálogos, paneles).
-- Sombras: `--shadow-sm` en tarjetas, `--shadow-md` en elementos flotantes, `--shadow-lg` en diálogos y toasts.
+- Esquinas rectas: `--r-sm` 2 · `--r-md` 3 (controles) · `--r-lg` 4 (tarjetas) · `--r-xl` 4 (diálogos, paneles). `--r-full` solo para puntos y círculos.
+- Profundidad con líneas de 1 px, no con sombras: `--shadow-sm` es `none`; `--shadow-md` en flotantes, `--shadow-lg` en diálogos y toasts.
+- `--glow` (brillo cian tenue) para lo activo; `--focus-ring` (2 px cian + brillo) para el foco.
 - Translucidez sólo sobre el mapa (`--glass` en ArMAPS).
 
 ### Iconos
@@ -77,7 +85,7 @@ Reglas ya decididas (salieron de la skill `/dataviz` al hacer Cielo GNSS). Sigue
 - **SVG hecho a mano** con `html```, sin librerías de gráficas. Referencia: `tools/gnss-sky/charts.js`.
 - **Un eje por gráfica.** Dos magnitudes distintas (p. ej. PDOP y número de satélites) van en gráficas separadas, nunca con doble eje.
 - Marcas delgadas, rejilla discreta (`--hairline`), texto con las tintas de texto, no con el color de la serie.
-- **Bandas de estado siempre rotuladas** con texto (Buena/Aceptable/Mala; Tranquilo/Activo/Tormenta), no solo con color. Colores de estado: `--good`, `--fair`, `--bad`.
+- **Bandas de estado siempre rotuladas** con texto (Buena/Aceptable/Mala; Tranquilo/Activo/Tormenta), no solo con color. Colores de estado: `--good`, `--fair`, `--bad` (globales en `tokens.css`; rellenos tenues con `color-mix(in srgb, var(--good) 16%, transparent)`).
 - **Observado contra pronóstico:** sólido el observado, rayado (patrón a 45°) el pronóstico, con la etiqueta "Pronóstico →".
 - **Categorías nunca solo por color:** color + forma + etiqueta. Sistemas GNSS (`tools/gnss-sky/systems.js`): GPS `#338ced` círculo G, GLONASS `#ef5a72` triángulo R, Galileo `#d28e05` rombo E, BeiDou `#00a888` cuadrado C. Validados sobre `#0b1020`: ΔE ≥ 17 con visión normal y 6.1 con daltonismo, aceptable porque la forma también los distingue. No hace falta volver a validarlos.
 - **Interacción:** tooltip compartido al pasar el mouse o tocar (`role="status"`); un cursor vertical sigue al deslizador de tiempo.

@@ -1,50 +1,66 @@
 ﻿/*
- * SHParro design tokens.
+ * SHParro design tokens ("instrumento de precisión").
  * Every color, size and motion value used by the shell and the tools lives here.
  * Components reference tokens only; never hard-code a color outside this file.
+ * :root holds the light theme; dark (the default, see boot.js) overrides it below.
  */
+
+@font-face {
+  font-family: "Michroma";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("../fonts/michroma-latin.woff2") format("woff2"); /* OFL, see ../fonts/OFL-Michroma.txt */
+}
 
 :root {
   color-scheme: light;
+  font-synthesis-weight: none; /* Michroma has one weight: never fake a bold */
 
-  /* Surfaces: warm ivory canvas, white cards. */
-  --bg: #f3efe8;
-  --bg-subtle: #ebe5dc;
-  --surface: #fffdf9;
-  --surface-2: #f8f4ee;
-  --surface-3: #efe9e0;
-  --overlay: rgba(28, 27, 31, .42);
+  /* Surfaces: technical-drawing paper, near-white cards. */
+  --bg: #eef2f5;
+  --bg-subtle: #e6ebef;
+  --surface: #fbfcfd;
+  --surface-2: #f3f6f8;
+  --surface-3: #e9eef2;
+  --overlay: rgba(10, 14, 19, .45);
 
-  /* Text: charcoal hierarchy, all ≥ 4.5:1 on --surface and --bg. */
-  --text: #22242a;
-  --text-2: #4f525a;
-  --text-3: #62656d;
+  /* Text: all ≥ 4.5:1 on every surface (tests/contrast.test.js). */
+  --text: #0f1720;
+  --text-2: #38444f;
+  --text-3: #56626e;
   --text-on-accent: #ffffff;
 
-  /* Lines. */
-  --border: #e0d8cc;
-  --border-strong: #c9bfb1;
+  /* Lines: --border and --hairline are decorative; --border-strong is ≥ 3:1 for controls. */
+  --border: #d6dde3;
+  --border-strong: #7f8c98;
+  --hairline: rgba(15, 23, 32, .1);
 
-  /* Indigo accent. */
-  --accent: #3f4aa0;
-  --accent-hover: #343e8c;
-  --accent-soft: #e8eaf7;
-  --accent-text: #36408f;
+  /* Cyan accent. In light, bright cyan never carries text: --accent-text is the dark tone. */
+  --accent: #0e7490;
+  --accent-hover: #0b6577;
+  --accent-soft: #e0f2f6;
+  --accent-text: #0b6577;
 
-  /* Semantic states (text color, soft background). */
-  --success: #2c6a48;
-  --success-soft: #e2f0e7;
-  --warning: #855700;
-  --warning-soft: #fbf0d6;
-  --danger: #b42a22;
-  --danger-soft: #fbe8e6;
+  /* Semantic states (text color, soft background). Always paired with icon + text. */
+  --success: #0f7b57;
+  --success-soft: #e1f3ea;
+  --warning: #946000;
+  --warning-soft: #fbf1d9;
+  --danger: #d1242f;
+  --danger-soft: #fdf0f0;
+
+  /* Chart status colors (bands, marks), same hues as the states. */
+  --good: #0f7b57;
+  --fair: #946000;
+  --bad: #d1242f;
 
   /* Map overlays (ArMAPS) keep a fixed, readable glass regardless of basemap. */
-  --glass: rgba(255, 253, 249, .9);
+  --glass: rgba(251, 252, 253, .92);
 
-  /* Typography. */
+  /* Typography. Display (Michroma) only for titles and fixed values; live readouts use mono. */
   --font-sans: "Segoe UI Variable Text", "Segoe UI", Inter, system-ui, -apple-system, sans-serif;
-  --font-display: "Segoe UI Variable Display", "Segoe UI", Inter, system-ui, -apple-system, sans-serif;
+  --font-display: "Michroma", "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
   --font-mono: "Cascadia Mono", Consolas, "SFMono-Regular", Menlo, monospace;
   --fs-2xs: .6875rem;
   --fs-xs: .75rem;
@@ -57,6 +73,11 @@
   --lh-tight: 1.2;
   --lh: 1.5;
 
+  /* Technical labels: uppercase, tracked, small. */
+  --label-size: var(--fs-2xs);
+  --label-tracking: .12em;
+  --label-weight: 600;
+
   /* Spacing (4 px scale). */
   --sp-1: 4px;
   --sp-2: 8px;
@@ -68,18 +89,19 @@
   --sp-10: 40px;
   --sp-12: 48px;
 
-  /* Shape. */
-  --r-sm: 6px;
-  --r-md: 10px;
-  --r-lg: 14px;
-  --r-xl: 20px;
+  /* Shape: straight corners. --r-full only for dots and true circles. */
+  --r-sm: 2px;
+  --r-md: 3px;
+  --r-lg: 4px;
+  --r-xl: 4px;
   --r-full: 999px;
 
-  /* Elevation. */
-  --shadow-sm: 0 1px 2px rgba(34, 30, 24, .06);
-  --shadow-md: 0 2px 6px rgba(34, 30, 24, .06), 0 8px 24px rgba(34, 30, 24, .06);
-  --shadow-lg: 0 12px 40px rgba(34, 30, 24, .16), 0 2px 8px rgba(34, 30, 24, .08);
-  --focus-ring: 0 0 0 3px rgba(63, 74, 160, .32);
+  /* Elevation: minimal; structure comes from 1 px lines. */
+  --shadow-sm: none;
+  --shadow-md: 0 4px 16px rgba(10, 14, 19, .08);
+  --shadow-lg: 0 12px 32px rgba(10, 14, 19, .18);
+  --glow: 0 0 0 1px rgba(14, 116, 144, .5), 0 0 10px rgba(14, 116, 144, .16);
+  --focus-ring: 0 0 0 2px var(--accent), 0 0 10px rgba(14, 116, 144, .25);
 
   /* Controls. */
   --control-h: 36px;
@@ -99,41 +121,45 @@
   --z-dialog: 900;
   --z-toast: 1000;
 
-  /* Motion. */
+  /* Motion: short and subtle; base.css honors prefers-reduced-motion. */
   --ease: cubic-bezier(.2, .8, .2, 1);
   --dur-fast: 120ms;
   --dur: 180ms;
   --dur-slow: 280ms;
 }
 
-/* Dark theme: explicit choice, or system preference when no choice is stored. */
+/* Dark theme: the default (no stored choice), explicit choice, or "auto" on a dark system. */
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --bg: #141519;
-  --bg-subtle: #1a1b20;
-  --surface: #1f2026;
-  --surface-2: #25262d;
-  --surface-3: #2d2e36;
+  --bg: #0a0e13;
+  --bg-subtle: #0d1218;
+  --surface: #10161d;
+  --surface-2: #151c24;
+  --surface-3: #1b232d;
   --overlay: rgba(0, 0, 0, .6);
-  --text: #edece8;
-  --text-2: #c2c1bb;
-  --text-3: #9e9d98;
-  --text-on-accent: #12132a;
-  --border: #32333b;
-  --border-strong: #464751;
-  --accent: #8e98ea;
-  --accent-hover: #a5adf1;
-  --accent-soft: #272a46;
-  --accent-text: #aeb5f4;
-  --success: #74c79a;
-  --success-soft: #1b3226;
-  --warning: #e6b65c;
-  --warning-soft: #362c16;
-  --danger: #f2948b;
-  --danger-soft: #3b1f1c;
-  --glass: rgba(31, 32, 38, .9);
-  --shadow-sm: 0 1px 2px rgba(0, 0, 0, .3);
-  --shadow-md: 0 2px 6px rgba(0, 0, 0, .25), 0 8px 24px rgba(0, 0, 0, .25);
-  --shadow-lg: 0 12px 40px rgba(0, 0, 0, .5), 0 2px 8px rgba(0, 0, 0, .3);
-  --focus-ring: 0 0 0 3px rgba(142, 152, 234, .4);
+  --text: #e6edf3;
+  --text-2: #a9b4bf;
+  --text-3: #8a97a4;
+  --text-on-accent: #0a0e13;
+  --border: #222b35;
+  --border-strong: #5d6a78;
+  --hairline: rgba(255, 255, 255, .1);
+  --accent: #22d3ee;
+  --accent-hover: #67e8f9;
+  --accent-soft: #0c2a31;
+  --accent-text: #5fe0f2;
+  --success: #4fd48b;
+  --success-soft: #10291c;
+  --warning: #f5c542;
+  --warning-soft: #2e2610;
+  --danger: #ff6b6b;
+  --danger-soft: #351818;
+  --good: #4fd48b;
+  --fair: #f5c542;
+  --bad: #ff6b6b;
+  --glass: rgba(16, 22, 29, .9);
+  --shadow-md: 0 4px 16px rgba(0, 0, 0, .4);
+  --shadow-lg: 0 16px 40px rgba(0, 0, 0, .55);
+  --glow: 0 0 0 1px rgba(34, 211, 238, .6), 0 0 14px rgba(34, 211, 238, .3);
+  --focus-ring: 0 0 0 2px var(--accent), 0 0 12px rgba(34, 211, 238, .35);
 }

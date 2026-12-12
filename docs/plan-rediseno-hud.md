@@ -8,16 +8,10 @@ Rama: `rediseno-hud`, con un commit por fase. Al terminar cada fase, su texto se
 
 Se actualiza tras cada paso. Lo marcado `[x]` ya está en disco; lo que no tiene commit se ve con `git status`.
 
-- [ ] Fase 1: tokens y tipografía
-  - [ ] Script de contraste (`tests/contrast.test.js`)
-  - [ ] Opciones de cian validadas en los dos temas
-  - [ ] Comparación de fuentes en el catálogo
-  - [ ] **Alto: el dueño elige fuente y cian**
-  - [ ] `tokens.css` reescrito, tokens de estado globales, oscuro por defecto
-  - [ ] Commit de la fase 1
+- [x] Fase 1: tokens y tipografía (ver nota en Fases)
 - [ ] Fase 2 · [ ] Fase 3 · [ ] Fase 4 · [ ] Fase 5 · [ ] Fase 6 · [ ] Fase 7
 
-Siguiente paso: script de contraste.
+Siguiente paso: fase 2, componentes compartidos.
 
 ## Objetivo
 
@@ -29,10 +23,10 @@ El cambio es visual: no se toca la lógica de ninguna herramienta.
 
 | Tema | Decisión |
 |---|---|
-| Acento | **Cian**, único. Los colores de estado (éxito, advertencia, peligro) se conservan con su significado. |
+| Acento | **Cian puro** (oscuro `#22d3ee`, claro `#0e7490`; elegido sobre el cian hielo), único. Los colores de estado (éxito, advertencia, peligro) se conservan con su significado. |
 | Temas | **Oscuro por defecto** para quien no haya elegido tema. Claro con estética de plano técnico. "Auto" sigue disponible y sigue al sistema. |
 | Intensidad HUD | **Estructura + detalles útiles**: líneas finas, esquinas rectas y rótulos en mayúsculas; retícula en el mapa, esquinas en escuadra en lo activo y escalas con marcas. Ningún adorno sin función ni datos decorativos. |
-| Tipografía | **Letra ancha geométrica** (Michroma u Orbitron, licencia OFL), en woff2 incluido en el repo, solo para títulos y valores fijos. El texto y las tablas siguen con `--font-sans`. Las lecturas que cambian en vivo (coordenadas bajo el cursor, elevación al pasar el mouse, tracker del perfil) siguen en `--font-mono` con `tabular-nums`, para que no bailen. |
+| Tipografía | **Michroma** (letra ancha geométrica, licencia OFL; elegida sobre Orbitron), en woff2 incluido en el repo, solo para títulos y valores fijos. El texto y las tablas siguen con `--font-sans`. Las lecturas que cambian en vivo (coordenadas bajo el cursor, elevación al pasar el mouse, tracker del perfil) siguen en `--font-mono` con `tabular-nums`, para que no bailen. |
 | Esquinas | **Rectas, con radio de 2 a 4 px.** |
 | Movimiento | **Sutil**: transiciones cortas, brillo cian tenue en el foco y en lo activo, sin animaciones en reposo. Se respeta `prefers-reduced-motion`. |
 | Fondo oscuro | **Carbón azulado liso** (del orden de `#0a0e13`), sin cuadrícula de fondo. |
@@ -58,20 +52,9 @@ Aprobar el plan no aprueba estas elecciones de gusto. En cada una me detengo y t
 
 ## Fases
 
-### Fase 1: tokens y tipografía
+### Fase 1: tokens y tipografía ✔
 
-- Preparar en el catálogo la comparación de Michroma y Orbitron (punto de decisión 1). Con la elegida, descargar el woff2 a `assets/fonts/` con su licencia OFL y declararla con `@font-face` y `font-display: swap`.
-- Validar con `/dataviz` las opciones de cian y los colores de estado sobre los fondos nuevos de los dos temas (punto de decisión 2), porque es una paleta nueva.
-- Reescribir `tokens.css`:
-  - Paletas oscura (por defecto) y clara con el acento cian.
-  - Radios de 2 a 4 px.
-  - Sombras mínimas y un token de brillo (`--glow`) para foco y activo.
-  - Tokens de línea fina (`--hairline`).
-  - Rótulos técnicos: mayúsculas, `letter-spacing` y tamaño.
-  - `--font-display` apunta a la fuente nueva.
-- Pasar `--good`, `--fair`, `--bad` y `--hairline` de `gnss-sky.css` a `tokens.css`, para que las gráficas de todas las herramientas usen los mismos.
-- Cambiar el tema por defecto a oscuro en `boot.js` y `core/theme.js`, sin pisar una preferencia guardada.
-- Verificar el contraste AA de cada par texto-fondo con un script, y anotar los valores en la guía.
+Hecha. `tokens.css` reescrito: paletas oscura (predeterminada) y clara con cian puro, radios de 2 a 4 px, sombras mínimas, `--glow`, `--hairline`, rótulos técnicos (`--label-*`) y `--good`/`--fair`/`--bad` globales (Cielo GNSS ya no los define y sus rellenos usan `color-mix`). Michroma en `assets/fonts/` con su OFL; títulos y marca a peso 400, sin tracking negativo ni negritas falsas. `boot.js` y `core/theme.js` usan oscuro cuando no hay preferencia guardada. `tests/contrast.test.js` verifica AA en los dos temas. Valores en la guía. La cifra grande del DOP de Cielo GNSS pasó a `--font-mono` por cambiar con el deslizador.
 
 ### Fase 2: componentes compartidos
 

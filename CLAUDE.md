@@ -21,7 +21,7 @@ Herramientas web estáticas: HTML, CSS y módulos ES, sin compilación ni depend
 - `#tool=<id>` abre una herramienta; sin hash, la portada. El botón Atrás funciona.
 - Cada herramienta abierta conserva su iframe oculto y su estado al cambiar entre herramientas. "Recargar" reinicia solo la activa.
 - `Ctrl K` / `⌘K` abre la paleta también con el foco dentro de una herramienta: la shell escucha el teclado del iframe, que es del mismo origen.
-- Preferencias en `localStorage`: `shparro.theme` (`auto`, `light`, `dark`), `shparro.sidebar`, `shparro.recentTools`.
+- Preferencias en `localStorage`: `shparro.theme` (`auto`, `light`, `dark`; sin valor, oscuro), `shparro.sidebar`, `shparro.recentTools`.
 - En el iframe, las herramientas ocultan su encabezado y usan el mismo espaciado superior.
 
 ## Herramientas

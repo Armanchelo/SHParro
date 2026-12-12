@@ -41,10 +41,10 @@ body { overflow: hidden; }
   color: var(--text-on-accent);
   font-family: var(--font-display);
   font-size: var(--fs-sm);
-  font-weight: 800;
-  letter-spacing: -.02em;
+  font-weight: 400;
+  letter-spacing: 0;
 }
-.shell-brand__name { font-family: var(--font-display); font-size: var(--fs-lg); font-weight: 700; letter-spacing: -.01em; }
+.shell-brand__name { font-family: var(--font-display); font-size: var(--fs-lg); font-weight: 400; letter-spacing: .04em; }
 
 .shell-search-trigger {
   display: flex;
