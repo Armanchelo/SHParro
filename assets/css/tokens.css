@@ -97,7 +97,7 @@
   --r-full: 999px;
 
   /* Elevation: minimal; structure comes from 1 px lines. */
-  --shadow-sm: none;
+  --shadow-sm: 0 0 #0000; /* "none" would break a comma list */
   --shadow-md: 0 4px 16px rgba(10, 14, 19, .08);
   --shadow-lg: 0 12px 32px rgba(10, 14, 19, .18);
   --glow: 0 0 0 1px rgba(14, 116, 144, .5), 0 0 10px rgba(14, 116, 144, .16);

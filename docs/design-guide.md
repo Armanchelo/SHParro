@@ -70,7 +70,7 @@ El tema **oscuro es el predeterminado** (sin preferencia guardada). `auto` sigue
 
 - Espaciado en múltiplos de 4 px (`--sp-1` … `--sp-12`).
 - Esquinas rectas: `--r-sm` 2 · `--r-md` 3 (controles) · `--r-lg` 4 (tarjetas) · `--r-xl` 4 (diálogos, paneles). `--r-full` solo para puntos y círculos.
-- Profundidad con líneas de 1 px, no con sombras: `--shadow-sm` es `none`; `--shadow-md` en flotantes, `--shadow-lg` en diálogos y toasts.
+- Profundidad con líneas de 1 px, no con sombras: `--shadow-sm` es invisible (`0 0 #0000`); `--shadow-md` en flotantes, `--shadow-lg` en diálogos y toasts.
 - `--glow` (brillo cian tenue) para lo activo; `--focus-ring` (2 px cian + brillo) para el foco.
 - Translucidez sólo sobre el mapa (`--glass` en ArMAPS).
 
@@ -87,7 +87,7 @@ Reglas ya decididas (salieron de la skill `/dataviz` al hacer Cielo GNSS). Sigue
 - Marcas delgadas, rejilla discreta (`--hairline`), texto con las tintas de texto, no con el color de la serie.
 - **Bandas de estado siempre rotuladas** con texto (Buena/Aceptable/Mala; Tranquilo/Activo/Tormenta), no solo con color. Colores de estado: `--good`, `--fair`, `--bad` (globales en `tokens.css`; rellenos tenues con `color-mix(in srgb, var(--good) 16%, transparent)`).
 - **Observado contra pronóstico:** sólido el observado, rayado (patrón a 45°) el pronóstico, con la etiqueta "Pronóstico →".
-- **Categorías nunca solo por color:** color + forma + etiqueta. Sistemas GNSS (`tools/gnss-sky/systems.js`): GPS `#338ced` círculo G, GLONASS `#ef5a72` triángulo R, Galileo `#d28e05` rombo E, BeiDou `#00a888` cuadrado C. Validados sobre `#0b1020`: ΔE ≥ 17 con visión normal y 6.1 con daltonismo, aceptable porque la forma también los distingue. No hace falta volver a validarlos.
+- **Categorías nunca solo por color:** color + forma + etiqueta. Sistemas GNSS (`tools/gnss-sky/systems.js`): GPS `#338ced` círculo G, GLONASS `#ef5a72` triángulo R, Galileo `#d28e05` rombo E, BeiDou `#00a888` cuadrado C. Validados sobre `#0b1020`: ΔE ≥ 17 con visión normal y 6.1 con daltonismo, aceptable porque la forma también los distingue. No hace falta volver a validarlos. El acento cian (`#22d3ee`) queda a 16.9 ΔE de BeiDou, el más cercano; una turquesa `#2dd4bf` se descartó por quedar a 13.4 (mínimo 15).
 - **Interacción:** tooltip compartido al pasar el mouse o tocar (`role="status"`); un cursor vertical sigue al deslizador de tiempo.
 - **Accesibilidad:** el `<svg>` lleva `role="img"` y un `aria-label` con la conclusión; los datos van además en una `<table class="visually-hidden">`.
 - Ancho por `viewBox`, para que la gráfica se adapte a 390 px sin otro código.

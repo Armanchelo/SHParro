@@ -13,6 +13,8 @@ Se actualiza tras cada paso. Lo marcado `[x]` ya está en disco; lo que no tiene
 
 Siguiente paso: fase 2, componentes compartidos.
 
+Colores viejos fijos en código, para su fase: `tools/armaps/draw.js` (trazo por omisión `#3f4aa0`, fase 4) y la hoja de impresión de `tools/tran-all/report.js` (paleta marfil e índigo, fase 6).
+
 ## Objetivo
 
 Darle a SHParro una identidad visual propia, técnica y futurista, sin perder legibilidad en campo. Toma la estructura de las referencias editoriales (Landpage 1 y 2: celdas con líneas de 1 px, esquinas rectas, letra ancha) y los detalles HUD de las de transmisión (UI 1 y 3: retículas, escalas con marcas, rótulos técnicos). Las referencias están en `../References/`.
