@@ -72,7 +72,7 @@ El tema **oscuro es el predeterminado** (sin preferencia guardada). `auto` sigue
 - Esquinas rectas: `--r-sm` 2 · `--r-md` 3 (controles) · `--r-lg` 4 (tarjetas) · `--r-xl` 4 (diálogos, paneles). `--r-full` solo para puntos y círculos.
 - Profundidad con líneas de 1 px, no con sombras: `--shadow-sm` es invisible (`0 0 #0000`); `--shadow-md` en flotantes, `--shadow-lg` en diálogos y toasts.
 - `--glow` (brillo cian tenue) para lo activo; `--focus-ring` (2 px cian + brillo) para el foco.
-- Translucidez sólo sobre el mapa (`--glass` en ArMAPS).
+- Translucidez sólo sobre el mapa (`--glass` en ArMAPS) y sobre el globo de Cielo GNSS (`--glass` con desenfoque).
 - Mientras se traza sobre el mapa (Medir, Perfil), el cursor es una retícula cian con halo oscuro (`.am-drawing` en `armaps.css`).
 - Lo activo en una lista (barra lateral, paleta) se marca con fondo `--accent-soft` y una barra cian de 2 px a la izquierda (`inset 2px 0 0 var(--accent)`).
 - Marca: brújula en SVG con `currentColor` (`index.html`) y `assets/favicon.svg` sobre fondo `#0a0e13`; "SHPARRO" en Michroma, mayúsculas, `letter-spacing: .14em`.
@@ -90,7 +90,8 @@ Reglas ya decididas (salieron de la skill `/dataviz` al hacer Cielo GNSS). Sigue
 - Marcas delgadas, rejilla discreta (`--hairline`), texto con las tintas de texto, no con el color de la serie.
 - **Bandas de estado siempre rotuladas** con texto (Buena/Aceptable/Mala; Tranquilo/Activo/Tormenta), no solo con color. Colores de estado: `--good`, `--fair`, `--bad` (globales en `tokens.css`; rellenos tenues con `color-mix(in srgb, var(--good) 16%, transparent)`).
 - **Observado contra pronóstico:** sólido el observado, rayado (patrón a 45°) el pronóstico, con la etiqueta "Pronóstico →".
-- **Categorías nunca solo por color:** color + forma + etiqueta. Sistemas GNSS (`tools/gnss-sky/systems.js`): GPS `#338ced` círculo G, GLONASS `#ef5a72` triángulo R, Galileo `#d28e05` rombo E, BeiDou `#00a888` cuadrado C. Validados sobre `#0b1020`: ΔE ≥ 17 con visión normal y 6.1 con daltonismo, aceptable porque la forma también los distingue. No hace falta volver a validarlos. El acento cian (`#22d3ee`) queda a 16.9 ΔE de BeiDou, el más cercano; una turquesa `#2dd4bf` se descartó por quedar a 13.4 (mínimo 15).
+- **Categorías nunca solo por color:** color + forma + etiqueta. Sistemas GNSS (`tools/gnss-sky/systems.js`): GPS `#338ced` círculo G, GLONASS `#ef5a72` triángulo R, Galileo `#d28e05` rombo E, BeiDou `#00a888` cuadrado C. Revalidados en la fase 5 del rediseño sobre `--bg` oscuro `#0a0e13` (todos los pares): ΔE ≥ 17.2 con visión normal, 6.1 deuteranopia y 3.9 tritanopia, aceptable porque la forma también los distingue. No hace falta volver a validarlos mientras no cambie el fondo. El cian nunca es color de serie en Cielo GNSS (falla la banda de luminosidad como categórico); ahí va en la línea del PDOP, el anillo de la máscara, la atmósfera y lo seleccionado. El acento cian (`#22d3ee`) queda a 16.9 ΔE de BeiDou, el más cercano; una turquesa `#2dd4bf` se descartó por quedar a 13.4 (mínimo 15).
+- **Escalas con marcas:** eje x con línea base, marca menor cada hora y mayor cada 6 h (las rotuladas); marcas cortas en el eje y en cada valor rotulado; bisel de azimut en la vista del cielo (cada 10°, mayor cada 30°). Barras con esquinas rectas. Rótulos de los ejes en `--font-mono`.
 - **Interacción:** tooltip compartido al pasar el mouse o tocar (`role="status"`); un cursor vertical sigue al deslizador de tiempo.
 - **Accesibilidad:** el `<svg>` lleva `role="img"` y un `aria-label` con la conclusión; los datos van además en una `<table class="visually-hidden">`.
 - Ancho por `viewBox`, para que la gráfica se adapte a 390 px sin otro código.

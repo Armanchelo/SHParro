@@ -9,9 +9,9 @@ Rama: `rediseno-hud`, con un commit por fase. Al terminar cada fase, su texto se
 Se actualiza tras cada paso. Lo marcado `[x]` ya está en disco; lo que no tiene commit se ve con `git status`.
 
 - [x] Fase 1: tokens y tipografía (ver nota en Fases)
-- [x] Fase 2 · [x] Fase 3 · [x] Fase 4 · [ ] Fase 5 · [ ] Fase 6 · [ ] Fase 7
+- [x] Fase 2 · [x] Fase 3 · [x] Fase 4 · [x] Fase 5 · [ ] Fase 6 · [ ] Fase 7
 
-Siguiente paso: fase 5 (Cielo GNSS).
+Siguiente paso: fase 6 (resto de herramientas).
 
 Colores viejos fijos en código, para su fase: la hoja de impresión de `tools/tran-all/report.js` (paleta marfil e índigo, fase 6).
 
@@ -70,12 +70,9 @@ Hecha, en `shell.css` e `index.html`. Brújula en línea (SVG inline con `curren
 
 Hecha, en `main.js`, `draw.js` y `armaps.css`. Sin `shparro.armaps.basemap` guardado, el mapa base es el gris oscuro o claro de Esri según el tema, sigue los cambios de tema en vivo y no se guarda; elegir uno en el menú lo guarda y deja de seguir al tema. Trazo y archivos por omisión en cian (`#22d3ee`) en lugar del índigo viejo. Rótulos de grupo, leyenda, tarjetas de Medir y Perfil y estadísticas del perfil con rótulo técnico; distancia y estadísticas en mono tabular. Coordenadas con el CRS como rótulo a la izquierda y esquinas rectas. Cursor de retícula cian con halo oscuro al medir o trazar. El perfil ya tenía rejilla mayor/menor, terreno en `--accent` y PI rayados: solo cambió la tipografía. Sobre el gris oscuro se leen carreteras, localidades y agua de INEGI; las curvas del Mapa Digital v6.1 solo cargan en JARVIS (prueba manual en `../PENDING.md`). Revisado a 1280 y 390 px en los dos temas, con Medir, Perfil (CEM 15 m) y la ficha RGNA, sin desbordes.
 
-### Fase 5: Cielo GNSS "centro de control"
+### Fase 5: Cielo GNSS "centro de control" ✔
 
-- Usar los tokens globales en lugar de los propios de `gnss-sky.css`. Sigue siempre oscura.
-- Globo protagonista y paneles alrededor (resumen, DOP, sistemas, clima espacial), como las referencias Sky GNSS. En móvil se apilan debajo del globo.
-- Gráficas de DOP y de satélites con escalas con marcas y bandas rotuladas.
-- Revalidar con `/dataviz` los colores de los sistemas GNSS sobre el fondo nuevo y contra el cian. La validación actual era sobre `#0b1020`, así que en la sección "Gráficas" de la guía hay que actualizar la línea "No hace falta volver a validarlos".
+Hecha, en `gnss-sky.css`, `charts.js`, `globe.js`, `systems.js` e `index.html`. Sin tokens propios: paneles y barras de mando con `--glass`, borde de 1 px, `--r-*` y esquinas en escuadra cian; títulos en rótulo técnico (sans, para que quepan en 330 px), "CIELO GNSS" en Michroma; seleccionados en cian con `--text-on-accent`; ficha del satélite con `--glow`. Fondo `--bg` liso: se quitaron el degradado y las estrellas. El DOM no cambió: ya era globo al centro con columnas a los lados y, en móvil, apilado bajo el globo. Gráficas con eje x marcado (hora y 6 h), marcas en y, bisel de azimut con rótulos 30° y 60°, barras rectas y línea del PDOP en cian. Atmósfera, observador y su pulso en cian. Colores GNSS revalidados sobre `#0a0e13` sin cambios (guía, "Gráficas"). `data-theme` sigue fijo en oscuro: verificado con la shell en claro y al cambiar el tema. Revisado a 1280 y 390 px con menú, ficha y tooltip, sin desbordes.
 
 ### Fase 6: resto de herramientas
 

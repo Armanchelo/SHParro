@@ -1,7 +1,8 @@
 /*
  * The four GNSS systems: identity is color + shape + RINEX prefix, never color alone.
- * Colors validated with the dataviz skill's palette checker on the dark scene surface
- * (#0b1020, all-pairs): normal-vision ΔE ≥ 17, CVD ΔE 6.1 (legal with the shape encoding).
+ * Colors validated with the dataviz skill's palette checker on the dark surface --bg
+ * (#0a0e13, all-pairs): normal-vision ΔE ≥ 17.2, CVD ΔE 6.1 deutan / 3.9 tritan (legal with the
+ * shape encoding). The cyan accent is never a series color here.
  */
 
 export const SYSTEMS = {

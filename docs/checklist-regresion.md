@@ -113,6 +113,8 @@ Inventario de lo que cada herramienta debe seguir haciendo después de cualquier
 
 - [ ] Pide la ubicación del dispositivo; con permiso muestra "Mi ubicación (±N m)". Sin permiso usa Chihuahua, Chihuahua y lo indica con el borde ámbar y el texto de "Sistemas".
 - [ ] El menú de ubicación cambia a "JARVIS (servidor)" (solo dentro de JARVIS) o a un punto tocado en el globo.
+- [ ] Sigue oscura con la shell en tema claro y al cambiar el tema con la herramienta abierta.
+- [ ] Paneles con borde de 1 px y esquinas en escuadra cian; gráficas con marcas en los ejes y bisel de azimut en el cielo.
 - [ ] Los 4 sistemas se distinguen por forma, color y prefijo (● G, ▲ R, ◆ E, ■ C) en el globo, el cielo, los chips y las gráficas.
 - [ ] Los filtros de sistema cambian el globo, el cielo, el DOP y el pronóstico.
 - [ ] La máscara (10°, 15° o 20°) cambia los visibles, el DOP y el pronóstico.

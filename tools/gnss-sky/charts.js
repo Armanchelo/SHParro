@@ -66,7 +66,8 @@ export function skyPlot(container, sky, { mask, systems, selectedId, onSelect })
   };
   render(container, html`
     <svg class="gs-sky" viewBox="0 0 ${size} ${size}" role="img" aria-label="Vista del cielo: ${items.filter(i => i.visible).length} satélites sobre la máscara de ${mask}°">
-      <circle cx="${c}" cy="${c}" r="${R}" class="gs-sky__ring"/>
+      <circle cx="${c}" cy="${c}" r="${R}" class="gs-sky__horizon"/>
+      ${azimuthTicks(c, R)}
       <circle cx="${c}" cy="${c}" r="${radius(30)}" class="gs-sky__ring"/>
       <circle cx="${c}" cy="${c}" r="${radius(60)}" class="gs-sky__ring"/>
       <circle cx="${c}" cy="${c}" r="${radius(mask)}" class="gs-sky__mask"/>
@@ -76,6 +77,7 @@ export function skyPlot(container, sky, { mask, systems, selectedId, onSelect })
       <text x="${c}" y="${c + R + 14}" class="gs-sky__cardinal">S</text>
       <text x="${c - R - 8}" y="${c + 4}" class="gs-sky__cardinal">O</text>
       <text x="${c + 3}" y="${c - radius(mask) + 11}" class="gs-sky__label">${mask}°</text>
+      ${[30, 60].map(el => html`<text x="${c - 3}" y="${c + radius(el) - 3}" class="gs-sky__label" text-anchor="end">${el}°</text>`)}
       ${items.map(item => {
         const [x, y] = point(item);
         const system = SYSTEMS[item.entry.system];
@@ -100,6 +102,18 @@ export function skyPlot(container, sky, { mask, systems, selectedId, onSelect })
   });
 }
 
+/** Azimuth bezel outside the horizon: minor mark every 10°, major every 30° (cardinals keep their letters). */
+function azimuthTicks(c, R) {
+  let d = "";
+  for (let az = 0; az < 360; az += 10) {
+    if (az % 90 === 0) continue;
+    const a = az * Math.PI / 180, len = az % 30 === 0 ? 6 : 3;
+    const s = Math.sin(a), k = -Math.cos(a);
+    d += `M${(c + R * s).toFixed(1)} ${(c + R * k).toFixed(1)}L${(c + (R + len) * s).toFixed(1)} ${(c + (R + len) * k).toFixed(1)}`;
+  }
+  return html`<path d="${d}" class="gs-sky__tick"/>`;
+}
+
 export function satTooltip(item) {
   const status = !item.entry.active ? "Sin PRN asignado" : !item.healthy ? "Fuera de servicio" : item.visible ? "Visible" : "Bajo la máscara";
   return html`<strong>${SYSTEMS[item.entry.system].name} ${item.entry.prn || ""}</strong>
@@ -117,6 +131,20 @@ function timeTicks(start, end, x) {
   }
   return ticks.map(t => html`<line x1="${x(t)}" x2="${x(t)}" y1="0" y2="100%" class="gs-chart__grid"/>`);
 }
+
+/** X axis at y0: baseline, a minor mark every hour and a major one every 6 h (the labeled hours). */
+function timeAxis(start, end, x, y0, x0, x1) {
+  const first = new Date(start);
+  first.setMinutes(0, 0, 0);
+  let d = "";
+  for (let t = first.getTime() + 3600e3; t < end; t += 3600e3) {
+    d += `M${x(t).toFixed(1)} ${y0}v${new Date(t).getHours() % 6 === 0 ? 5 : 2.5}`;
+  }
+  return html`<line x1="${x0}" x2="${x1}" y1="${y0}" y2="${y0}" class="gs-chart__axis"/><path d="${d}" class="gs-chart__mark"/>`;
+}
+
+/** Y axis marks: a short line left of the plot at each labeled value. */
+const yMarks = (values, y, left) => html`<path d="${values.map(v => `M${left - 3} ${y(v).toFixed(1)}h3`).join("")}" class="gs-chart__mark"/>`;
 
 function tickLabels(start, end, x, y) {
   const labels = [];
@@ -158,6 +186,8 @@ export function pdopChart(container, samples, { cursor, onScrub }) {
       <g>${timeTicks(start, end, x)}</g>
       ${[0, 2, 4].map(v => html`<text x="${left - 6}" y="${y(v) + 4}" class="gs-chart__tick gs-chart__tick--y">${v}</text>`)}
       <text x="${left - 6}" y="${top + 8}" class="gs-chart__tick gs-chart__tick--y">${maxY}</text>
+      ${timeAxis(start, end, x, H - bottom, left, W - right)}
+      ${yMarks([0, 2, 4, maxY], y, left)}
       <path d="${path}" class="gs-chart__line"/>
       ${cursorX != null ? html`<line x1="${cursorX}" x2="${cursorX}" y1="${top}" y2="${H - bottom}" class="gs-chart__cursor"/>` : ""}
       <line class="gs-chart__hover" y1="${top}" y2="${H - bottom}" hidden/>
@@ -216,10 +246,12 @@ export function countsChart(container, samples, { systems, cursor }) {
             if (!v) return "";
             const y0 = y(acc), y1 = y(acc + v);
             acc += v;
-            return html`<rect x="${bx.toFixed(1)}" y="${(y1 + 1).toFixed(1)}" width="${barW.toFixed(1)}" height="${Math.max(0, y0 - y1 - 2).toFixed(1)}" rx="1.5" fill="${SYSTEMS[id].color}"/>`;
+            return html`<rect x="${bx.toFixed(1)}" y="${(y1 + 1).toFixed(1)}" width="${barW.toFixed(1)}" height="${Math.max(0, y0 - y1 - 2).toFixed(1)}" fill="${SYSTEMS[id].color}"/>`;
           })}
         </g>`;
       })}
+      ${timeAxis(start, end, x, H - bottom, left, W - right)}
+      ${yMarks([0, maxY / 2, maxY], y, left)}
       ${tickLabels(start, end, x, H - 6)}
     </svg>`);
   const svg = container.querySelector("svg");
@@ -260,11 +292,12 @@ export function kpChart(container, observed, predicted) {
         const h = Math.max(1.5, y(0) - y(p.kp));
         return html`<g class="gs-kp gs-kp--${level.id}" data-index="${i}">
           <rect x="${left + i * slot}" y="${top}" width="${slot}" height="${H - top - bottom}" class="gs-bar__hit"/>
-          <rect x="${(left + i * slot + (slot - barW) / 2).toFixed(1)}" y="${(y(0) - h).toFixed(1)}" width="${barW.toFixed(1)}" height="${h.toFixed(1)}" rx="1.5" class="gs-kp__bar${p.predicted ? " is-predicted" : ""}"/>
+          <rect x="${(left + i * slot + (slot - barW) / 2).toFixed(1)}" y="${(y(0) - h).toFixed(1)}" width="${barW.toFixed(1)}" height="${h.toFixed(1)}" class="gs-kp__bar${p.predicted ? " is-predicted" : ""}"/>
         </g>`;
       })}
       ${nowIndex > 0 ? html`<line x1="${left + nowIndex * slot}" x2="${left + nowIndex * slot}" y1="${top}" y2="${H - bottom}" class="gs-chart__cursor"/>
         <text x="${left + nowIndex * slot + 4}" y="${H - 6}" class="gs-chart__tick gs-chart__tick--start">Pronóstico →</text>` : ""}
+      ${yMarks([0, 4, 5, 9], y, left)}
       <text x="${left}" y="${H - 6}" class="gs-chart__tick gs-chart__tick--start">Hace 3 días</text>
     </svg>`);
   const svg = container.querySelector("svg");
