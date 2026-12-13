@@ -49,7 +49,7 @@ button.te-item:hover { border-color: var(--border-strong); background: var(--sur
 }
 .te-thumb:hover { border-color: var(--border-strong); }
 .te-thumb[aria-current="true"] { border-color: var(--accent); background: var(--accent-soft); color: var(--accent-text); }
-.te-thumb canvas { width: 100%; height: auto; border-radius: 3px; background: #fff; box-shadow: var(--shadow-sm); }
+.te-thumb canvas { width: 100%; height: auto; border: 1px solid var(--border); border-radius: var(--r-sm); background: var(--paper); }
 .te-thumb__dot { width: 6px; height: 6px; border-radius: 50%; background: var(--border-strong); }
 .te-thumb__dot[data-assigned="true"] { background: var(--success); }
 
@@ -69,7 +69,7 @@ button.te-item:hover { border-color: var(--border-strong); background: var(--sur
   background: var(--surface-3);
 }
 .te-drop { align-self: stretch; justify-self: stretch; place-content: center; }
-#pageCanvas { max-width: none; background: #fff; box-shadow: var(--shadow-md); }
+#pageCanvas { max-width: none; background: var(--paper); box-shadow: var(--shadow-md); }
 
 @media (max-width: 1180px) {
   .te-workspace { grid-template-columns: 240px minmax(0, 1fr); }

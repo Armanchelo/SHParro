@@ -66,6 +66,7 @@ export function initViewer() {
     const here = pinned && located && located.lat === lat && located.lon === lon;
     const utm = pinned ? utmText(lat, lon) : "";
     render($("#demReadout"), html`
+      <span class="cem-readout__label">Elevación</span>
       <span class="cem-readout__elev">${elev === null ? "—" : html`${formatNumber(elev, 1, 1)} <small>m</small>`}</span>
       <span class="cem-readout__coord">${fixed(lat, 5)}, ${fixed(lon, 5)}</span>
       ${utm ? html`<span class="cem-readout__coord">${utm}</span>` : ""}
@@ -73,10 +74,13 @@ export function initViewer() {
     $("#demReadout").classList.toggle("is-pinned", pinned);
   }
 
+  // Leaflet takes no CSS variables: read the cyan accent when drawing (same as ArMAPS).
+  const accent = () => getComputedStyle(document.documentElement).getPropertyValue("--accent").trim() || "#22d3ee";
+
   let pin = null;
   function dropPin(latlng) {
     if (pin) pin.setLatLng(latlng);
-    else pin = L.circleMarker(latlng, { radius: 6, color: "#fff", weight: 2, fillColor: "#1a6636", fillOpacity: 1 }).addTo(map);
+    else pin = L.circleMarker(latlng, { radius: 6, color: "#fff", weight: 2, fillColor: accent(), fillOpacity: 1 }).addTo(map);
     showReadout(latlng.lat, latlng.lng, { pinned: true });
   }
 
@@ -100,9 +104,9 @@ export function initViewer() {
     render(span, html`
       <div class="cem-legend__bar" style="background:${hypsoGradientCss()}" aria-hidden="true"></div>
       <div class="cem-legend__scale">
-        <span>${formatNumber(src.max, 0)} m</span>
-        <span class="sp-muted">${label}</span>
-        <span>${formatNumber(src.min, 0)} m</span>
+        <span class="cem-legend__tick">${formatNumber(src.max, 0)} m</span>
+        <span class="cem-legend__label">${label}</span>
+        <span class="cem-legend__tick">${formatNumber(src.min, 0)} m</span>
       </div>`);
   }
 
@@ -261,7 +265,7 @@ export function initViewer() {
       located = { lat, lon, accuracy };
       const latlng = L.latLng(lat, lon);
       accuracyCircle?.remove();
-      accuracyCircle = L.circle(latlng, { radius: accuracy, color: "#1a6636", fillColor: "#1a6636", fillOpacity: 0.1, weight: 1, interactive: false }).addTo(map);
+      accuracyCircle = L.circle(latlng, { radius: accuracy, color: accent(), fillColor: accent(), fillOpacity: 0.1, weight: 1, interactive: false }).addTo(map);
       // Si hay una carta abierta y la ubicación cae fuera, vuelve al CEM nacional.
       if (mode === "carta" && carta && carta.sample(lat, lon) === null) backToNational();
       map.setView(latlng, Math.max(map.getZoom(), 14));

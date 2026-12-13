@@ -54,18 +54,25 @@
   gap: 2px;
   padding: var(--sp-2) var(--sp-3);
   border-radius: var(--r-md);
-  background: color-mix(in srgb, var(--surface) 86%, transparent);
+  background: var(--glass);
   backdrop-filter: blur(8px);
   border: 1px solid var(--border);
-  box-shadow: var(--shadow-sm);
   pointer-events: none;
   font-variant-numeric: tabular-nums;
 }
-.cem-readout__elev { font-size: var(--fs-lg); font-weight: 700; line-height: 1.1; }
-.cem-readout__elev small { font-size: var(--fs-sm); font-weight: 500; color: var(--text-3); }
+.cem-readout__label, .cem-legend__label {
+  color: var(--text-3);
+  font-size: var(--label-size);
+  font-weight: var(--label-weight);
+  letter-spacing: var(--label-tracking);
+  text-transform: uppercase;
+}
+/* Live value under the mouse: mono so the digits don't jump. */
+.cem-readout__elev { font: 600 var(--fs-lg)/1.1 var(--font-mono); }
+.cem-readout__elev small { font-family: var(--font-sans); font-size: var(--fs-sm); font-weight: 500; color: var(--text-3); }
 .cem-readout__coord { font-family: var(--font-mono); font-size: var(--fs-xs); color: var(--text-3); }
-.cem-readout.is-pinned { border-color: var(--accent); }
-.cem-readout__here { font-size: var(--fs-xs); font-weight: 600; color: var(--accent); }
+.cem-readout.is-pinned { border-color: var(--accent); box-shadow: var(--glow); }
+.cem-readout__here { font-size: var(--fs-xs); font-weight: 600; color: var(--accent-text); }
 
 .cem-legend {
   position: absolute;
@@ -76,21 +83,24 @@
   gap: var(--sp-2);
   padding: var(--sp-2);
   border-radius: var(--r-md);
-  background: color-mix(in srgb, var(--surface) 86%, transparent);
+  background: var(--glass);
   backdrop-filter: blur(8px);
   border: 1px solid var(--border);
-  box-shadow: var(--shadow-sm);
 }
-.cem-legend__bar { width: 12px; border-radius: 3px; }
+.cem-legend__bar { width: 12px; border: 1px solid var(--border-strong); border-radius: var(--r-sm); }
 .cem-legend__scale {
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  font-size: var(--fs-xs);
+  font: var(--fs-xs) var(--font-mono);
   font-variant-numeric: tabular-nums;
-  min-height: 72px;
-  text-align: right;
+  min-height: 88px;
+  text-align: left;
 }
+/* Scale marks: a short line from the ramp to each end value. */
+.cem-legend__tick { display: flex; align-items: center; gap: 4px; margin-left: calc(-1 * var(--sp-2)); }
+.cem-legend__tick::before { content: ""; width: 6px; border-top: 1px solid var(--border-strong); }
+.cem-legend__label { font-family: var(--font-sans); text-transform: none; } /* "90 m", never "90 M" */
 
 @media (max-width: 760px) {
   .cem-viewer__map { height: clamp(320px, 56vh, 520px); }

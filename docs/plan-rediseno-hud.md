@@ -9,11 +9,9 @@ Rama: `rediseno-hud`, con un commit por fase. Al terminar cada fase, su texto se
 Se actualiza tras cada paso. Lo marcado `[x]` ya está en disco; lo que no tiene commit se ve con `git status`.
 
 - [x] Fase 1: tokens y tipografía (ver nota en Fases)
-- [x] Fase 2 · [x] Fase 3 · [x] Fase 4 · [x] Fase 5 · [ ] Fase 6 · [ ] Fase 7
+- [x] Fase 2 · [x] Fase 3 · [x] Fase 4 · [x] Fase 5 · [x] Fase 6 · [ ] Fase 7
 
-Siguiente paso: fase 6 (resto de herramientas).
-
-Colores viejos fijos en código, para su fase: la hoja de impresión de `tools/tran-all/report.js` (paleta marfil e índigo, fase 6).
+Siguiente paso: fase 7 (documentación y revisión final).
 
 ## Objetivo
 
@@ -74,10 +72,9 @@ Hecha, en `main.js`, `draw.js` y `armaps.css`. Sin `shparro.armaps.basemap` guar
 
 Hecha, en `gnss-sky.css`, `charts.js`, `globe.js`, `systems.js` e `index.html`. Sin tokens propios: paneles y barras de mando con `--glass`, borde de 1 px, `--r-*` y esquinas en escuadra cian; títulos en rótulo técnico (sans, para que quepan en 330 px), "CIELO GNSS" en Michroma; seleccionados en cian con `--text-on-accent`; ficha del satélite con `--glow`. Fondo `--bg` liso: se quitaron el degradado y las estrellas. El DOM no cambió: ya era globo al centro con columnas a los lados y, en móvil, apilado bajo el globo. Gráficas con eje x marcado (hora y 6 h), marcas en y, bisel de azimut con rótulos 30° y 60°, barras rectas y línea del PDOP en cian. Atmósfera, observador y su pulso en cian. Colores GNSS revalidados sobre `#0a0e13` sin cambios (guía, "Gráficas"). `data-theme` sigue fijo en oscuro: verificado con la shell en claro y al cambiar el tema. Bordes de control en `--border-strong` (3:1). Revisado a 1280 y 390 px con menú, ficha y tooltip, sin desbordes. Avisos, Kp pronosticado y "Desde JARVIS" solo aparecen dentro de JARVIS: prueba manual en `../PENDING.md`.
 
-### Fase 6: resto de herramientas
+### Fase 6: resto de herramientas ✔
 
-- CEM, TRAN-ALL, Conversor UTM, Notas de campo, Extractor de tablas y RPP: quitar los colores fijos que queden en su CSS y ajustar sus radios y detalles propios al sistema nuevo.
-- Visor del CEM: rampa hipsométrica, leyenda y lectura de elevación con el estilo de instrumento.
+Hecha. Visor del CEM: lectura y leyenda con `--glass`, rótulo técnico, elevación en mono, barra con marcas en el máximo y el mínimo; el pin y el círculo de precisión toman `--accent`. Los colores de la rampa no cambiaron: son de `core/dem.js` y los comparte ArMAPS. Reporte de TRAN-ALL: hoja clara de plano técnico, con brújula, Michroma y encabezados numéricos alineados a la derecha; sus colores van fijos porque vive fuera de la app. Token nuevo `--paper` (blanco en ambos temas) para las páginas PDF del Extractor y el RPP. Notas: el contador de fotos extra usa `--glass`. `tran-all.css` y `utm-converter.css` ya no tenían colores fijos. Revisadas las seis herramientas, directo y desde la shell, a 1280 y 390 px, en claro y oscuro: sin desbordes ni errores. El visor PDF del RPP solo abre dentro de JARVIS: prueba manual en `../PENDING.md`.
 
 ### Fase 7: documentación y revisión final
 

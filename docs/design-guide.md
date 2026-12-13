@@ -49,6 +49,7 @@ El tema **oscuro es el predeterminado** (sin preferencia guardada). `auto` sigue
 | `--bg`, `--bg-subtle` | Fondo de página, barra lateral | `#eef2f5`, `#e6ebef` | `#0a0e13`, `#0d1218` |
 | `--surface`, `--surface-2`, `--surface-3` | Tarjetas, superficies secundarias, controles hundidos | `#fbfcfd`, `#f3f6f8`, `#e9eef2` | `#10161d`, `#151c24`, `#1b232d` |
 | `--text`, `--text-2`, `--text-3` | Texto principal, secundario, terciario | `#0f1720`, `#38444f`, `#56626e` | `#e6edf3`, `#a9b4bf`, `#8a97a4` |
+| `--paper` | Páginas PDF (papel blanco) | `#ffffff` | `#ffffff` |
 | `--border`, `--hairline` | Separadores y rejillas (decorativos) | `#d6dde3`, negro 10 % | `#222b35`, blanco 10 % |
 | `--border-strong` | Bordes de control (≥ 3:1) | `#7f8c98` | `#5d6a78` |
 | `--accent`, `--accent-soft`, `--accent-text` | Cian: acción principal, selección, foco | `#0e7490`, `#e0f2f6`, `#0b6577` | `#22d3ee`, `#0c2a31`, `#5fe0f2` |
@@ -72,9 +73,10 @@ El tema **oscuro es el predeterminado** (sin preferencia guardada). `auto` sigue
 - Esquinas rectas: `--r-sm` 2 · `--r-md` 3 (controles) · `--r-lg` 4 (tarjetas) · `--r-xl` 4 (diálogos, paneles). `--r-full` solo para puntos y círculos.
 - Profundidad con líneas de 1 px, no con sombras: `--shadow-sm` es invisible (`0 0 #0000`); `--shadow-md` en flotantes, `--shadow-lg` en diálogos y toasts.
 - `--glow` (brillo cian tenue) para lo activo; `--focus-ring` (2 px cian + brillo) para el foco.
-- Translucidez sólo sobre el mapa (`--glass` en ArMAPS) y sobre el globo de Cielo GNSS (`--glass` con desenfoque).
+- Translucidez sólo sobre el mapa (`--glass` en ArMAPS) y sobre el globo de Cielo GNSS (`--glass` con desenfoque). También en la lectura y la leyenda del visor del CEM, y en el contador sobre las fotos de Notas.
 - Mientras se traza sobre el mapa (Medir, Perfil), el cursor es una retícula cian con halo oscuro (`.am-drawing` en `armaps.css`).
 - Lo activo en una lista (barra lateral, paleta) se marca con fondo `--accent-soft` y una barra cian de 2 px a la izquierda (`inset 2px 0 0 var(--accent)`).
+- Colores fijos a propósito: la hoja del reporte de TRAN-ALL (`tools/tran-all/report.js`), siempre clara porque se imprime y vive en una página `blob:`. Copia los valores del tema claro; si cambian, cámbialos ahí también.
 - Marca: brújula en SVG con `currentColor` (`index.html`) y `assets/favicon.svg` sobre fondo `#0a0e13`; "SHPARRO" en Michroma, mayúsculas, `letter-spacing: .14em`.
 
 ### Iconos

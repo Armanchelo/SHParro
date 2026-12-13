@@ -30,7 +30,7 @@ Inventario de lo que cada herramienta debe seguir haciendo después de cualquier
 - [ ] TRANITRF exige altura elipsoidal; con otro tipo de Z muestra el error.
 - [ ] Reintento único de TRANINV y tiempo máximo de 30 s por solicitud.
 - [ ] Resultados con estado y advertencia por punto; mensajes del proceso.
-- [ ] Copiar resultados para Excel (con encabezados) y generar reporte HTML en una pestaña nueva.
+- [ ] Copiar resultados para Excel (con encabezados) y generar reporte HTML en una pestaña nueva (hoja clara con brújula en ambos temas; al imprimir, fondo blanco y sin botón).
 
 ## Conversor UTM (`utm-converter`)
 

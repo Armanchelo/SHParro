@@ -55,6 +55,9 @@
   --fair: #946000;
   --bad: #d1242f;
 
+  /* PDF pages and photos of documents render on white paper in both themes. */
+  --paper: #ffffff;
+
   /* Map overlays (ArMAPS) keep a fixed, readable glass regardless of basemap. */
   --glass: rgba(251, 252, 253, .92);
 

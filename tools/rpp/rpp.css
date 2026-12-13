@@ -44,7 +44,7 @@
   max-width: 100%;
   border-radius: var(--r-sm);
   box-shadow: var(--shadow-md);
-  background: #fff;
+  background: var(--paper);
 }
 
 @media (max-width: 560px) {
