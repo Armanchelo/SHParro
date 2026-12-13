@@ -107,7 +107,7 @@
   gap: 7px;
   height: 34px;
   padding: 0 12px;
-  border: 1px solid var(--border);
+  border: 1px solid var(--border-strong);
   border-radius: var(--r-md);
   background: var(--surface-2);
   color: var(--text);
@@ -147,7 +147,7 @@
 .gs-menu button:hover, .gs-menu button:focus-visible { background: var(--accent-soft); box-shadow: inset 2px 0 0 var(--accent); }
 .gs-menu .sp-icon { width: 16px; height: 16px; color: var(--text-2); }
 
-.gs-segmented { display: flex; gap: 2px; padding: 2px; border: 1px solid var(--border); border-radius: var(--r-md); background: var(--surface-3); }
+.gs-segmented { display: flex; gap: 2px; padding: 2px; border: 1px solid var(--border-strong); border-radius: var(--r-md); background: var(--surface-3); }
 .gs-segmented button {
   height: 28px;
   padding: 0 11px;
@@ -175,7 +175,7 @@
   font: 600 var(--fs-xs)/1 var(--font-mono);
 }
 .gs-chip:hover { border-color: var(--accent); }
-.gs-chip[aria-pressed="false"] { border-style: dashed; border-color: var(--border); background: transparent; color: var(--text-3); }
+.gs-chip[aria-pressed="false"] { border-style: dashed; background: transparent; color: var(--text-3); }
 .gs-chip[aria-pressed="false"] .gs-glyph { opacity: .45; }
 
 .gs-time { display: flex; align-items: center; gap: 10px; padding-right: 12px; }
@@ -376,7 +376,7 @@
 }
 .gs-card__head { display: flex; align-items: center; gap: 10px; padding-bottom: 8px; border-bottom: 1px solid var(--border); }
 .gs-card__head h2 { flex: 1; font: 400 var(--fs-md)/1.2 var(--font-display); letter-spacing: .04em; }
-.gs-card__close { width: 30px; height: 30px; padding: 0; border: 1px solid var(--border); border-radius: var(--r-md); background: var(--surface-2); color: var(--text); }
+.gs-card__close { width: 30px; height: 30px; padding: 0; border: 1px solid var(--border-strong); border-radius: var(--r-md); background: var(--surface-2); color: var(--text); }
 .gs-card__close:hover { border-color: var(--accent); }
 .gs-card__close .sp-icon { width: 14px; height: 14px; margin: auto; }
 
