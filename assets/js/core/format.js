@@ -5,7 +5,8 @@
 /**
  * Parses numbers typed or pasted in Mexican or European style:
  * "2,345,678.12", "2.345.678,12", "2345678,12", "500 000". Returns null when invalid.
- * A single comma followed by exactly three digits is read as a thousands separator ("2,345"),
+ * A single comma followed by exactly three digits is read as a thousands separator ("2,345";
+ * not "412345,452", whose integer part is too long),
  * unless decimalComma is true (coordinates in degrees: "-99,133" → -99.133).
  */
 export function parseNumber(value, { decimalComma = false } = {}) {
@@ -22,8 +23,8 @@ export function parseNumber(value, { decimalComma = false } = {}) {
   } else if (commas > 1) {
     text = text.replace(/,/g, "");
   } else if (commas === 1) {
-    const [, decimals] = text.split(",");
-    const thousands = !decimalComma && decimals.length === 3 && !/^-?0,/.test(text);
+    const [whole, decimals] = text.split(",");
+    const thousands = !decimalComma && decimals.length === 3 && /^[-+]?[1-9]\d{0,2}$/.test(whole);
     text = thousands ? text.replace(",", "") : text.replace(",", ".");
   } else if (dots > 1) {
     text = text.replace(/\./g, "");

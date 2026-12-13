@@ -2,7 +2,7 @@
 
 Herramienta nueva para preparar el marcaje de puntos por radiación: subes o dibujas puntos, eliges una línea base y obtienes ángulos y distancias. Después, el teléfono te guía caminando hacia cada punto.
 
-**Estado:** propuesto, falta aprobarlo. Rama `replanteo` y un commit por fase. Las fases 1, 3 y 4 también tocan JARVIS. Es independiente de `plan-predios.md`: ninguno necesita al otro. Al terminar sigue `plan-cad.md` (cuadro de construcción, división por superficie y comandos de edición).
+**Estado:** aprobado y en curso. Rama `replanteo` y un commit por fase; la fase 1 va en tres pasos. Las fases 1, 3 y 4 también tocan JARVIS. Es independiente de `plan-predios.md`: ninguno necesita al otro. Al terminar sigue `plan-cad.md` (cuadro de construcción, división por superficie y comandos de edición).
 
 | Fase | Resultado | Tamaño |
 |---|---|---|
@@ -28,6 +28,12 @@ Propuestas; corrige las que no te sirvan.
 ## Fase 1: puntos y radiación
 
 Herramienta nueva `tools/replanteo/`: subes o dibujas puntos, eliges una línea base y obtienes ángulos y distancias para la estación total.
+
+**Avance:**
+
+1. **Cálculo y lectores: listo.** `radiation.js` (radiación, estación auxiliar, factores, comprobar base), `points.js` (CSV, columnas y avisos), `civilcad.js` (reporte) y `tests/replanteo.test.mjs`. Sin interfaz todavía, por eso no aparece en el menú.
+2. Plano, dibujo de puntos y hoja impresa.
+3. Guardado en JARVIS, vista de teléfono y apertura sin señal.
 
 - **Subir puntos:** por CSV o pegados desde Excel, con vista previa para decir qué columna es norte y cuál este. Pregunta si son UTM (con zona y datum) o locales, y avisa de nombres repetidos y puntos encimados.
 - **Abrir un reporte de CivilCAD:** el TXT de "Estacado de puntos por radiación" ya trae puntos, estación y referencia, así que el trabajo queda listo sin teclear. El archivo no viene en UTF-8 y norte y este pueden venir pegados, sin espacio. Al abrirlo recalcula y avisa si algún ángulo o distancia no coincide con el reporte. Pregunta zona y datum, como con el CSV.
