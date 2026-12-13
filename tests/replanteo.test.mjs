@@ -2,10 +2,13 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
-  azimuth, checkBase, distance, formatAngle, normalizeAngle, pointFrom, radiate, scaleFactors
+  azimuth, checkBase, distance, formatAngle, normalizeAngle, pointFrom, radiate, readAngle, scaleFactors
 } from "../tools/replanteo/radiation.js";
-import { checkPoints, guessColumns, readPoints } from "../tools/replanteo/points.js";
+import { checkPoints, guessColumns, readPoints, splitTable } from "../tools/replanteo/points.js";
 import { readCivilcadReport } from "../tools/replanteo/civilcad.js";
+import {
+  addBase, addPoint, baseTable, connect, createJob, importPoints, keepUnassigned, nextName, removeBase, removePoint, snap
+} from "../tools/replanteo/job.js";
 import { parsePastedTable } from "../assets/js/core/io.js";
 import { parseNumber } from "../assets/js/core/format.js";
 
@@ -171,4 +174,81 @@ test("reporte de CivilCAD: nombres con letras, dos decimales, coordenadas locale
   assert.deepEqual(report.points, [at(100, 200, "E-1"), at(100, 250, "M-5"), at(-950, 200, "L1A")]);
   assert.deepEqual(report.stations, [{ name: "E-1", reference: "M-5", useAzimuth: true, targets: ["L1A"] }]);
   assert.deepEqual(report.mismatches, []);
+});
+
+test("ángulo tecleado y tabla separada por espacios", () => {
+  near(readAngle("252 11 19.4"), 252.1887222, 1e-6);
+  near(readAngle("252°11'19,4\""), 252.1887222, 1e-6);
+  near(readAngle("252.5"), 252.5, 0);
+  near(readAngle("10 30"), 10.5, 0);
+  ["", "10 60", "10 10 60", "-5", "361", "a", "1 2 3 4"].forEach(text => assert.ok(Number.isNaN(readAngle(text)), text));
+  assert.deepEqual(splitTable("1 10.5 20.5\n2 30 40"), [["1", "10.5", "20.5"], ["2", "30", "40"]]);
+  assert.deepEqual(splitTable("1,10.5,20.5"), [["1", "10.5", "20.5"]]);
+});
+
+test("trabajo: el reporte de CivilCAD entra como base y da la misma tabla", () => {
+  const job = createJob();
+  const report = readCivilcadReport(bytes(REPORT));
+  assert.equal(importPoints(job, report.points, report.stations), 12);
+  assert.equal(job.bases.length, 1);
+  job.order = "name";
+  const table = baseTable(job, job.bases[0]);
+  assert.equal(table.ground, false);
+  assert.deepEqual(table.rows.map(({ point }) => point.name), ["2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"]);
+  assert.equal(table.rows[0].isReference, true);
+  near(table.rows[9].distance, 79.087, 0.001);
+  near(table.rows[1].tape, distance(report.points[1], report.points[2]), 1e-9);
+  job.order = "angle";
+  assert.deepEqual(baseTable(job, job.bases[0]).rows.slice(0, 4).map(({ point }) => point.name), ["2", "10", "12", "9"]);
+
+  assert.equal(importPoints(job, report.points), 0); // volver a abrirlo no duplica
+  assert.equal(job.points.length, 12);
+  Object.assign(job, { zone: 13, datum: "itrf2008", correct: true });
+  assert.equal(baseTable(job, job.bases[0]).ground, false); // sin altura no corrige
+  job.height = 1400;
+  const corrected = baseTable(job, job.bases[0]);
+  assert.equal(corrected.ground, true);
+  near(corrected.rows[0].distance, 81.481 / corrected.factors.C, 0.001);
+});
+
+test("trabajo: borrar un punto limpia líneas y bases; una base nueva puede tomar lo que falta", () => {
+  const job = createJob();
+  const [a, b, c, d] = [[0, 0], [10, 0], [10, 10], [0, 10]].map(([n, e]) => addPoint(job, { n, e }));
+  assert.equal(nextName(job), "5");
+  connect(job, a.id, b.id);
+  connect(job, b.id, a.id);
+  connect(job, b.id, c.id);
+  assert.equal(job.lines.length, 2);
+  Object.assign(job.bases[0], { station: a.id, reference: b.id, excluded: [d.id] });
+  addBase(job);
+  keepUnassigned(job, 1);
+  assert.deepEqual(job.bases[1].excluded, [a.id, b.id, c.id]);
+  removePoint(job, b.id);
+  assert.equal(job.lines.length, 0);
+  assert.equal(job.bases[0].reference, null);
+  assert.equal(baseTable(job, job.bases[0]), null);
+  removeBase(job, 1);
+  removeBase(job, 0);
+  assert.equal(job.bases.length, 1);
+  assert.equal(job.active, 0);
+});
+
+test("cursor: se pega a puntos y líneas, y respeta el ángulo recto", () => {
+  const job = createJob();
+  const a = addPoint(job, at(0, 0, "a")), b = addPoint(job, at(10, 10, "b"));
+  connect(job, a.id, b.id);
+  assert.equal(snap(job, at(0.2, 0.1), 0.5).id, a.id);
+  const onLine = snap(job, at(5.2, 4.8), 0.5);
+  assert.equal(onLine.kind, "line");
+  near(onLine.n, 5, 1e-9);
+  assert.equal(snap(job, at(5, 8), 0.5).kind, "free");
+  assert.equal(snap(job, at(0.2, 0.1), 0.5, { moving: b.id }).kind, "free");
+  // Perpendicular a la línea a-b (45°), no al norte
+  const right = snap(job, at(16, 5), 0.5, { from: b, ortho: true });
+  near(azimuth(b, right), 315, 1e-9);
+  // Sin líneas, respecto al norte
+  const alone = addPoint(job, at(100, 100, "c"));
+  const north = snap(job, at(120, 103), 0.5, { from: alone, ortho: true });
+  near(north.e, 100, 1e-9);
+  near(north.n, 120, 1e-9);
 });

@@ -1,0 +1,113 @@
+/* Replanteo: layout, plano y hoja impresa. Los componentes vienen de components.css. */
+
+.rep-page, .rep-page .sp-card { grid-template-columns: minmax(0, 1fr); }
+.rep-job { gap: var(--sp-3); }
+.rep-job__fields { display: flex; flex-wrap: wrap; gap: var(--sp-3); align-items: end; }
+.rep-job__fields > .sp-field { flex: 0 1 170px; }
+.rep-job__fields > .sp-field:first-child { flex: 1 1 260px; }
+#jobWarnings:empty { display: none; }
+
+.rep-layout { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: var(--sp-5); align-items: start; }
+
+/* ---------- Plano ---------- */
+
+.rep-plan { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; gap: 0; height: 640px; position: sticky; top: var(--sp-4); }
+.rep-plan__bar { padding: var(--sp-2) var(--sp-3); border-bottom: 1px solid var(--border); }
+.rep-plan__view { gap: 0; }
+.rep-plan__canvas { position: relative; min-height: 0; }
+.rep-plan__empty { position: absolute; inset: 0; align-content: center; border: 0; background: none; pointer-events: none; }
+.rep-plan__status { min-height: 32px; padding: 6px var(--sp-3); border-top: 1px solid var(--border); color: var(--text-2); font-size: var(--fs-xs); font-variant-numeric: tabular-nums; }
+#plan { display: block; width: 100%; height: 100%; cursor: grab; touch-action: none; user-select: none; }
+#plan:is([data-tool="point"], [data-tool="line"], [data-tool="measure"]) { cursor: crosshair; }
+#plan[data-tool="move"] { cursor: move; }
+
+.rep-grid { stroke: var(--border); stroke-width: 1; opacity: .6; }
+.rep-line { stroke: var(--text-2); stroke-width: 1.5; }
+.rep-line.is-selected { stroke: var(--accent); stroke-width: 4; }
+.rep-ray { stroke: var(--text-3); stroke-width: 1; stroke-dasharray: 2 5; }
+.rep-baseline { stroke: var(--accent); stroke-width: 2.5; }
+.rep-mark { fill: var(--surface); stroke: var(--text); stroke-width: 1.75; }
+.rep-mark--target { fill: var(--text); }
+.rep-mark--excluded { stroke: var(--text-3); stroke-dasharray: 2 2; }
+.rep-mark--station, .rep-mark--reference { stroke: var(--accent); stroke-width: 2; }
+.rep-dot { fill: var(--accent); }
+.rep-halo { fill: var(--accent-soft); stroke: var(--accent); }
+.rep-label { fill: var(--text); stroke: var(--surface); stroke-width: 3; paint-order: stroke; font: 600 11px var(--font-sans); }
+.rep-rubber { stroke: var(--accent); stroke-width: 1.5; stroke-dasharray: 6 4; }
+.rep-cursor { fill: none; stroke: var(--accent); stroke-width: 2; }
+.rep-scale path { fill: none; stroke: var(--text-2); stroke-width: 1.5; }
+.rep-north path { fill: var(--text-2); }
+.rep-scale text, .rep-north text { fill: var(--text-2); font: 600 11px var(--font-sans); }
+
+/* ---------- Panel lateral ---------- */
+
+.rep-selection { display: grid; gap: var(--sp-3); padding: var(--sp-3); border: 1px solid var(--accent); border-radius: var(--r-md); }
+.rep-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-3); align-items: end; }
+.rep-add { padding-top: var(--sp-3); }
+.rep-baserow { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: var(--sp-2); align-items: end; }
+.rep-check { display: flex; align-items: center; gap: var(--sp-2); min-height: var(--control-h); font-size: var(--fs-sm); font-weight: 600; cursor: pointer; }
+.rep-check input, .rep-points input { width: 18px; height: 18px; }
+.rep-check-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--sp-2); align-items: end; }
+.rep-block { gap: var(--sp-3); padding-top: var(--sp-4); border-top: 1px solid var(--border); }
+
+.rep-points :is(th, td) { padding: 6px 8px; }
+.rep-points tbody tr[data-row] { cursor: pointer; }
+.rep-points tr.is-selected td { background: var(--accent-soft); }
+.rep-points td.is-num { font-size: var(--fs-xs); }
+.rep-points button { padding: 4px; border: 0; background: none; color: inherit; font: inherit; font-weight: 600; text-align: left; overflow-wrap: anywhere; cursor: pointer; }
+.rep-points .sp-icon { display: block; width: 16px; height: 16px; }
+
+.rep-dialog { width: min(620px, calc(100vw - 32px)); }
+.rep-dialog .sp-dialog__body { grid-template-columns: minmax(0, 1fr); }
+.rep-file { justify-self: start; }
+.rep-columns { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--sp-3); }
+
+/* ---------- Pantallas chicas ---------- */
+
+@media (max-width: 1000px) {
+  .rep-layout { grid-template-columns: minmax(0, 1fr); }
+  .rep-plan { position: static; height: 560px; }
+}
+
+@media (max-width: 760px) {
+  .rep-plan { height: 70vh; min-height: 420px; }
+  .rep-tools { width: 100%; }
+  .rep-tools .sp-tab { flex: 1; flex-direction: column; gap: 2px; height: auto; padding: 6px 2px; font-size: var(--fs-2xs); }
+  .rep-points input { width: 22px; height: 22px; }
+  .rep-points button { min-height: 40px; min-width: 40px; }
+}
+
+/* ---------- Hoja de campo ---------- */
+
+.rep-print { display: none; }
+
+@page { size: letter portrait; margin: 12mm; }
+
+@media print {
+  body { min-height: 0; background: none; }
+  .rep-page, .sp-toast-region, .sp-dialog { display: none !important; }
+  /* El papel es blanco con cualquier tema. Cambiar data-theme en beforeprint no sirve: Chromium ya calculó los tokens. */
+  .rep-print {
+    --text: #000; --text-2: #333; --text-3: #666; --surface: #fff;
+    --border: #ddd; --border-strong: #999; --accent: #3f4aa0;
+  }
+  .rep-print { display: block; color: var(--text); font-size: 9.5pt; line-height: 1.35; }
+  .rep-sheet + .rep-sheet { break-before: page; }
+  .rep-sheet > * + * { margin-top: 3mm; }
+  .rep-sheet__header { display: flex; justify-content: space-between; gap: 8mm; padding-bottom: 2mm; border-bottom: 1.5pt solid var(--text); }
+  .rep-sheet__header h1 { font-size: 15pt; overflow-wrap: anywhere; }
+  .rep-sheet__header > p { flex: none; text-align: right; }
+  .rep-sheet__base { display: grid; grid-template-columns: 1fr 1fr; gap: 2mm 6mm; }
+  .rep-sheet__base dt { color: var(--text-2); font-size: 8pt; }
+  .rep-sheet__base dd { margin: 0; font-variant-numeric: tabular-nums; }
+  .rep-sheet__factors, .rep-sheet__note { font-size: 8pt; }
+  .rep-sheet__sketch { display: block; width: 100%; height: auto; border: .5pt solid var(--border-strong); }
+  .rep-sheet__table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+  .rep-sheet__table th { padding: 1.2mm 2mm; border-bottom: 1pt solid var(--text); font-size: 8pt; text-align: right; }
+  .rep-sheet__table td { padding: 1.1mm 2mm; border-bottom: .5pt solid var(--border-strong); text-align: right; }
+  .rep-sheet__table :is(th, td):first-child { width: 16mm; text-align: center; }
+  .rep-sheet__table :is(th, td):nth-child(2) { text-align: left; overflow-wrap: anywhere; }
+  .rep-sheet__table td:nth-child(2) { font-weight: 650; }
+  .rep-sheet__table tr { break-inside: avoid; }
+  .rep-sheet__box { display: inline-block; width: 4mm; height: 4mm; border: 1pt solid var(--text); vertical-align: middle; }
+}

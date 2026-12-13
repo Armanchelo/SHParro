@@ -39,6 +39,18 @@ export function formatAngle(angle, digits = 0) {
   return `${Math.floor(minutes / 60)}° ${pad(minutes % 60)}' ${seconds}"`;
 }
 
+/**
+ * Lee un ángulo tecleado: "252 11 19.4", "252°11'19.4\"", "252 11.32" o grados decimales "252.1887".
+ * NaN si no se entiende o si minutos o segundos pasan de 60.
+ */
+export function readAngle(text) {
+  const parts = String(text ?? "").trim().replace(/,/g, ".").split(/[\s°º'′"″]+/).filter(Boolean);
+  if (!parts.length || parts.length > 3 || parts.some(part => !/^\d+(\.\d+)?$/.test(part))) return NaN;
+  const [degrees, minutes = 0, seconds = 0] = parts.map(Number);
+  if (minutes >= 60 || seconds >= 60 || degrees > 360) return NaN;
+  return normalizeAngle(degrees + minutes / 60 + seconds / 3600);
+}
+
 function baseAzimuth(station, reference) {
   const value = azimuth(station, reference);
   if (value === null) throw new Error("La estación y la referencia están en el mismo lugar.");

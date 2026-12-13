@@ -97,6 +97,18 @@ Inventario de lo que cada herramienta debe seguir haciendo después de cualquier
 - [ ] Sin conexión: la nota se guarda como "Pendiente de subir a JARVIS" y se sube sola al volver la señal.
 - [ ] Notas creadas antes en el dispositivo: aparece el aviso "Subir a JARVIS" y, al usarlo, pasan con su proyecto y fotos.
 
+## Replanteo (`replanteo`)
+
+- [ ] "Abrir puntos" acepta CSV, TXT, pegado de Excel y el reporte de CivilCAD; exige zona (o locales) y datum, muestra vista previa y señala las filas que no se pudieron leer.
+- [ ] El reporte de CivilCAD deja lista la base. Puntos de otra zona o datum no se combinan; los repetidos no se duplican.
+- [ ] Plano: elegir, punto, línea encadenada, medir, mover, ángulo recto, acercar y encuadrar; con el mouse y con dos dedos.
+- [ ] Puntos tecleados, por ángulo y distancia, editados y borrados; deshacer y rehacer recuperan cada paso.
+- [ ] Varias bases, cada una con sus puntos; referencia en 0° o en su azimut.
+- [ ] "Corregir a terreno" solo con UTM y altura: cambia todas las distancias, muestra k, F y C, y avisa del factor de la estación.
+- [ ] Punto medido en campo: al radiarlo desde la misma base devuelve el ángulo y la distancia tecleados.
+- [ ] "Hoja de campo" y "Todas las bases": fondo blanco aunque el tema sea oscuro, croquis y tabla completos, una base por hoja (más si no caben los puntos). También desde la shell.
+- [ ] Recargar conserva el trabajo.
+
 ## Extractor de tablas (`table-extract`)
 
 - [ ] Añadir PDFs y carpetas; omite duplicados (nombre + tamaño + fecha) y marca los PDFs ilegibles.

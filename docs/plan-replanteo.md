@@ -31,8 +31,8 @@ Herramienta nueva `tools/replanteo/`: subes o dibujas puntos, eliges una línea 
 
 **Avance:**
 
-1. **Cálculo y lectores: listo.** `radiation.js` (radiación, estación auxiliar, factores, comprobar base), `points.js` (CSV, columnas y avisos), `civilcad.js` (reporte) y `tests/replanteo.test.mjs`. Sin interfaz todavía, por eso no aparece en el menú.
-2. Plano, dibujo de puntos y hoja impresa.
+1. **Cálculo y lectores: listo.** `radiation.js` (radiación, estación auxiliar, factores, comprobar base), `points.js` (CSV, columnas y avisos), `civilcad.js` (reporte) y `tests/replanteo.test.mjs`.
+2. **Plano, dibujo y hoja impresa: listo.** La herramienta ya aparece en el menú. El trabajo en curso se guarda solo en el navegador como borrador (`shparro.replanteo.draft`), uno a la vez; el paso 3 debe pasarlo al guardado nuevo.
 3. Guardado en JARVIS, vista de teléfono y apertura sin señal.
 
 - **Subir puntos:** por CSV o pegados desde Excel, con vista previa para decir qué columna es norte y cuál este. Pregunta si son UTM (con zona y datum) o locales, y avisa de nombres repetidos y puntos encimados.

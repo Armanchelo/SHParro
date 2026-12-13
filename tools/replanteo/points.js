@@ -1,7 +1,8 @@
 /*
- * Filas de CSV o pegadas (parsePastedTable) → puntos { name, n, e }, y avisos sobre ellos.
+ * Texto de CSV o pegado → filas → puntos { name, n, e }, y avisos sobre ellos.
  */
 import { normalizeText, parseNumber } from "../../assets/js/core/format.js";
+import { parsePastedTable } from "../../assets/js/core/io.js";
 import { distance } from "./radiation.js";
 
 // En orden de preferencia: "N" sola puede ser número de punto, así que va al final.
@@ -10,6 +11,12 @@ const HEADERS = {
   e: ["este", "easting", "east", "x", "e"],
   name: ["punto", "nombre", "name", "vertice", "pv", "pt", "p", "id", "no", "num", "numero", "n"]
 };
+
+/** Texto → filas. Separado por tabuladores, punto y coma, comas o, si no hay ninguno, espacios. */
+export function splitTable(text) {
+  const rows = parsePastedTable(text, { commaSeparated: true });
+  return rows.every(row => row.length === 1) ? rows.map(([line]) => line.split(/\s+/)) : rows;
+}
 
 /** Propone qué columna es cada dato: por encabezado o, sin él, nombre, norte, este. */
 export function guessColumns(rows) {
@@ -74,4 +81,16 @@ export function checkPoints(points, { utm = false, tolerance = 0.01 } = {}) {
     swapped,
     outOfRange: utm && !swapped ? points.filter(({ n, e }) => !looksUtm(n, e)) : []
   };
+}
+
+const some = names => names.slice(0, 5).join(", ") + (names.length > 5 ? ` y ${names.length - 5} más` : "");
+
+/** Los avisos de checkPoints en palabras. */
+export function warningTexts({ duplicates, overlaps, swapped, outOfRange }) {
+  return [
+    swapped && "Norte y este parecen invertidos.",
+    outOfRange.length && `No parecen coordenadas UTM: ${some(outOfRange.map(({ name }) => name))}.`,
+    duplicates.length && `Nombres repetidos: ${some(duplicates)}.`,
+    overlaps.length && `Puntos encimados (a menos de 1 cm): ${some(overlaps.map(([a, b]) => `${a.name} y ${b.name}`))}.`
+  ].filter(Boolean);
 }

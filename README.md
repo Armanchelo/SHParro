@@ -11,6 +11,7 @@ Portal personal de herramientas web geoespaciales y de campo. Es un sitio estát
 | Cielo GNSS (`gnss-sky`) | Satélites GPS, GLONASS, Galileo y BeiDou en un globo 3D, vista del cielo, DOP y pronóstico de 24 h para la ubicación del dispositivo, avisos GPS y clima espacial | No |
 | ArMAPS (`armaps`) | Visor Leaflet con mapas base, capas WMS/WMTS de INEGI, CONABIO, NASA y terrestris, los núcleos agrarios certificados del RAN, las estaciones de la RGNA de INEGI (ITRF2008, época 2010.0) con su ficha, carga de archivos KMZ/KML propios, medición de distancias y áreas, y perfil de terreno con cadenamientos sobre el CEM | No |
 | Consulta de elevaciones CEM (`cem-elevation`) | Visor de relieve (mapa de color + elevación al pasar el mouse), elevación por punto o lote (WCS), carta LiDAR 5 m y descarga de MDE por carta | Parcial (catálogo y carta 5 m vía JARVIS) |
+| Replanteo (`replanteo`) | Puntos desde CSV, Excel, un reporte de CivilCAD o dibujados; ángulos y distancias para la estación total desde una o varias bases, corrección opcional a terreno y hoja de campo con croquis | Sí |
 | Notas de campo (`field-notes`) | Notas con fotos geolocalizadas, por proyecto, guardadas en el navegador | Sí |
 | Extractor de tablas (`table-extract`) | Visor local de PDFs y asignación de plantillas JSON | Sí |
 | Visor de escrituras RPP (`rpp`) | Consulta un predio del RPP de Chihuahua por folio real y ve/descarga su agregado e inscripción | No (requiere JARVIS) |

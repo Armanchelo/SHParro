@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="es-MX">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Replanteo — SHParro</title>
+  <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+  <script src="../../assets/js/boot.js"></script>
+  <link rel="stylesheet" href="../../assets/css/tokens.css">
+  <link rel="stylesheet" href="../../assets/css/base.css">
+  <link rel="stylesheet" href="../../assets/css/components.css">
+  <link rel="stylesheet" href="./replanteo.css">
+  <script type="module" src="./main.js"></script>
+</head>
+<body>
+  <main class="sp-page sp-page--wide rep-page">
+    <header class="sp-page-header">
+      <div class="sp-page-header__text">
+        <span class="sp-eyebrow">Campo / Estación total</span>
+        <h1>Replanteo</h1>
+        <p class="sp-lead">Abre o dibuja los puntos, elige la base y obtén ángulos, distancias y la hoja de campo.</p>
+      </div>
+    </header>
+
+    <section class="sp-card rep-job" aria-label="Trabajo">
+      <div class="rep-job__fields">
+        <label class="sp-field">Nombre del trabajo
+          <input class="sp-input" id="jobName" autocomplete="off" placeholder="Sin nombre">
+        </label>
+        <label class="sp-field">Coordenadas
+          <select class="sp-select" id="jobZone"><option value="">Locales</option><option value="11">UTM zona 11</option><option value="12">UTM zona 12</option><option value="13">UTM zona 13</option><option value="14">UTM zona 14</option><option value="15">UTM zona 15</option><option value="16">UTM zona 16</option></select>
+        </label>
+        <label class="sp-field" id="jobDatumField" hidden>Datum
+          <select class="sp-select" id="jobDatum"></select>
+        </label>
+        <div class="sp-toolbar rep-job__actions">
+          <button class="sp-btn sp-btn--primary" id="openImport" type="button"><svg class="sp-icon" aria-hidden="true"><use href="../../assets/icons.svg#i-upload"/></svg>Abrir puntos</button>
+          <button class="sp-btn" id="newJob" type="button"><svg class="sp-icon" aria-hidden="true"><use href="../../assets/icons.svg#i-plus"/></svg>Nuevo</button>
+        </div>
+      </div>
+      <div id="jobWarnings" role="status"></div>
+    </section>
+
+    <div class="rep-layout">
+      <section class="sp-card sp-card--flush rep-plan" aria-label="Plano">
+        <div class="sp-toolbar rep-plan__bar">
+          <div class="sp-tabs rep-tools" role="group" aria-label="Herramienta">
+            <button class="sp-tab" type="button" data-tool="select" aria-pressed="true" title="Elegir un punto o una línea"><svg class="sp-icon" aria-hidden="true"><use href="../../assets/icons.svg#i-pointer"/></svg><span>Elegir</span></button>
+            <button class="sp-tab" type="button" data-tool="point" aria-pressed="false" title="Poner un punto con un clic"><svg class="sp-icon" aria-hidden="true"><use href="../../assets/icons.svg#i-plus"/></svg><span>Punto</span></button>
+            <button class="sp-tab" type="button" data-tool="line" aria-pressed="false" title="Unir puntos con líneas"><svg class="sp-icon" aria-hidden="true"><use href="../../assets/icons.svg#i-line"/></svg><span>Línea</span></button>
+            <button class="sp-tab" type="button" data-tool="measure" aria-pressed="false" title="Medir entre dos puntos"><svg class="sp-icon" aria-hidden="true"><use href="../../assets/icons.svg#i-ruler"/></svg><span>Medir</span></button>
+            <button class="sp-tab" type="button" data-tool="move" aria-pressed="false" title="Arrastrar un punto"><svg class="sp-icon" aria-hidden="true"><use href="../../assets/icons.svg#i-move"/></svg><span>Mover</span></button>
+          </div>
+          <button class="sp-btn sp-btn--sm" id="ortho" type="button" aria-pressed="false" title="Forzar ángulo recto (o mantén Mayús)"><svg class="sp-icon" aria-hidden="true"><use href="../../assets/icons.svg#i-ortho"/></svg>Ángulo recto</button>
+          <div class="sp-cluster sp-spacer rep-plan__view">
+            <button class="sp-btn sp-btn--ghost sp-btn--icon sp-btn--sm" id="undo" type="button" aria-label="Deshacer (Ctrl Z)" title="Deshacer (Ctrl Z)"><svg class="sp-icon" aria-hidden="true"><use href="../../assets/icons.svg#i-undo"/></svg></button>
+            <button class="sp-btn sp-btn--ghost sp-btn--icon sp-btn--sm" id="redo" type="button" aria-label="Rehacer (Ctrl Y)" title="Rehacer (Ctrl Y)"><svg class="sp-icon" aria-hidden="true"><use href="../../assets/icons.svg#i-redo"/></svg></button>
+            <button class="sp-btn sp-btn--ghost sp-btn--icon sp-btn--sm" id="zoomIn" type="button" aria-label="Acercar" title="Acercar"><svg class="sp-icon" aria-hidden="true"><use href="../../assets/icons.svg#i-zoom-in"/></svg></button>
+            <button class="sp-btn sp-btn--ghost sp-btn--icon sp-btn--sm" id="zoomOut" type="button" aria-label="Alejar" title="Alejar"><svg class="sp-icon" aria-hidden="true"><use href="../../assets/icons.svg#i-zoom-out"/></svg></button>
+            <button class="sp-btn sp-btn--ghost sp-btn--icon sp-btn--sm" id="fit" type="button" aria-label="Ver todo" title="Ver todo"><svg class="sp-icon" aria-hidden="true"><use href="../../assets/icons.svg#i-fit"/></svg></button>
+          </div>
+        </div>
+        <div class="rep-plan__canvas">
+          <svg id="plan" role="img" aria-label="Plano de puntos. La lista de puntos contiene los mismos datos."></svg>
+          <div class="sp-empty rep-plan__empty" id="planEmpty"><svg class="sp-icon" aria-hidden="true"><use href="../../assets/icons.svg#i-station"/></svg><strong>Todavía no hay puntos</strong><span>Abre un CSV o un reporte de CivilCAD, o elige «Punto» y haz clic aquí.</span></div>
+        </div>
+        <div class="rep-plan__status" id="planStatus"></div>
+      </section>
+
+      <section class="sp-card rep-side" aria-label="Puntos y base">
+        <div class="sp-tabs sp-tabs--fill" role="tablist" aria-label="Panel" id="sideTabs">
+          <button class="sp-tab" type="button" role="tab" id="pointsTab" aria-controls="pointsPanel" aria-selected="true">Puntos</button>
+          <button class="sp-tab" type="button" role="tab" id="baseTab" aria-controls="basePanel" aria-selected="false">Base</button>
+        </div>
+
+        <div class="sp-stack" id="pointsPanel" role="tabpanel" aria-labelledby="pointsTab">
+          <div class="rep-selection" id="selection" hidden></div>
+
+          <details class="sp-disclosure">
+            <summary><svg class="sp-icon sp-disclosure__chevron" aria-hidden="true"><use href="../../assets/icons.svg#i-chevron-right"/></svg><span>Agregar un punto tecleando</span></summary>
+            <form class="sp-stack rep-add" id="addForm" novalidate>
+              <div class="sp-tabs sp-tabs--fill" role="group" aria-label="Cómo agregarlo">
+                <button class="sp-tab" type="button" data-add="coordinates" aria-pressed="true">Coordenadas</button>
+                <button class="sp-tab" type="button" data-add="radiation" aria-pressed="false">Ángulo y distancia</button>
+              </div>
+              <label class="sp-field">Nombre<input class="sp-input" id="addName" autocomplete="off"></label>
+              <div class="rep-pair" data-add-panel="coordinates">
+                <label class="sp-field">Norte (m)<input class="sp-input sp-input--mono" id="addN" inputmode="decimal" autocomplete="off"></label>
+                <label class="sp-field">Este (m)<input class="sp-input sp-input--mono" id="addE" inputmode="decimal" autocomplete="off"></label>
+              </div>
+              <div class="sp-stack" data-add-panel="radiation" hidden>
+                <div class="rep-pair">
+                  <label class="sp-field">Desde<select class="sp-select" id="addFrom"></select></label>
+                  <label class="sp-field">Con cero en<select class="sp-select" id="addZero"></select></label>
+                  <label class="sp-field">Ángulo<input class="sp-input sp-input--mono" id="addAngle" autocomplete="off" placeholder="252 11 19"></label>
+                  <label class="sp-field">Distancia (m)<input class="sp-input sp-input--mono" id="addDistance" inputmode="decimal" autocomplete="off"></label>
+                </div>
+                <p class="sp-muted" id="addEcho" role="status"></p>
+                <label class="rep-check"><input type="checkbox" id="addMeasured"><span>Medido en campo (estación auxiliar)</span></label>
+              </div>
+              <div class="sp-status" id="addStatus" role="status"></div>
+              <button class="sp-btn sp-btn--block" type="submit"><svg class="sp-icon" aria-hidden="true"><use href="../../assets/icons.svg#i-plus"/></svg>Agregar</button>
+            </form>
+          </details>
+
+          <div class="sp-cluster" id="includeBar">
+            <span class="sp-toolbar__label">Marcar desde esta base:</span>
+            <button class="sp-btn sp-btn--sm" type="button" data-include="all">Todos</button>
+            <button class="sp-btn sp-btn--sm" type="button" data-include="none">Ninguno</button>
+            <button class="sp-btn sp-btn--sm" type="button" data-include="unassigned" title="Los que no se marcan desde otra base">Los que faltan</button>
+          </div>
+          <div class="sp-table-wrap" style="--table-max-h: 360px">
+            <table class="sp-table rep-points" aria-label="Puntos del trabajo">
+              <thead><tr><th scope="col"><span class="visually-hidden">Marcar desde esta base</span><svg class="sp-icon" aria-hidden="true"><use href="../../assets/icons.svg#i-check"/></svg></th><th scope="col">Punto</th><th scope="col" class="is-num">Norte</th><th scope="col" class="is-num">Este</th></tr></thead>
+              <tbody id="points"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="sp-stack" id="basePanel" role="tabpanel" aria-labelledby="baseTab" hidden>
+          <div class="rep-baserow">
+            <label class="sp-field">Base<select class="sp-select" id="baseSelect"></select></label>
+            <button class="sp-btn" id="addBase" type="button"><svg class="sp-icon" aria-hidden="true"><use href="../../assets/icons.svg#i-plus"/></svg>Otra</button>
+            <button class="sp-btn sp-btn--danger sp-btn--icon" id="removeBase" type="button" aria-label="Quitar esta base" title="Quitar esta base"><svg class="sp-icon" aria-hidden="true"><use href="../../assets/icons.svg#i-trash"/></svg></button>
+          </div>
+          <div class="rep-pair">
+            <label class="sp-field">Estación<select class="sp-select" id="baseStation"></select></label>
+            <label class="sp-field">Referencia<select class="sp-select" id="baseReference"></select></label>
+          </div>
+          <div class="sp-tabs sp-tabs--fill" role="group" aria-label="Lectura en la referencia">
+            <button class="sp-tab" type="button" data-azimuth="false" aria-pressed="true">Referencia en 0°</button>
+            <button class="sp-tab" type="button" data-azimuth="true" aria-pressed="false">En su azimut</button>
+          </div>
+
+          <div class="sp-stack rep-block">
+            <h3>Distancias</h3>
+            <label class="sp-field">Altura aproximada de la obra (m)<input class="sp-input sp-input--mono" id="height" inputmode="decimal" autocomplete="off"></label>
+            <label class="rep-check"><input type="checkbox" role="switch" id="correct"><span>Corregir a terreno</span></label>
+            <div class="sp-stack" id="factors"></div>
+          </div>
+
+          <form class="sp-stack rep-block" id="checkForm" novalidate>
+            <h3>Comprobar la base</h3>
+            <div class="rep-check-row">
+              <label class="sp-field">Distancia medida (m)<input class="sp-input sp-input--mono" id="checkDistance" inputmode="decimal" autocomplete="off"></label>
+              <button class="sp-btn" type="submit">Comparar</button>
+            </div>
+            <div id="checkResult" role="status"></div>
+          </form>
+        </div>
+      </section>
+    </div>
+
+    <section class="sp-card" aria-labelledby="tableTitle">
+      <div class="sp-card__header">
+        <div class="sp-card__heading">
+          <h2 class="sp-card__title" id="tableTitle">Radiación</h2>
+          <p class="sp-card__subtitle" id="tableSubtitle"></p>
+        </div>
+        <div class="sp-toolbar">
+          <div class="sp-tabs" role="group" aria-label="Orden">
+            <button class="sp-tab" type="button" data-order="angle" aria-pressed="true">Por ángulo</button>
+            <button class="sp-tab" type="button" data-order="name" aria-pressed="false">Por número</button>
+          </div>
+          <button class="sp-btn" id="printAll" type="button" hidden><svg class="sp-icon" aria-hidden="true"><use href="../../assets/icons.svg#i-printer"/></svg>Todas las bases</button>
+          <button class="sp-btn sp-btn--primary" id="printBase" type="button"><svg class="sp-icon" aria-hidden="true"><use href="../../assets/icons.svg#i-printer"/></svg>Hoja de campo</button>
+        </div>
+      </div>
+      <div id="radiation"></div>
+    </section>
+  </main>
+
+  <div class="rep-print" id="printArea"></div>
+
+  <dialog class="sp-dialog rep-dialog" id="importDialog" aria-labelledby="importTitle">
+    <form method="dialog" class="sp-dialog__body" novalidate>
+      <h2 class="sp-dialog__title" id="importTitle">Abrir puntos</h2>
+      <label class="sp-btn sp-file rep-file"><svg class="sp-icon" aria-hidden="true"><use href="../../assets/icons.svg#i-upload"/></svg>Elegir archivo CSV o TXT<input type="file" id="importFile" accept=".csv,.txt,text/plain,text/csv"></label>
+      <label class="sp-field">O pega aquí desde Excel o un reporte de CivilCAD
+        <textarea class="sp-textarea sp-input--mono" id="importText" rows="5" spellcheck="false" placeholder="Punto, norte, este"></textarea>
+      </label>
+      <div class="rep-pair">
+        <label class="sp-field">Coordenadas
+          <select class="sp-select" id="importZone"><option value="">Elige…</option><option value="local">Locales</option><option value="11">UTM zona 11</option><option value="12">UTM zona 12</option><option value="13">UTM zona 13</option><option value="14">UTM zona 14</option><option value="15">UTM zona 15</option><option value="16">UTM zona 16</option></select>
+        </label>
+        <label class="sp-field" id="importDatumField" hidden>Datum<select class="sp-select" id="importDatum"></select></label>
+      </div>
+      <div class="rep-columns" id="importColumns" hidden>
+        <label class="sp-field">Nombre<select class="sp-select" data-column="name"></select></label>
+        <label class="sp-field">Norte<select class="sp-select" data-column="n"></select></label>
+        <label class="sp-field">Este<select class="sp-select" data-column="e"></select></label>
+      </div>
+      <div class="sp-stack" id="importPreview" role="status"></div>
+      <div class="sp-dialog__actions">
+        <button class="sp-btn" value="cancel">Cancelar</button>
+        <button class="sp-btn sp-btn--primary" value="confirm" id="importConfirm" disabled>Abrir</button>
+      </div>
+    </form>
+  </dialog>
+</body>
+</html>

@@ -60,6 +60,18 @@
     "keywords": "elevacion altura relieve mde mds mdt carta wcs geotiff"
   },
   {
+    "id": "replanteo",
+    "name": "Replanteo",
+    "shortName": "REPLANTEO",
+    "description": "Puntos a marcar con estación total: ábrelos o dibújalos, elige la base y obtén ángulos, distancias y hoja de campo.",
+    "category": "Campo y documentos",
+    "path": "./tools/replanteo/",
+    "status": "available",
+    "offline": true,
+    "icon": "station",
+    "keywords": "estacado radiacion estacion total angulo distancia civilcad puntos trazo croquis csv azimut"
+  },
+  {
     "id": "field-notes",
     "name": "Notas de campo",
     "shortName": "NOTAS",
