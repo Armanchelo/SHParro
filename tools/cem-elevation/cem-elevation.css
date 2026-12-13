@@ -74,6 +74,10 @@
 .cem-readout.is-pinned { border-color: var(--accent); box-shadow: var(--glow); }
 .cem-readout__here { font-size: var(--fs-xs); font-weight: 600; color: var(--accent-text); }
 
+/* Map marks take the accent here, so they follow a theme change. */
+.cem-pin { fill: var(--accent); }
+.cem-accuracy { fill: var(--accent); stroke: var(--accent); }
+
 .cem-legend {
   position: absolute;
   right: var(--sp-3);

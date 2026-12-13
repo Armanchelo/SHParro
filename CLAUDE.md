@@ -22,6 +22,7 @@ Herramientas web estáticas: HTML, CSS y módulos ES, sin compilación ni depend
 - Cada herramienta abierta conserva su iframe oculto y su estado al cambiar entre herramientas. "Recargar" reinicia solo la activa.
 - `Ctrl K` / `⌘K` abre la paleta también con el foco dentro de una herramienta: la shell escucha el teclado del iframe, que es del mismo origen.
 - Preferencias en `localStorage`: `shparro.theme` (`auto`, `light`, `dark`; sin valor, oscuro), `shparro.sidebar`, `shparro.recentTools`.
+- Estilo "instrumento de precisión": acento cian único, esquinas de 2 a 4 px, líneas de 1 px en vez de sombras, y Michroma solo en títulos y valores fijos (lo que cambia en vivo va en `--font-mono`). Reglas en `docs/design-guide.md`; decisiones en `docs/plan-rediseno-hud.md`. `tests/contrast.test.js` verifica AA de los tokens en los dos temas.
 - En el iframe, las herramientas ocultan su encabezado y usan el mismo espaciado superior.
 
 ## Herramientas

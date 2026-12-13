@@ -1,6 +1,6 @@
 # Plan: rediseño "instrumento de precisión"
 
-Estado: **aprobado, en curso** (10-dic-2026).
+Estado: **terminado** (12-dic-2026; aprobado el 10-dic-2026).
 
 Rama: `rediseno-hud`, con un commit por fase. Al terminar cada fase, su texto se cambia por una nota corta de lo hecho.
 
@@ -9,9 +9,9 @@ Rama: `rediseno-hud`, con un commit por fase. Al terminar cada fase, su texto se
 Se actualiza tras cada paso. Lo marcado `[x]` ya está en disco; lo que no tiene commit se ve con `git status`.
 
 - [x] Fase 1: tokens y tipografía (ver nota en Fases)
-- [x] Fase 2 · [x] Fase 3 · [x] Fase 4 · [x] Fase 5 · [x] Fase 6 · [ ] Fase 7
+- [x] Fase 2 · [x] Fase 3 · [x] Fase 4 · [x] Fase 5 · [x] Fase 6 · [x] Fase 7
 
-Siguiente paso: fase 7 (documentación y revisión final).
+Las 7 fases están hechas. Quedan solo las pruebas manuales de `../PENDING.md`.
 
 ## Objetivo
 
@@ -76,12 +76,9 @@ Hecha, en `gnss-sky.css`, `charts.js`, `globe.js`, `systems.js` e `index.html`. 
 
 Hecha. Visor del CEM: lectura y leyenda con `--glass`, rótulo técnico, elevación en mono, barra con marcas en el máximo y el mínimo; el pin y el círculo de precisión toman `--accent`. Los colores de la rampa no cambiaron: son de `core/dem.js` y los comparte ArMAPS. Reporte de TRAN-ALL: hoja clara de plano técnico, con brújula, Michroma y encabezados numéricos alineados a la derecha; sus colores van fijos porque vive fuera de la app. Token nuevo `--paper` (blanco en ambos temas) para las páginas PDF del Extractor y el RPP. Notas: el contador de fotos extra usa `--glass`. `tran-all.css` y `utm-converter.css` ya no tenían colores fijos. Revisadas las seis herramientas, directo y desde la shell, a 1280 y 390 px, en claro y oscuro: sin desbordes ni errores. El visor PDF del RPP solo abre dentro de JARVIS: prueba manual en `../PENDING.md`.
 
-### Fase 7: documentación y revisión final
+### Fase 7: documentación y revisión final ✔
 
-- `docs/design-guide.md`: lenguaje visual nuevo, tokens, tipografía, esquinas en escuadra, retícula, movimiento y contraste verificado. En "Gráficas", anotar las paletas validadas en las fases 1 y 5.
-- `CLAUDE.md` (decisiones de interfaz y zonas de ArMAPS), `README.md` y `docs/checklist-regresion.md`.
-- Recorrer todas las herramientas, directo y desde la shell, a 1280 y 390 px, en claro y oscuro: sin desbordamiento ni errores de consola.
-- Lo que solo se puede probar en el teléfono va a `../PENDING.md` como prueba manual del dueño.
+Hecha. Guía: principios con el lenguaje "instrumento de precisión", sección de movimiento y lista de colores fijos permitidos (tokens, tipografía, escuadras, contraste y paletas ya estaban anotados por fase). `CLAUDE.md`, `README.md` y checklist al día; las zonas de ArMAPS no cambiaron. Recorrido de portada, catálogo y las 8 herramientas (directo y desde la shell, 1280 y 390 px, claro y oscuro): sin desbordes; los únicos errores de consola son los conocidos de INEGI en ArMAPS. De ahí salieron dos arreglos: el reporte de TRAN-ALL recortaba Estado y Observaciones al imprimir (ahora hoja horizontal, completo), y el punto de ubicación del CEM y de ArMAPS sigue el cambio de tema. Lo que falta probar dentro de JARVIS y en el teléfono está en `../PENDING.md`.
 
 ## Riesgos
 

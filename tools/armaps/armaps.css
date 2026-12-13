@@ -163,6 +163,8 @@ body { overflow: hidden; }
 .am-station-shape[data-status="historic"] path { fill: var(--surface-3); stroke: var(--text-3); stroke-dasharray: 3 2.4; }
 
 .am-station-marker { display: grid; place-items: center; border-radius: var(--r-sm); }
+.am-location { fill: var(--accent); }
+.am-accuracy { fill: var(--accent); stroke: var(--accent); }
 .am-station-marker .am-station-shape { width: 22px; height: 22px; filter: drop-shadow(0 1px 1.5px rgb(0 0 0 / .35)); transition: transform var(--dur-fast) var(--ease); }
 .am-station-marker:hover .am-station-shape, .am-station-marker:focus-visible .am-station-shape { transform: scale(1.18); }
 .am-station-marker.is-selected .am-station-shape { transform: scale(1.4); }

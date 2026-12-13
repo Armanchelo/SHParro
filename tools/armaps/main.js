@@ -718,11 +718,10 @@ $("#locate").addEventListener("click", () => {
     button.classList.add("is-active");
     button.removeAttribute("aria-busy");
     const latLng = [position.coords.latitude, position.coords.longitude];
-    const color = getComputedStyle(document.documentElement).getPropertyValue("--accent").trim() || "#22d3ee";
     locationLayers.forEach(layer => map.removeLayer(layer));
     locationLayers = [
-      L.circle(latLng, { radius: position.coords.accuracy, color, fillColor: color, fillOpacity: 0.12, weight: 1 }).addTo(map),
-      L.circleMarker(latLng, { radius: 7, color: "#ffffff", fillColor: color, fillOpacity: 1, weight: 2 }).addTo(map)
+      L.circle(latLng, { radius: position.coords.accuracy, fillOpacity: 0.12, weight: 1, className: "am-accuracy" }).addTo(map),
+      L.circleMarker(latLng, { radius: 7, color: "#ffffff", fillOpacity: 1, weight: 2, className: "am-location" }).addTo(map)
     ];
     map.setView(latLng, Math.max(map.getZoom(), 16), { animate: true, duration: 1.2 });
     toast(`Ubicación obtenida · precisión aproximada de ${Math.round(position.coords.accuracy)} m.`, { tone: "success" });

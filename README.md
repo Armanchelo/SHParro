@@ -20,10 +20,10 @@ Portal personal de herramientas web geoespaciales y de campo. Es un sitio estát
 Desde la raíz del proyecto:
 
 ```powershell
-python -m http.server 8080
+python -m http.server 8765
 ```
 
-Abre <http://localhost:8080/>. Se necesita un servidor HTTP: los módulos JavaScript no funcionan con `file://`.
+Abre <http://localhost:8765/>. Se necesita un servidor HTTP: los módulos JavaScript no funcionan con `file://`.
 
 ## Publicación
 
@@ -44,6 +44,8 @@ SHParro/
 ├── tools.json              Registro de herramientas
 ├── assets/
 │   ├── icons.svg           Sprite de iconos
+│   ├── favicon.svg         Brújula de la marca
+│   ├── fonts/              Michroma (títulos) con su licencia OFL
 │   ├── css/                tokens.css · base.css · components.css · shell.css
 │   └── js/
 │       ├── boot.js         Tema e indicador de iframe antes del primer pintado
@@ -58,7 +60,7 @@ SHParro/
 - Barra lateral agrupada por categoría, contraíble en escritorio y como cajón en móvil.
 - Portada con catálogo, herramientas recientes y disponibilidad sin conexión.
 - Búsqueda con `Ctrl K` / `⌘K`, incluso con el foco dentro de una herramienta.
-- Tema claro, oscuro o del sistema; las herramientas lo siguen automáticamente.
+- Tema oscuro (predeterminado), claro o del sistema; las herramientas lo siguen automáticamente, salvo Cielo GNSS, que siempre es oscura.
 - Enlaces directos con `#tool=<id>`; cada herramienta conserva su estado al cambiar entre ellas.
 
 ## Documentación

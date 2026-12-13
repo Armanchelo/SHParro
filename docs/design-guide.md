@@ -12,7 +12,7 @@ Fuente canónica para diseñar, implementar y revisar cualquier pantalla de SHPa
 
 ## 1. Principios
 
-SHParro es una herramienta técnica, clara y tranquila: precisa sin parecer industrial.
+SHParro es un **instrumento de precisión**: técnico, claro y tranquilo. Líneas de 1 px, esquinas rectas, rótulos en mayúsculas y un solo acento cian. Cada detalle de estilo HUD tiene una función (retícula para apuntar, escuadras en lo activo, escalas con marcas); nada de adornos ni datos decorativos. En claro, la identidad viene de la estructura, no del brillo.
 
 - **Comprensión:** se entiende qué se ve, qué está activo y qué pasará después.
 - **Continuidad:** las herramientas conservan su estado; la navegación no obliga a empezar de nuevo.
@@ -34,7 +34,7 @@ Cada página carga, en este orden:
 
 Reglas:
 
-- Ningún color, sombra o radio fuera de `tokens.css`. Las hojas de herramienta sólo usan `var(--…)`.
+- Ningún color, sombra o radio fuera de `tokens.css`. Las hojas de herramienta sólo usan `var(--…)`. Excepciones, en "Colores fijos a propósito" (sección 3).
 - Las clases propias de una herramienta llevan un prefijo corto (`am-` ArMAPS, `cem-`, `te-`, `utm-`, `notes-`, `tran-`) para no chocar con otras.
 - Dentro de la shell (`html[data-embedded]`), `.sp-page-header` se oculta: la barra superior de la shell ya nombra la herramienta y el espaciado superior es uniforme.
 
@@ -76,8 +76,15 @@ El tema **oscuro es el predeterminado** (sin preferencia guardada). `auto` sigue
 - Translucidez sólo sobre el mapa (`--glass` en ArMAPS) y sobre el globo de Cielo GNSS (`--glass` con desenfoque). También en la lectura y la leyenda del visor del CEM, y en el contador sobre las fotos de Notas.
 - Mientras se traza sobre el mapa (Medir, Perfil), el cursor es una retícula cian con halo oscuro (`.am-drawing` en `armaps.css`).
 - Lo activo en una lista (barra lateral, paleta) se marca con fondo `--accent-soft` y una barra cian de 2 px a la izquierda (`inset 2px 0 0 var(--accent)`).
-- Colores fijos a propósito: la hoja del reporte de TRAN-ALL (`tools/tran-all/report.js`), siempre clara porque se imprime y vive en una página `blob:`. Copia los valores del tema claro; si cambian, cámbialos ahí también.
+- Colores fijos a propósito: la hoja del reporte de TRAN-ALL (`tools/tran-all/report.js`), siempre clara porque se imprime y vive en una página `blob:` (copia los valores del tema claro; si cambian, cámbialos ahí también); la rampa hipsométrica (`core/dem.js`, compartida por el CEM y ArMAPS); los sistemas GNSS (`systems.js`); el cian del globo (WebGL no lee variables CSS); el cian inicial del trazo en ArMAPS (`draw.js`); los halos blancos y las sombras de las marcas sobre el mapa; y el favicon.
+- Color de una marca de Leaflet: con `className` y CSS (`.cem-pin { fill: var(--accent) }`), no con `fillColor`, para que siga el cambio de tema.
 - Marca: brújula en SVG con `currentColor` (`index.html`) y `assets/favicon.svg` sobre fondo `#0a0e13`; "SHPARRO" en Michroma, mayúsculas, `letter-spacing: .14em`.
+
+### Movimiento
+
+- Transiciones cortas con `--ease`: `--dur-fast` 120 ms, `--dur` 180 ms, `--dur-slow` 280 ms (diálogos, paneles, avisos).
+- Nada se anima en reposo. Solo se repiten los indicadores de carga y el pulso del observador en Cielo GNSS.
+- `base.css` anula animaciones y transiciones con `prefers-reduced-motion`.
 
 ### Iconos
 
@@ -103,7 +110,7 @@ Reglas ya decididas (salieron de la skill `/dataviz` al hacer Cielo GNSS). Sigue
 
 Ejemplos vivos en [componentes.html](componentes.html).
 
-Estilo "instrumento de precisión": tarjetas con borde de 1 px y sin sombra, con título en rótulo técnico (mayúsculas); botón primario relleno en cian y secundarios con contorno, que se iluminan en cian al pasar el mouse; pestañas con relleno cian tenue y subrayado; encabezados de tabla, etiquetas de métricas y `.sp-eyebrow` en rótulo técnico (`--label-*`); avisos con una barra de 2 px a la izquierda en el color del estado; insignias y pasos con esquinas rectas.
+Estilo común: tarjetas con borde de 1 px y sin sombra, con título en rótulo técnico (mayúsculas); botón primario relleno en cian y secundarios con contorno, que se iluminan en cian al pasar el mouse; pestañas con relleno cian tenue y subrayado; encabezados de tabla, etiquetas de métricas y `.sp-eyebrow` en rótulo técnico (`--label-*`); avisos con una barra de 2 px a la izquierda en el color del estado; insignias y pasos con esquinas rectas.
 
 | Componente | Clases | Uso |
 |---|---|---|

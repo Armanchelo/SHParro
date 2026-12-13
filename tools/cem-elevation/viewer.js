@@ -74,13 +74,11 @@ export function initViewer() {
     $("#demReadout").classList.toggle("is-pinned", pinned);
   }
 
-  // Leaflet takes no CSS variables: read the cyan accent when drawing (same as ArMAPS).
-  const accent = () => getComputedStyle(document.documentElement).getPropertyValue("--accent").trim() || "#22d3ee";
 
   let pin = null;
   function dropPin(latlng) {
     if (pin) pin.setLatLng(latlng);
-    else pin = L.circleMarker(latlng, { radius: 6, color: "#fff", weight: 2, fillColor: accent(), fillOpacity: 1 }).addTo(map);
+    else pin = L.circleMarker(latlng, { radius: 6, color: "#fff", weight: 2, fillOpacity: 1, className: "cem-pin" }).addTo(map);
     showReadout(latlng.lat, latlng.lng, { pinned: true });
   }
 
@@ -265,7 +263,7 @@ export function initViewer() {
       located = { lat, lon, accuracy };
       const latlng = L.latLng(lat, lon);
       accuracyCircle?.remove();
-      accuracyCircle = L.circle(latlng, { radius: accuracy, color: accent(), fillColor: accent(), fillOpacity: 0.1, weight: 1, interactive: false }).addTo(map);
+      accuracyCircle = L.circle(latlng, { radius: accuracy, fillOpacity: 0.1, weight: 1, interactive: false, className: "cem-accuracy" }).addTo(map);
       // Si hay una carta abierta y la ubicación cae fuera, vuelve al CEM nacional.
       if (mode === "carta" && carta && carta.sample(lat, lon) === null) backToNational();
       map.setView(latlng, Math.max(map.getZoom(), 14));

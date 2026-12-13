@@ -32,7 +32,7 @@ const STYLE = `
   td.num{font-family:"Cascadia Mono",Consolas,monospace;font-variant-numeric:tabular-nums;text-align:right}
   .footer{display:flex;justify-content:space-between;margin-top:16px;color:#56626e;font-size:11px}
   .print{margin-top:20px;padding:8px 16px;border:0;border-radius:3px;background:#0e7490;color:#fff;font:inherit;font-weight:600;cursor:pointer}
-  @media print{body{background:#fff}.page{padding:0}.print{display:none}.meta div,.table-wrap,th{background:#fff}@page{margin:12mm}}
+  @media print{body{background:#fff}.page{padding:0}.print{display:none}.meta div,.table-wrap,th{background:#fff}.table-wrap{overflow:visible}table{min-width:0;font-size:11px}th,td{padding:6px}th{letter-spacing:.04em}td:first-child{white-space:nowrap}tr{break-inside:avoid}@page{size:landscape;margin:12mm}}
 `;
 
 /**

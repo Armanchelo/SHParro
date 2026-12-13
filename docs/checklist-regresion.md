@@ -30,7 +30,7 @@ Inventario de lo que cada herramienta debe seguir haciendo después de cualquier
 - [ ] TRANITRF exige altura elipsoidal; con otro tipo de Z muestra el error.
 - [ ] Reintento único de TRANINV y tiempo máximo de 30 s por solicitud.
 - [ ] Resultados con estado y advertencia por punto; mensajes del proceso.
-- [ ] Copiar resultados para Excel (con encabezados) y generar reporte HTML en una pestaña nueva (hoja clara con brújula en ambos temas; al imprimir, fondo blanco y sin botón).
+- [ ] Copiar resultados para Excel (con encabezados) y generar reporte HTML en una pestaña nueva (hoja clara con brújula en ambos temas; al imprimir o guardar como PDF: hoja horizontal, fondo blanco, sin botón, con las 9 columnas completas y los encabezados en cada página).
 
 ## Conversor UTM (`utm-converter`)
 
@@ -49,7 +49,7 @@ Inventario de lo que cada herramienta debe seguir haciendo después de cualquier
 - [ ] Selector de resolución (Auto/15…120) y opacidad; al mover/zoom se recarga (con "cargando" y cancelando la petición anterior).
 - [ ] **Carta 5 m**: en Cartas, "Ver esta carta de 5 m en el visor" (dentro de JARVIS) la pinta remapeada (envolvente con esquinas transparentes por el giro UTM); también se puede cargar un `_b.zip` local (solo BIL `_b`, no `_as`/`_gr`; sin JARVIS). "Volver al CEM nacional" regresa al WCS. Reabrir la misma carta no la vuelve a descargar. El modelo de terreno (MDT) también funciona. En iOS, el selector permite elegir el `.zip` (MIME en `accept`; probar en el iPhone).
 - [ ] **Mandar a ArMAPS** manda la vista WCS (bbox) o la carta (clave) al visor de ArMAPS.
-- [ ] **Mi ubicación**: pide permiso, centra el visor, deja el pin con elevación, coordenadas, UTM y "Mi ubicación · ±N m", y dibuja el círculo de precisión. Si hay una carta abierta y la ubicación cae fuera, vuelve al CEM nacional. Permiso denegado: mensaje legible.
+- [ ] **Mi ubicación**: pide permiso, centra el visor, deja el pin (cian, sigue el cambio de tema) con elevación, coordenadas, UTM y "Mi ubicación · ±N m", y dibuja el círculo de precisión. Si hay una carta abierta y la ubicación cae fuera, vuelve al CEM nacional. Permiso denegado: mensaje legible.
 - [ ] **Caché de cartas** (IndexedDB `SHParroCartas`): una carta ya descargada se abre sin pedirla a JARVIS, también tras recargar y en ArMAPS (aun sin JARVIS). "Borrar caché (N · X MB)" aparece solo si hay cartas y las borra.
 - [ ] Cartas 1:10,000 (dentro de JARVIS): clave de 8 caracteres (`E14A39F2`), modelo (MDS/MDT), resolución (5 m / 1.5 m); lista de productos con un botón por formato (BIL, ASCII, GRID) que descarga el ZIP. Fuera de JARVIS: error legible y enlace al catálogo oficial.
 - [ ] Consulta puntual WCS con resolución 15–120 m; valida cobertura de México; muestra elevación y enlace al raster. Un punto sobre el mar (nodata = 32767) dice "sin elevación válida", no reporta 32767 m.
@@ -80,6 +80,7 @@ Inventario de lo que cada herramienta debe seguir haciendo después de cualquier
 - [ ] En iOS, el selector permite elegir KMZ (requiere los MIME en `accept`; probar en el iPhone).
 - [ ] **Relieve del CEM** mandado desde la herramienta CEM: aparece como capa "Relieve/Carta CEM" en pane propio (bajo los WMS y los archivos), con elevación bajo el cursor en la barra de coordenadas; "ir a", quitar y opacidad funcionan aun mientras carga (no rompe).
 - [ ] Sin mapa base guardado: gris oscuro en tema oscuro y gris claro en claro, y cambia al cambiar el tema; al elegir uno en el menú se guarda y ya no sigue al tema.
+- [ ] El punto de ubicación y su círculo de precisión son cian y siguen el cambio de tema.
 - [ ] Al medir o trazar el perfil, el cursor es la retícula cian.
 - [ ] **Medir distancia** (regla): clic/toque pone vértices, doble clic sobre el último o «Terminar» cierra; rótulo por tramo y total geodésico GRS80 (m o km); Deshacer, Continuar, Copiar (TSV por tramo), borrar. `Escape` termina y luego cierra; la línea queda en el mapa. Medir y Perfil se excluyen entre sí.
 - [ ] **Perfil de terreno**: el alineamiento (solo tangentes, cuadrícula UTM de la zona del primer PI) muestra cadenamientos `0+000` perpendiculares al eje, nunca de cabeza, con intervalo automático por zoom (10, 20, 50, 100, 200, 500, 1000 m) o fijo; el final lleva su cadenamiento exacto (`2+617.37`). Aviso si sale de la zona UTM.
