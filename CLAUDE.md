@@ -73,7 +73,7 @@ El dueño consulta desde el teléfono, así que se cuida lo que se descarga. Lo 
 
 ## Probar
 
-- **Unitarias:** `node --test tests/`.
+- **Unitarias:** `node --test`. GitHub las corre en cada push (`.github/workflows/tests.yml`).
 - **Servidor:** `python -m http.server 8765 --bind 127.0.0.1` desde esta carpeta. No uses 8080 ni 8000. Si JARVIS ya corre en local, también sirve `http://127.0.0.1:8080/shparro/`, que incluye la API.
 - **Qué revisar:** cada herramienta directo (`/tools/<id>/`) y desde la shell (`/#tool=<id>`), a 1280 y 390 px, en claro y oscuro, sin desbordamiento horizontal ni errores en consola. Sigue `docs/regression-checklist.md`. Las capturas sirven para verificar algo, no para documentar.
 - **Navegador:** solo hay Edge, en `C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe`. El modo `--screenshot` del CLI no baja de ~500 px, y `puppeteer.launch()` falla con Edge 158. Lo que funciona:
