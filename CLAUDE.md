@@ -94,7 +94,7 @@ El dueño consulta desde el teléfono, así que se cuida lo que se descarga. Lo 
 ## Al terminar un cambio
 
 - Ejecuta `git diff --check`.
-- Actualiza `docs/regression-checklist.md` con lo que hay que volver a probar, y este archivo si cambian módulos, decisiones o el comportamiento de un servicio. Actualiza `README.md` si cambia lo que hace una herramienta.
+- Actualiza `docs/regression-checklist.md` con lo que hay que volver a probar, y este archivo si cambian módulos, decisiones o el comportamiento de un servicio. Actualiza `README.md` y `docs/user-guide.md` si cambia lo que hace una herramienta: el chat de JARVIS contesta con esa guía.
 - Lo que no se pudo probar (p. ej. por falta de JARVIS real) va a las pruebas manuales de `../PENDING.md`.
 
 ## Agregar una herramienta
@@ -103,6 +103,7 @@ El dueño consulta desde el teléfono, así que se cuida lo que se descarga. Lo 
 - El `<head>` carga, en este orden: `../../assets/js/boot.js`, `tokens.css`, `base.css`, `components.css`, el CSS propio y `main.js`. El `<body>` es un `main.sp-page` con un `header.sp-page-header` (eyebrow, `h1`, `sp-lead`), que se oculta solo dentro de la shell.
 - `main.js` llama a `initTheme()` para seguir el tema de la shell.
 - Si un servicio bloquea CORS o hay que guardar datos en el servidor, agrega un endpoint en la API de JARVIS y úsalo con `core/hub.js`.
+- Agrega su sección en `docs/user-guide.md`, con el `id` como título.
 - Regístrala en `tools.json` y en `FALLBACK_TOOLS` de `assets/js/shell.js`. Campos:
   - `id`: nombre de la carpeta y ruta `#tool=<id>`.
   - `name`: nombre en la barra lateral, la tarjeta y la barra superior.
