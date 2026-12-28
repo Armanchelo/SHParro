@@ -12,6 +12,7 @@
  *   unavailable reason shown instead of a checkbox
  *   kind        "rgna": point layer drawn in the browser from INEGI's RGNA service (rgna.js);
  *               `stations` picks "active" (current + cooperative) or "historic"
+ *               "grid": INEGI sheet grid drawn in the browser (grid.js); `scale` is "50k" or "10k"
  * A group with `dynamic: "mdm61"` is filled at runtime from INEGI's GetCapabilities.
  */
 
@@ -103,8 +104,8 @@ export const CATALOG = [
         name: "Cuadrículas cartográficas",
         layers: [
           { id: "conabio-250k", title: "Mapa 1:250,000 · mosaico CONABIO", layer: "cnb:mosaico250kinegigw", wms: "http://geoportal.conabio.gob.mx/geoserver/ows", keywords: "carta topografica conabio" },
-          { id: "grid-50k", title: "Cuadrícula 1:50,000", unavailable: "No publicada como WMS" },
-          { id: "grid-10k", title: "Cuadrícula 1:10,000", unavailable: "No publicada como WMS" }
+          { id: "grid-50k", title: "Cuadrícula 1:50,000", kind: "grid", scale: "50k", minZoom: 8, keywords: "cartas indice claves carta topografica inegi" },
+          { id: "grid-10k", title: "Cuadrícula 1:10,000", kind: "grid", scale: "10k", minZoom: 11, keywords: "cartas indice claves cem lidar relieve elevacion inegi" }
         ]
       }
     ]

@@ -641,3 +641,17 @@ button.am-control:not(.am-glass) { border: 0; background: transparent; }
   .am-shell:has(.am-profile:not([hidden])) .am-legend,
   .am-shell:has(.am-profile:not([hidden])) .leaflet-bottom { display: none; }
 }
+
+/* ---------- Cuadrículas de cartas ---------- */
+
+.am-sheet-label span {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  font: 700 var(--fs-2xs) / 1 var(--font-mono);
+  white-space: nowrap;
+  text-shadow: 0 0 2px #fff, 0 0 2px #fff, 0 0 3px #fff, 0 0 4px #fff;
+}
+.am-sheet-label--10k { color: #17468f; }
+.am-sheet-label--50k { color: #5f1f6d; font-size: var(--fs-xs); }
+.am-sheet__key { font: 700 var(--fs-lg) / 1.2 var(--font-mono); }
+.am-sheet__actions { display: flex; flex-wrap: wrap; gap: var(--sp-2); margin-top: var(--sp-1); }

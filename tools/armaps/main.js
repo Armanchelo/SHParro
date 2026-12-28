@@ -12,6 +12,7 @@ import { hubAvailable, hubUrl, hubJson } from "../../assets/js/core/hub.js";
 import { loadStations, RGNA_FRAME_LABEL } from "./rgna.js";
 import { createStationPanel } from "./station-panel.js";
 import { readGeoFile } from "./files.js";
+import { createGridOverlay, openSheetPopup } from "./grid.js";
 import { fetchDem, paintDem, sampleDem, x3857ToLon, y3857ToLat, DEM_HANDOFF_KEY, DEM_CHANNEL } from "../../assets/js/core/dem.js";
 import { readBilZip } from "../../assets/js/core/bil.js";
 import { fetchCartaBytes, isCached } from "../../assets/js/core/map-sheet-cache.js";
@@ -55,8 +56,8 @@ function indexCatalog() {
   })));
 }
 
-const serviceType = layer => layer.kind === "rgna" ? "Puntos" : layer.wmts ? "WMTS" : "WMS";
-const serviceText = layer => layer.kind === "rgna" ? "puntos estaciones inegi" : `${layer.wms || layer.wmts || INEGI_WMS} ${layer.layer || ""} ${layer.wmts ? "wmts teselada" : "wms servicio mapa web"}`;
+const serviceType = layer => layer.kind === "rgna" ? "Puntos" : layer.kind === "grid" ? "Cuadrícula" : layer.wmts ? "WMTS" : "WMS";
+const serviceText = layer => layer.kind === "rgna" ? "puntos estaciones inegi" : layer.kind === "grid" ? "cuadricula inegi" : `${layer.wms || layer.wmts || INEGI_WMS} ${layer.layer || ""} ${layer.wmts ? "wmts teselada" : "wms servicio mapa web"}`;
 const haystack = layer => `${layer.title} ${layer.keywords || ""} ${layer.source} ${layer.group} ${serviceText(layer)}`;
 
 /* ---------- Catalog rendering ---------- */
@@ -115,12 +116,16 @@ function renderActive() {
   renderLegend();
 }
 
+function renderLayerState(id) {
+  const badge = document.querySelector(`[data-layer-state="${CSS.escape(id)}"]`);
+  if (badge) render(badge, STATE_BADGES[active.get(id).state]);
+}
+
 function updateLayerState(id, state) {
   const entry = active.get(id);
   if (!entry || entry.state === state) return;
   entry.state = state;
-  const badge = document.querySelector(`[data-layer-state="${CSS.escape(id)}"]`);
-  if (badge) render(badge, STATE_BADGES[state]);
+  renderLayerState(id);
   renderActive();
 }
 
@@ -154,8 +159,15 @@ function enableLayer(id) {
   if (!layer || active.has(id) || layer.unavailable) return;
   const entry = { leaflet: null, state: map.getZoom() < layer.minZoom ? "zoom" : "loading", loaded: 0, failed: 0, retry: null };
   active.set(id, entry);
+  renderLayerState(id);
   if (layer.kind === "rgna") {
     entry.leaflet = createRgnaOverlay(layer, entry).addTo(map);
+    syncCheckboxes(id, true);
+    renderActive();
+    return;
+  }
+  if (layer.kind === "grid") {
+    entry.leaflet = createGridOverlay(map, layer, { opacity: overlayOpacity, onDraw: () => updateLayerState(id, "visible") }).addTo(map);
     syncCheckboxes(id, true);
     renderActive();
     return;
@@ -306,8 +318,8 @@ async function loadFiles(fileList) {
 const fileInput = $("#fileInput");
 fileInput.addEventListener("change", () => { const files = [...fileInput.files]; fileInput.value = ""; loadFiles(files); });
 $("#addFile").addEventListener("click", () => fileInput.click()); // botón de los controles: abre el selector sin abrir el panel
-const fileDrop = $("#fileDrop");
-["dragenter", "dragover"].forEach(type => fileDrop.addEventListener(type, event => { event.preventDefault(); fileDrop.classList.add("is-dragover"); }));
+const fileDrop = $("#fileDrop"); // sin preventDefault: el <input> que cubre la zona recibe el archivo soltado
+["dragenter", "dragover"].forEach(type => fileDrop.addEventListener(type, () => fileDrop.classList.add("is-dragover")));
 ["dragleave", "drop"].forEach(type => fileDrop.addEventListener(type, () => fileDrop.classList.remove("is-dragover")));
 on($("#activeList"), "click", "[data-zoom-layer]", (event, button) => {
   const entry = active.get(button.dataset.zoomLayer);
@@ -788,6 +800,15 @@ const profileTool = createProfileTool(map, {
 demsChanged = () => profileTool.refresh();
 $("#measureTool").addEventListener("click", () => measureTool.toggle());
 $("#profileTool").addEventListener("click", () => profileTool.toggle());
+
+/* ---------- Sheet grids: click on a sheet ---------- */
+
+map.on("click", event => {
+  if (measureTool.open || profileTool.open) return; // the click belongs to the tool
+  if (event.originalEvent.target.closest(".leaflet-interactive")) return; // or to a file or station
+  const scale = ["10k", "50k"].find(item => active.get(`grid-${item}`)?.state === "visible");
+  if (scale) openSheetPopup(map, event.latlng, scale, { onLoad: clave => addCartaLayer({ clave }) });
+});
 
 /* ---------- Dismiss popovers ---------- */
 

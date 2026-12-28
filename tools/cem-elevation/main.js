@@ -11,6 +11,7 @@ import { parseNumber, formatNumber, fixed } from "../../assets/js/core/format.js
 import { copyText, toTsv, downloadCsv } from "../../assets/js/core/io.js";
 import { createSheet } from "../../assets/js/core/sheet.js";
 import { hubAvailable, hubJson } from "../../assets/js/core/hub.js";
+import { SHEET_HANDOFF_KEY, SHEET_CHANNEL } from "../../assets/js/core/map-sheets.js";
 import { initViewer } from "./viewer.js";
 
 initTheme();
@@ -262,3 +263,18 @@ $("#viewChartInViewer").addEventListener("click", event => {
   viewer.loadCartaFromHub({ clave, resolucion: "5", modelo });
 });
 hubAvailable().then(available => { $("#chartHubNotice").hidden = available; });
+
+/* ---------- Sheet chosen on the ArMAPS grid ---------- */
+
+let lastSheetAt = 0;
+function consumeSheetHandoff(payload) {
+  if (!payload?.key || payload.at === lastSheetAt) return;
+  lastSheetAt = payload.at;
+  try { sessionStorage.removeItem(SHEET_HANDOFF_KEY); } catch { /* storage blocked */ }
+  selectTab("tabChart");
+  $("#chartCode").value = payload.key;
+  $("#chartResolution").value = "5";
+  $("#chartForm").requestSubmit();
+}
+try { consumeSheetHandoff(JSON.parse(sessionStorage.getItem(SHEET_HANDOFF_KEY))); } catch { /* nothing to open */ }
+try { new BroadcastChannel(SHEET_CHANNEL).onmessage = event => consumeSheetHandoff(event.data); } catch { /* no BroadcastChannel */ }
