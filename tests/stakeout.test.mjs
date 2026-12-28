@@ -1,4 +1,5 @@
 // Pruebas de tools/stakeout/ (cálculo y lectores). Correr con: node --test tests/
+import { readFileSync } from "node:fs";
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
@@ -16,28 +17,7 @@ const near = (actual, expected, tol, msg) => assert.ok(Math.abs(actual - expecte
 const at = (n, e, name = "") => ({ name, n, e });
 
 // Reporte de CivilCAD con coordenadas trasladadas: ángulos y distancias son los que dio CivilCAD.
-const REPORT = [
-  "", "                       ESTACADO DE PUNTOS POR RADIACION", "",
-  "                   C:\\Trabajos\\Ejemplo",
-  "                                                 01/ENE/24   2:29pm  Pagina 1", "",
-  " ______________________________________________________________________________",
-  "   EST    PV     ANGULO HORZ.    DIST. HORIZ.             COORDENADAS",
-  "                                                       Y               X",
-  " ______________________________________________________________________________",
-  "     1                                             2,749,474.4109613,862.4529",
-  "          2     0\u00ba 00' 00.00\"       81.481     2,749,487.0231    613,942.9523",
-  "          3   252\u00ba 11' 19.40\"       22.862     2,749,494.8326    613,852.1748",
-  "          4   314\u00ba 57' 24.13\"       30.029     2,749,498.6885    613,880.1255",
-  "          5   296\u00ba 56' 47.06\"       46.282     2,749,518.4174    613,876.7871",
-  "          6   252\u00ba 49' 06.47\"       43.835     2,749,513.7809    613,843.1777",
-  "          7   230\u00ba 50' 59.00\"       37.936     2,749,499.7682    613,834.2366",
-  "          8   208\u00ba 06' 39.57\"       21.371     2,749,481.4413    613,842.2717",
-  "          9    30\u00ba 23' 36.39\"       11.717     2,749,470.1188    613,873.3550",
-  "         10    20\u00ba 45' 50.95\"       17.288     2,749,470.8579    613,879.3719",
-  "         11   253\u00ba 31' 52.88\"       79.087     2,749,545.8692    613,828.5631",
-  "         12    24\u00ba 27' 38.67\"       46.223     2,749,462.0147    613,906.9822",
-  "\f"
-].join("\r\n");
+const REPORT = readFileSync(new URL("./fixtures/civilcad-radiation-example.txt", import.meta.url), "latin1");
 const bytes = text => Buffer.from(text, "latin1");
 
 test("azimut: ejes, cuatro cuadrantes y puntos iguales", () => {
