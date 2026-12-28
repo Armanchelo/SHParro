@@ -59,6 +59,14 @@
           <label class="sp-field cem-inline-field">Opacidad
             <input class="sp-range" id="demOpacity" type="range" min="0.2" max="1" step="0.02" value="0.82" aria-label="Opacidad del relieve">
           </label>
+          <label class="sp-field cem-inline-field">Cuadrícula
+            <select class="sp-select" id="demGrid">
+              <option value="" selected>Ninguna</option><option value="250k">1:250,000</option><option value="50k">1:50,000</option><option value="10k">1:10,000</option>
+            </select>
+          </label>
+          <label class="sp-field cem-inline-field" title="Estados; al acercarte, también municipios">
+            <input type="checkbox" id="showLimits">División política
+          </label>
           <label class="sp-btn sp-btn--sm" title="Cargar una carta LiDAR de 5 m (_b.zip) desde tu equipo">
             <svg class="sp-icon" aria-hidden="true"><use href="../../assets/icons.svg#i-upload"/></svg>Carta 5 m…
             <input type="file" id="cartaFile" accept=".zip,application/zip,application/x-zip-compressed" hidden>
@@ -78,6 +86,16 @@
         <div id="demMap"></div>
         <div class="cem-readout" id="demReadout" aria-live="off"><span class="cem-readout__elev">—</span><span class="cem-readout__coord">mueve el mapa sobre México</span></div>
         <div class="cem-legend" id="demLegend" hidden></div>
+      </div>
+      <div class="sp-status" id="gridHint" data-tone="info" hidden>Acércate para ver la cuadrícula.</div>
+      <div class="cem-pin-sheet" id="pinSheet" role="status" hidden>
+        <span>Carta 1:10,000 del punto: <strong id="pinSheetKey"></strong></span>
+        <button class="sp-btn sp-btn--sm" id="openPinSheet" type="button">
+          <svg class="sp-icon" aria-hidden="true"><use href="../../assets/icons.svg#i-mountain"/></svg>Ver relieve 5 m
+        </button>
+        <button class="sp-btn sp-btn--sm" id="findPinSheet" type="button">
+          <svg class="sp-icon" aria-hidden="true"><use href="../../assets/icons.svg#i-download"/></svg>Descargas
+        </button>
       </div>
       <div class="sp-status" id="viewerStatus" role="status" aria-live="polite"></div>
       <div class="sp-notice">
@@ -125,7 +143,7 @@
         <h2 class="sp-card__title">Consulta puntual nacional</h2>
         <p class="sp-card__subtitle">Coordenadas geográficas WGS84 en grados decimales, dentro del territorio nacional.</p>
       </div>
-      <form class="cem-form" id="pointForm" novalidate>
+      <form class="cem-form cem-form--point" id="pointForm" novalidate>
         <label class="sp-field">Latitud
           <input class="sp-input sp-input--mono" id="latitude" inputmode="decimal" placeholder="19.432608" autocomplete="off">
         </label>
@@ -137,19 +155,26 @@
             <option value="15">15 m</option><option value="30">30 m</option><option value="60">60 m</option><option value="90">90 m</option><option value="120">120 m</option>
           </select>
         </label>
+        <label class="sp-field">Altura GNSS (opcional)
+          <input class="sp-input sp-input--mono" id="measuredHeight" inputmode="decimal" placeholder="Elipsoidal, en m" autocomplete="off">
+        </label>
         <button class="sp-btn sp-btn--primary" type="submit" id="queryPoint">
           <svg class="sp-icon" aria-hidden="true"><use href="../../assets/icons.svg#i-mountain"/></svg>Consultar elevación
         </button>
       </form>
       <div class="sp-status" id="pointStatus" role="status" aria-live="polite"></div>
       <div class="sp-result" id="pointResult" hidden></div>
+      <div class="sp-notice">
+        <svg class="sp-icon" aria-hidden="true"><use href="../../assets/icons.svg#i-info"/></svg>
+        <div class="sp-notice__body"><span>Elevación = altura elipsoidal − N. La altura GNSS debe estar en ITRF2008 época 2010.0. N sale del geoide <a href="https://doi.org/10.5880/isg.2010.001" target="_blank" rel="noopener">GGM10 de INEGI</a> (Avalos Naranjo, 2010; CC BY 4.0), con error estimado de 20 cm: para nivelación, liga a un banco de nivel.</span></div>
+      </div>
     </section>
 
     <section class="sp-card" id="panelBatch" role="tabpanel" aria-labelledby="tabBatch" hidden>
       <div class="sp-card__header">
         <div class="sp-card__heading">
           <h2 class="sp-card__title">Consulta masiva</h2>
-          <p class="sp-card__subtitle">Pega desde Excel dos columnas: latitud y longitud en grados decimales.</p>
+          <p class="sp-card__subtitle">Pega desde Excel latitud y longitud en grados decimales y, si la mediste, la altura elipsoidal GNSS (ITRF2008).</p>
         </div>
         <div class="sp-toolbar">
           <label class="sp-field cem-inline-field">Resolución

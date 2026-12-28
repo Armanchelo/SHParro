@@ -566,3 +566,16 @@ input[type="checkbox"], input[type="radio"], input[type="range"], progress { acc
   .sp-step__num { width: 22px; height: 22px; }
   .sp-toast-region { right: var(--sp-4); bottom: calc(var(--sp-4) + env(safe-area-inset-bottom)); }
 }
+
+/* ---------- INEGI sheet keys on a map (core/sheet-grid.js) ---------- */
+
+.sp-sheet-label span {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  font: 700 var(--fs-2xs) / 1 var(--font-mono);
+  white-space: nowrap;
+  text-shadow: 0 0 2px #fff, 0 0 2px #fff, 0 0 3px #fff, 0 0 4px #fff;
+}
+.sp-sheet-label--10k { color: #17468f; }
+.sp-sheet-label--50k { color: #5f1f6d; font-size: var(--fs-xs); }
+.sp-sheet-label--250k { color: #6b3a06; font-size: var(--fs-sm); }

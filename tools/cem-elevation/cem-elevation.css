@@ -8,6 +8,8 @@
   align-items: end;
 }
 
+.cem-form--point { grid-template-columns: repeat(4, minmax(0, 1fr)) auto; }
+
 .cem-inline-field { display: flex; align-items: center; gap: var(--sp-2); white-space: nowrap; }
 .cem-inline-field .sp-select { width: auto; height: var(--control-h-sm); font-size: var(--fs-sm); }
 
@@ -27,7 +29,8 @@
 .cem-download__name { overflow-wrap: anywhere; font-size: var(--fs-sm); font-weight: 600; }
 .cem-download__files { flex: 0 1 auto; }
 
-.cem-page #batchSheet { min-width: 420px; }
+.cem-page #batchSheet { min-width: 860px; }
+.cem-geoid-title { margin-top: var(--sp-2); font-size: var(--fs-sm); font-weight: 650; }
 .cem-page .is-result .sp-badge { font-family: var(--font-sans); }
 
 /* ---------- Visor de relieve ---------- */
@@ -42,6 +45,12 @@
 #demMap { position: absolute; inset: 0; background: var(--surface-2); }
 /* base.css encoge img/canvas/svg a max-width:100%; dentro del mapa eso rompe el overlay y los marcadores. */
 #demMap img, #demMap canvas, #demMap svg { max-width: none; max-height: none; }
+
+/* INEGI dibuja los límites en gris tenue: en negro se leen sobre el relieve. */
+#demMap .cem-limits { filter: brightness(0); opacity: .75; }
+
+.cem-pin-sheet { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2) var(--sp-3); font-size: var(--fs-sm); }
+.cem-pin-sheet strong { font-family: var(--font-mono); }
 
 .sp-range { width: 7rem; accent-color: var(--accent); }
 
@@ -98,7 +107,7 @@
 }
 
 @media (max-width: 860px) {
-  .cem-form { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .cem-form, .cem-form--point { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .cem-form .sp-btn { grid-column: 1 / -1; }
 }
 
@@ -106,7 +115,6 @@
   .cem-page .sp-tabs { width: 100%; }
   .cem-page .sp-tabs .sp-tab { flex: 1; padding: 0 var(--sp-2); font-size: var(--fs-xs); }
   .cem-page .sp-tabs .sp-icon { display: none; }
-  .cem-page #batchSheet { min-width: 0; }
   .cem-page #batchSheet .sp-sheet-input { min-width: 8ch; padding: 0 8px; }
   .cem-page #batchSheet td.is-result { padding: 0 8px; }
 }

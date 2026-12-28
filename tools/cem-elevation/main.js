@@ -1,7 +1,8 @@
 /*
  * CEM: elevation queries against INEGI.
  * - Chart downloads (MDE 1:10,000) from the elevacionesmex catalog.
- * - Point and batch elevation from the national CEM WCS (GeoTIFF read with geotiff.js).
+ * - Point and batch elevation from the national CEM WCS (GeoTIFF read with geotiff.js), with the
+ *   GGM10 geoid: ellipsoidal height of the terrain, and elevation of a height measured with GNSS.
  */
 import { $, html, render } from "../../assets/js/core/dom.js";
 import { icon } from "../../assets/js/core/icons.js";
@@ -12,6 +13,7 @@ import { copyText, toTsv, downloadCsv } from "../../assets/js/core/io.js";
 import { createSheet } from "../../assets/js/core/sheet.js";
 import { hubAvailable, hubJson } from "../../assets/js/core/hub.js";
 import { SHEET_HANDOFF_KEY, SHEET_CHANNEL } from "../../assets/js/core/map-sheets.js";
+import { loadGeoid } from "../../assets/js/core/geoid.js";
 import { initViewer } from "./viewer.js";
 
 initTheme();
@@ -141,6 +143,8 @@ $("#chartForm").addEventListener("submit", async event => {
 
 /* ---------- Point query ---------- */
 
+const geoidUndulation = async (lat, lon) => (await loadGeoid())(lat, lon);
+
 function metric(label, value, hero = false) {
   return html`<div class="sp-metric${hero ? " sp-metric--hero" : ""}"><span class="sp-metric__label">${label}</span><span class="sp-metric__value">${value}</span></div>`;
 }
@@ -150,6 +154,8 @@ $("#pointForm").addEventListener("submit", async event => {
   const lat = toNumber($("#latitude").value);
   const lon = toNumber($("#longitude").value);
   const resolution = Number($("#pointResolution").value);
+  const measuredText = $("#measuredHeight").value.trim();
+  const measured = measuredText ? toNumber(measuredText) : null;
   const result = $("#pointResult");
   const status = $("#pointStatus");
   result.hidden = true;
@@ -157,20 +163,38 @@ $("#pointForm").addEventListener("submit", async event => {
     setStatus(status, "Captura coordenadas geográficas válidas dentro de la cobertura del CEM (territorio nacional).", "warning");
     return;
   }
+  if (Number.isNaN(measured)) {
+    setStatus(status, "La altura GNSS no es un número. Captúrala en metros o deja el campo vacío.", "warning");
+    return;
+  }
   setBusy($("#queryPoint"), true, "Consultando…");
   setStatus(status, "Consultando la cobertura WCS de INEGI…", "busy");
   try {
-    const elevation = await queryElevation(lat, lon, resolution);
+    // The geoid does not need INEGI: a measured height gets its elevation even if the CEM fails.
+    const [cem, geoid] = await Promise.allSettled([queryElevation(lat, lon, resolution), geoidUndulation(lat, lon)]);
+    const n = geoid.status === "fulfilled" ? geoid.value : null;
+    const elevation = cem.status === "fulfilled" ? cem.value : null;
+    const meters = value => value === null ? "—" : `${formatNumber(value, 2, 2)} m`;
+    const own = n === null || measured === null ? null : measured - n;
+    if (elevation === null && own === null) throw cem.reason;
     render(result, html`
-      ${metric("Elevación", `${formatNumber(elevation, 2, 2)} m`, true)}
+      ${metric("Elevación del terreno (CEM)", meters(elevation), true)}
       <div class="sp-result__grid">
         ${metric("Latitud", fixed(lat, 6))}${metric("Longitud", fixed(lon, 6))}${metric("Modelo", `CEM ${resolution} m`)}
+        ${metric("Ondulación del geoide (N)", meters(n))}${metric("Altura elipsoidal del terreno", meters(n === null || elevation === null ? null : elevation + n))}
       </div>
+      ${measured === null ? "" : html`
+        <h3 class="cem-geoid-title">Tu medición GNSS</h3>
+        <div class="sp-result__grid">
+          ${metric("Altura elipsoidal medida", meters(measured))}${metric("Elevación (GNSS − N)", meters(own))}${metric("Diferencia con el terreno del CEM", meters(own === null || elevation === null ? null : own - elevation))}
+        </div>`}
       <div class="sp-cluster">
         <a class="sp-btn sp-btn--sm" href="${wcsUrl(lat, lon, resolution)}" target="_blank" rel="noopener">${icon("download")}Raster del área (GeoTIFF)</a>
       </div>`);
     result.hidden = false;
-    setStatus(status, "");
+    if (elevation === null) setStatus(status, `El CEM no respondió: ${cem.reason.message}`, "warning");
+    else if (n === null) setStatus(status, "No se pudo leer el geoide: faltan las alturas elipsoidales.", "warning");
+    else setStatus(status, "");
   } catch (error) {
     setStatus(status, `${error.message} El servicio de INEGI puede no estar disponible o bloquear solicitudes desde este sitio (CORS).`, "danger");
   } finally {
@@ -184,14 +208,18 @@ let batchDone = false;
 const sheet = createSheet($("#batchSheet"), {
   columns: [
     { key: "lat", label: "Latitud", numeric: true, placeholder: "19.4326" },
-    { key: "lon", label: "Longitud", numeric: true, placeholder: "-99.1332" }
+    { key: "lon", label: "Longitud", numeric: true, placeholder: "-99.1332" },
+    { key: "measured", label: "Altura GNSS (m)", numeric: true, placeholder: "Opcional" }
   ],
   resultColumns: [{
     key: "elevation",
-    label: "Elevación (m)",
+    label: "Terreno CEM (m)",
     numeric: true,
     render: row => row.error ? html`<span class="sp-badge sp-badge--danger">${row.error}</span>` : row.elevation ?? ""
-  }],
+  },
+  { key: "undulation", label: "N GGM10 (m)", numeric: true, render: row => row.undulation ?? "" },
+  { key: "ellipsoidal", label: "Elipsoidal terreno (m)", numeric: true, render: row => row.ellipsoidal ?? "" },
+  { key: "own", label: "Elevación GNSS (m)", numeric: true, render: row => row.own ?? "" }],
   autoGrow: true,
   commaSeparated: true,
   parse: value => parseNumber(value, { decimalComma: true }),
@@ -204,7 +232,10 @@ const sheet = createSheet($("#batchSheet"), {
 });
 
 function batchTable() {
-  return [["Latitud", "Longitud", "Elevación m"], ...sheet.getFilledRows().map(({ row }) => [row.lat, row.lon, row.error || row.elevation || ""])];
+  return [
+    ["Latitud", "Longitud", "Elevación CEM m", "N GGM10 m", "Altura elipsoidal del terreno m", "Altura elipsoidal GNSS m", "Elevación GNSS m"],
+    ...sheet.getFilledRows().map(({ row }) => [row.lat, row.lon, row.error || row.elevation || "", row.undulation ?? "", row.ellipsoidal ?? "", row.measured ?? "", row.own ?? ""])
+  ];
 }
 
 $("#queryBatch").addEventListener("click", async () => {
@@ -215,8 +246,9 @@ $("#queryBatch").addEventListener("click", async () => {
     return;
   }
   const resolution = Number($("#batchResolution").value);
-  sheet.getRows().forEach(row => { delete row.elevation; delete row.error; });
+  sheet.getRows().forEach(row => ["elevation", "error", "undulation", "ellipsoidal", "own"].forEach(key => delete row[key]));
   setBusy($("#queryBatch"), true, "Consultando…");
+  const geoid = await loadGeoid().catch(() => null);
   let failed = 0;
   for (const [position, { row }] of filled.entries()) {
     setStatus(status, `Consultando ${position + 1} de ${filled.length}…`, "busy");
@@ -226,8 +258,14 @@ $("#queryBatch").addEventListener("click", async () => {
       row.error = "Coordenada inválida";
       failed += 1;
     } else {
+      const n = geoid?.(lat, lon) ?? null;
+      const measured = String(row.measured ?? "").trim() ? toNumber(row.measured) : null;
+      if (n !== null) row.undulation = fixed(n, 2);
+      if (n !== null && measured !== null) row.own = Number.isNaN(measured) ? "Altura inválida" : fixed(measured - n, 2);
       try {
-        row.elevation = fixed(await queryElevation(lat, lon, resolution), 2);
+        const elevation = await queryElevation(lat, lon, resolution);
+        row.elevation = fixed(elevation, 2);
+        if (n !== null) row.ellipsoidal = fixed(elevation + n, 2);
       } catch {
         row.error = "Sin respuesta";
         failed += 1;
@@ -240,7 +278,7 @@ $("#queryBatch").addEventListener("click", async () => {
   $("#copyBatch").disabled = false;
   $("#downloadCsv").disabled = false;
   const done = filled.length - failed;
-  setStatus(status, failed ? `${done} de ${filled.length} elevaciones obtenidas; ${failed} con error.` : `${done} ${done === 1 ? "elevación obtenida" : "elevaciones obtenidas"} con CEM ${resolution} m.`, failed ? "warning" : "success");
+  setStatus(status, failed ? `${done} de ${filled.length} elevaciones obtenidas; ${failed} con error.` : `${done} ${done === 1 ? "elevación obtenida" : "elevaciones obtenidas"} con CEM ${resolution} m.${geoid ? "" : " No se pudo leer el geoide."}`, failed || !geoid ? "warning" : "success");
 });
 
 $("#clearBatch").addEventListener("click", () => {
@@ -253,7 +291,13 @@ $("#copyBatch").addEventListener("click", async event => {
 });
 $("#downloadCsv").addEventListener("click", () => downloadCsv(batchTable(), "consultas_cem.csv"));
 
-const viewer = initViewer();
+function findSheet(key) {
+  selectTab("tabChart");
+  $("#chartCode").value = key;
+  $("#chartResolution").value = "5";
+  $("#chartForm").requestSubmit();
+}
+const viewer = initViewer({ onFindSheet: findSheet });
 const selectTab = initTabs($("#sourceTabs"), {
   onChange: id => { if (id === "tabViewer") viewer.invalidate(); else viewer.deactivate(); }
 });
@@ -271,10 +315,7 @@ function consumeSheetHandoff(payload) {
   if (!payload?.key || payload.at === lastSheetAt) return;
   lastSheetAt = payload.at;
   try { sessionStorage.removeItem(SHEET_HANDOFF_KEY); } catch { /* storage blocked */ }
-  selectTab("tabChart");
-  $("#chartCode").value = payload.key;
-  $("#chartResolution").value = "5";
-  $("#chartForm").requestSubmit();
+  findSheet(payload.key);
 }
 try { consumeSheetHandoff(JSON.parse(sessionStorage.getItem(SHEET_HANDOFF_KEY))); } catch { /* nothing to open */ }
 try { new BroadcastChannel(SHEET_CHANNEL).onmessage = event => consumeSheetHandoff(event.data); } catch { /* no BroadcastChannel */ }

@@ -94,6 +94,19 @@ test("limits of a known sheet, invalid keys and shared edges", () => {
   assert.equal(sheetAt(19.5, -99, "50k"), "E14B21"); // a corner belongs to the sheet to its north-east
 });
 
+test("1:250,000 sheets contain the city they are named after", () => {
+  // Names from INEGI's series II (archive.eol.ucar.edu/projects/name/science_planning/MX_maps).
+  const cities = { "H13-10": [28.635, -106.089], "H13-1": [31.69, -106.424], "F13-6": [22.775, -102.572], "F13-9": [21.885, -102.291],
+    "F13-8": [21.504, -104.895], "F14-4": [22.156, -100.985], "F14-7": [21.019, -101.257], "G13-5": [26.932, -105.666], "G12-11": [24.142, -110.313], "G12-9": [25.79, -108.99] };
+  for (const [key, [lat, lon]] of Object.entries(cities)) {
+    assert.equal(sheetAt(lat, lon, "250k"), key);
+    const b = sheetBounds(key);
+    assert.ok(lat >= b.south && lat < b.north && lon >= b.west && lon < b.east && b.north - b.south === 1 && b.east - b.west === 2, key);
+  }
+  for (const key of ["H13-0", "H13-13", "H13-"]) assert.equal(sheetBounds(key), null);
+  assert.equal(new Set(sheetsIn({ south: 28, west: -108, north: 32, east: -102 }, "250k").map(sheet => sheet.key)).size, 12);
+});
+
 test("the sheets of a view cover it without repeats", () => {
   const keys = sheetsIn({ south: 19.2501, west: -99.3332, north: 19.4999, east: -99.0001 }).map(sheet => sheet.key);
   assert.equal(new Set(keys).size, 24);

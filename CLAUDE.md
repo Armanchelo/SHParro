@@ -6,13 +6,15 @@ Herramientas web estáticas: HTML, CSS y módulos ES, sin compilación ni depend
 
 - `docs/design-guide.md`: tokens, componentes y la sección "Gráficas". Cualquier interfaz nueva la sigue.
 - `docs/plan-*.md`: planes en curso o terminados, con el detalle de cada cambio grande.
-- Código compartido en `assets/js/core/`: `dom.js` (`html```, `render`, `on`), `format.js`, `io.js` (CSV/descargas), `geodesy.js`, `dem.js`, `bil.js`, `alignment.js`, `zip.js`, `kml.js`, `map-sheet-cache.js`, `sheet.js` (`createSheet()`), `ui.js`, `icons.js`, `theme.js`. Revísalo antes de escribir un helper nuevo.
+- Código compartido en `assets/js/core/`: `dom.js` (`html```, `render`, `on`), `format.js`, `io.js` (CSV/descargas), `geodesy.js`, `dem.js`, `bil.js`, `alignment.js`, `zip.js`, `kml.js`, `map-sheets.js`, `sheet-grid.js`, `map-sheet-cache.js`, `geoid.js`, `sheet.js` (`createSheet()`), `ui.js`, `icons.js`, `theme.js`. Revísalo antes de escribir un helper nuevo.
 
 ## Proyecto
 
 - Se publica a través de JARVIS: Caddy lo sirve en `/shparro/`, solo por Tailscale. Sin JARVIS funciona con cualquier servidor HTTP, pero sin la API.
 - `core/hub.js` detecta la API de JARVIS (`/api/salud`). Con ella, las consultas que INEGI bloquea por CORS pasan por `/api/inegi/...` y las Notas de campo se guardan en el servidor.
 - Las bibliotecas van incluidas, sin CDN: Leaflet 1.9.4 y geotiff.js 2.1.3 (ArMAPS y CEM) en `assets/vendor/`, copiadas sin cambios del paquete de npm. pdf.js va incluido en `tools/table-extract/vendor/` y lo reutiliza el RPP. KMZ/KML se leen sin dependencias: `core/zip.js` (lector ZIP por EOCD con DecompressionStream) y `core/kml.js` (KML→GeoJSON).
+- Geoide: `core/geoid.js` lee la malla GGM10 (`assets/data/ggm10.bin.gz`, copia de la de Mary; CC BY 4.0). Elevación = altura elipsoidal − N, con alturas en ITRF2008 época 2010.0 y unos 20 cm de error estimado.
+- División política: `pi_rnc:areas_geoestadisticas_estatales` y `_municipales` (con `_label`) del GeoServer de INEGI; los municipios salen desde zoom 8. INEGI rechaza `sld_body`: el color se cambia con CSS.
 - Relieve compartido por el CEM y ArMAPS: `core/dem.js` (WCS en EPSG:3857, lectura GeoTIFF, nodata=32767, rampa hipsométrica, muestreo) y `core/bil.js` (lee las cartas LiDAR 5 m en BIL y las remapea de UTM a 3857). El visor del CEM manda un relieve a ArMAPS por `sessionStorage` + `BroadcastChannel` (mismo origen).
 
 ## Shell
@@ -32,17 +34,17 @@ Herramientas web estáticas: HTML, CSS y módulos ES, sin compilación ni depend
 | `utm-converter` | `main.js` | Elipsoide según datum: WGS84, Clarke 1866 (NAD27) o GRS80 (ITRF). La zona puede calcularse sola en geográficas → UTM. En móvil, individual y hoja van en pestañas y la ficha del datum se pliega. |
 | `gnss-sky` | `main.js`, `orbits.js` (SGP4, DOP), `forecast-worker.js`, `globe.js`, `charts.js`, `systems.js`, `vendor/` (globe.gl, satellite.js) | Cielo GNSS. Usa la ubicación del dispositivo (respaldo: Chihuahua). Siempre oscura, estilo visionOS. Datos por `/api/espacio/...`; fuera de JARVIS usa CelesTrak y NOAA directo, sin avisos ni PRN de Galileo y GLONASS. |
 | `armaps` | `main.js`, `layers.js`, `rgna.js`, `station-panel.js`, `rgna-snapshot.json`, `grid.js` (cuadrículas de cartas), `files.js`, `draw.js`, `measure.js`, `profile.js`, `profile-chart.js`, `terrain.js` | Ver abajo. |
-| `cem-elevation` | `main.js`, `viewer.js` (visor Leaflet con `core/dem.js` y `core/bil.js`) | WCS `cem30_workespace` y catálogo `getF10KDescarga.do`. Visor de relieve (color + elevación bajo el mouse), carta LiDAR 5 m (BIL por `/api/inegi/cem/lidar`, guardada en IndexedDB `SHParroCartas` por `core/map-sheet-cache.js`, compartida con ArMAPS; tope 400 MB, desaloja la menos usada), "Mi ubicación" y "Mandar a ArMAPS". |
+| `cem-elevation` | `main.js`, `viewer.js` (visor Leaflet con `core/dem.js` y `core/bil.js`) | WCS `cem30_workespace` y catálogo `getF10KDescarga.do`. Visor de relieve (color + elevación bajo el mouse), carta LiDAR 5 m (BIL por `/api/inegi/cem/lidar`, guardada en IndexedDB `SHParroCartas` por `core/map-sheet-cache.js`, compartida con ArMAPS; tope 400 MB, desaloja la menos usada), "Mi ubicación" (con la clave de su carta 1:10,000), cuadrículas, división política y "Mandar a ArMAPS". Las consultas puntual y masiva dan también la ondulación del geoide y, con una altura GNSS, su elevación. |
 | `field-notes` | `main.js`, `store.js` (servidor o local), `db.js` (IndexedDB) | En JARVIS guarda en `/api/campo/...`; sin conexión deja las notas pendientes en IndexedDB y las sube al volver la señal; ofrece subir las que solo estaban en el dispositivo. **No renombrar** IndexedDB `SHParroFieldNotes` v1, sus stores `projects`/`notes` ni `localStorage["shparro.activeFieldProject"]`: contienen datos del usuario. |
 | `stakeout` | `main.js` (vista, deshacer, impresión), `job.js` (trabajo), `radiation.js` (cálculo), `points.js` (CSV), `civilcad.js` (reporte), `import-dialog.js`, `plan.js` (plano interactivo), `scene.js` (dibujo SVG, común a pantalla y hoja), `field-sheet.js` | Plan: `docs/plan-stakeout.md`. Un trabajo tiene una sola zona y un solo datum. Borrador en `localStorage["shparro.replanteo.draft"]`: contiene datos del usuario. Los reportes reales de CivilCAD no entran a git (repo público): las pruebas usan coordenadas trasladadas. |
-| `table-extract` | `main.js`, `vendor/pdf.*.mjs`, `templates.json` | Solo la fase 1; lo pendiente está en `../PENDING.md`. |
+| `table-extract` | `main.js`, `vendor/pdf.*.mjs`, `templates.json` | Solo la fase 1; lo pendiente está en `docs/plan-table-extract.md`. |
 | `rpp` | `main.js` (login, búsqueda, visor) | Escrituras del RPP de Chihuahua. Solo dentro de JARVIS (`/api/rpp/...`). Plan: `docs/plan-rpp-deeds.md`. |
 
 Las hojas de captura (TRAN-ALL, UTM, CEM) usan el mismo componente `createSheet()`.
 
 ### ArMAPS
 
-- Cuadrículas 1:50,000 y 1:10,000: INEGI no las publica como servicio; se dibujan en el navegador con `core/map-sheets.js` (clave ↔ límites), comprobado contra todas las claves de su catálogo de elevaciones. La ficha de una carta se conecta con CEM por `shparro.sheet.handoff`.
+- Cuadrículas (aquí y en el CEM): INEGI no las publica como servicio; `core/sheet-grid.js` las dibuja con `core/map-sheets.js` (clave ↔ límites). Las 1:50,000 y 1:10,000 están comprobadas contra todas las claves de su catálogo de elevaciones. La 1:250,000 solo está en el CEM; INEGI imprime juntas algunas cartas de la costa y aquí van separadas. La ficha de una carta se conecta con CEM por `shparro.sheet.handoff`.
 - El catálogo es de datos: agregar una capa es agregar un objeto en `layers.js`. Con `minZoom`, la capa no pide nada debajo de ese zoom y su estado dice "Acércate"; con `sld`, se manda un estilo propio al WMS (solo GeoServer). Mapa base en `shparro.armaps.basemap`. RGNA en ITRF2008 época 2010.0.
 - KMZ/KML (`files.js`) van en el pane `userFiles`, sobre los WMS. Solo vectores; GroundOverlay y NetworkLink se avisan. La opacidad global no los afecta, y solo duran la sesión: al recargar hay que volver a abrirlos.
 - Recibe relieve del CEM como capa `kind:"dem"`, con pane propio y elevación bajo el cursor.

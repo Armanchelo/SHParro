@@ -12,7 +12,8 @@ import { hubAvailable, hubUrl, hubJson } from "../../assets/js/core/hub.js";
 import { loadStations, RGNA_FRAME_LABEL } from "./rgna.js";
 import { createStationPanel } from "./station-panel.js";
 import { readGeoFile } from "./files.js";
-import { createGridOverlay, openSheetPopup } from "./grid.js";
+import { openSheetPopup } from "./grid.js";
+import { createGridOverlay } from "../../assets/js/core/sheet-grid.js";
 import { fetchDem, paintDem, sampleDem, x3857ToLon, y3857ToLat, DEM_HANDOFF_KEY, DEM_CHANNEL } from "../../assets/js/core/dem.js";
 import { readBilZip } from "../../assets/js/core/bil.js";
 import { fetchCartaBytes, isCached } from "../../assets/js/core/map-sheet-cache.js";
@@ -167,7 +168,7 @@ function enableLayer(id) {
     return;
   }
   if (layer.kind === "grid") {
-    entry.leaflet = createGridOverlay(map, layer, { opacity: overlayOpacity, onDraw: () => updateLayerState(id, "visible") }).addTo(map);
+    entry.leaflet = createGridOverlay(map, layer.scale, { pane: "overlays", opacity: overlayOpacity, onDraw: () => updateLayerState(id, "visible") }).addTo(map);
     syncCheckboxes(id, true);
     renderActive();
     return;

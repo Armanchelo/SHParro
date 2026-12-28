@@ -14,11 +14,15 @@ import {
   lonLatTo3857, x3857ToLon, y3857ToLat, hypsoGradientCss, DEM_HANDOFF_KEY, DEM_CHANNEL
 } from "../../assets/js/core/dem.js";
 import { readBilZip } from "../../assets/js/core/bil.js";
+import { sheetAt } from "../../assets/js/core/map-sheets.js";
+import { createGridOverlay, inMexico, GRIDS } from "../../assets/js/core/sheet-grid.js";
 
 const MAX_PX = 900; // tope del raster pedido, para no cargar imágenes enormes
 const CDMX = [19.4326, -99.1332];
+const INEGI_WMS = "https://gaia.inegi.org.mx/geoserver/wms";
 
-export function initViewer() {
+/** onFindSheet(clave): busca las descargas de una carta en la otra pestaña. */
+export function initViewer({ onFindSheet }) {
   if (!window.L) {
     setStatus($("#viewerStatus"), "No se pudo cargar el mapa (Leaflet). Revisa la conexión.", "danger");
     return { invalidate() {}, deactivate() {}, loadCartaFromHub() {} };
@@ -28,6 +32,8 @@ export function initViewer() {
   L.control.zoom({ position: "topright" }).addTo(map);
   map.createPane("dem").style.zIndex = 350;
   map.getPane("dem").style.pointerEvents = "none";
+  map.createPane("limits").style.zIndex = 360; // límites y cuadrículas, sobre el relieve
+  map.getPane("limits").style.pointerEvents = "none";
   // Mapa base claro en escala de grises (Esri, sin clave) para que resalte el color del relieve.
   L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}", {
     maxZoom: 16, attribution: 'Mapa base &copy; Esri · Relieve: INEGI (CEM)'
@@ -78,7 +84,22 @@ export function initViewer() {
     if (pin) pin.setLatLng(latlng);
     else pin = L.circleMarker(latlng, { radius: 6, color: "#fff", weight: 2, fillColor: "#1a6636", fillOpacity: 1 }).addTo(map);
     showReadout(latlng.lat, latlng.lng, { pinned: true });
+    showPinSheet();
   }
+
+  /** Carta 1:10,000 del punto marcado, con acceso a su relieve y a sus descargas. */
+  function showPinSheet() {
+    const box = $("#pinSheet");
+    const at = pin?.getLatLng();
+    box.hidden = !at || !inMexico(at.lat, at.lng);
+    if (box.hidden) return;
+    const clave = sheetAt(at.lat, at.lng);
+    box.dataset.clave = clave;
+    $("#pinSheetKey").textContent = clave;
+    $("#openPinSheet").hidden = mode === "carta" && cartaMeta?.clave === clave;
+  }
+  $("#openPinSheet").addEventListener("click", () => loadCartaFromHub({ clave: $("#pinSheet").dataset.clave }));
+  $("#findPinSheet").addEventListener("click", () => onFindSheet($("#pinSheet").dataset.clave));
 
   map.on("mousemove", event => { if (matchMedia("(hover: hover)").matches) showReadout(event.latlng.lat, event.latlng.lng); });
   map.on("click", event => dropPin(event.latlng));
@@ -167,6 +188,7 @@ export function initViewer() {
     map.fitBounds(bounds, { padding: [20, 20] });
     setStatus($("#viewerStatus"), `Carta ${meta?.clave || "LiDAR"} de 5 m: ${formatNumber(cartaDem.min, 0)}–${formatNumber(cartaDem.max, 0)} m.`, "success");
     if (pin) showReadout(pin.getLatLng().lat, pin.getLatLng().lng, { pinned: true });
+    showPinSheet();
   }
 
   function backToNational() {
@@ -177,6 +199,7 @@ export function initViewer() {
     overlay = null;
     $("#backToNational").hidden = true;
     updateLegend();
+    showPinSheet();
     refresh();
   }
 
@@ -278,6 +301,42 @@ export function initViewer() {
       setStatus($("#viewerStatus"), messages[error.code] || "No se pudo obtener la ubicación.", "danger");
     }, { enableHighAccuracy: true, timeout: 15000, maximumAge: 30000 });
   });
+
+  /* ---------- División política y cuadrículas ---------- */
+
+  // En una sola petición: INEGI dibuja los municipios (y sus nombres) solo al acercarse.
+  const wms = layers => L.tileLayer.wms(INEGI_WMS, { layers, format: "image/png", transparent: true, version: "1.3.0", pane: "limits" });
+  const limits = L.layerGroup([
+    Object.assign(wms("pi_rnc:areas_geoestadisticas_estatales,pi_rnc:areas_geoestadisticas_municipales"), { isLine: true }),
+    wms("pi_rnc:areas_geoestadisticas_estatales_label,pi_rnc:areas_geoestadisticas_municipales_label")
+  ]);
+  limits.eachLayer(layer => layer.on("add", () => layer.getContainer().classList.toggle("cem-limits", Boolean(layer.isLine))));
+  let limitsFailed = false;
+  limits.eachLayer(layer => layer.on("tileerror", () => {
+    if (!limitsFailed) toast("INEGI no respondió con la división política.", { tone: "warning" });
+    limitsFailed = true;
+  }));
+  $("#showLimits").addEventListener("change", event => {
+    limitsFailed = false;
+    if (event.target.checked) limits.addTo(map);
+    else limits.remove();
+  });
+
+  let grid = null;
+  $("#demGrid").addEventListener("change", event => {
+    grid?.remove();
+    grid = null;
+    updateGridHint();
+    const scale = event.target.value;
+    if (!scale) return;
+    if (map.getZoom() < GRIDS[scale].minZoom) map.setZoom(GRIDS[scale].minZoom);
+    grid = createGridOverlay(map, scale, { pane: "limits" }).addTo(map);
+  });
+  function updateGridHint() {
+    const scale = $("#demGrid").value;
+    $("#gridHint").hidden = !scale || map.getZoom() >= GRIDS[scale].minZoom;
+  }
+  map.on("zoomend", updateGridHint);
 
   /* ---------- Controles ---------- */
 

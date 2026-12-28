@@ -7,7 +7,7 @@
  * Límite total MAX_BYTES: al pasarlo se borran las cartas usadas hace más tiempo.
  * Sin IndexedDB (modo privado, bloqueado) todo sigue funcionando, solo que sin caché.
  */
-import { hubUrl } from "./hub.js";
+import { hubFetch } from "./hub.js";
 
 const DB_NAME = "SHParroCartas";
 const META = "meta";
@@ -92,8 +92,7 @@ export async function fetchCartaBytes({ clave, resolucion = "5", modelo = "S" },
   const key = cartaKey({ clave, resolucion, modelo });
   const cached = await getCached(key);
   if (cached) return { bytes: cached, fromCache: true };
-  const response = await fetch(hubUrl(`/inegi/cem/lidar?clave=${encodeURIComponent(clave)}&resolucion=${resolucion}&modelo=${modelo}`), { signal });
-  if (!response.ok) throw new Error(`JARVIS respondió ${response.status}.`);
+  const response = await hubFetch(`/inegi/cem/lidar?clave=${encodeURIComponent(clave)}&resolucion=${resolucion}&modelo=${modelo}`, { signal });
   const bytes = new Uint8Array(await response.arrayBuffer());
   await putCached(key, { clave: String(clave).toUpperCase(), resolucion: String(resolucion), modelo }, bytes);
   return { bytes, fromCache: false };

@@ -44,11 +44,13 @@ Inventario de lo que cada herramienta debe seguir haciendo después de cualquier
 - [ ] Selector de resolución (Auto/15…120) y opacidad; al mover/zoom se recarga (con "cargando" y cancelando la petición anterior).
 - [ ] **Carta 5 m**: en Cartas, "Ver esta carta de 5 m en el visor" (dentro de JARVIS) la pinta remapeada (envolvente con esquinas transparentes por el giro UTM); también se puede cargar un `_b.zip` local (solo BIL `_b`, no `_as`/`_gr`; sin JARVIS). "Volver al CEM nacional" regresa al WCS. Reabrir la misma carta no la vuelve a descargar. El modelo de terreno (MDT) también funciona. En iOS, el selector permite elegir el `.zip` (MIME en `accept`; probar en el iPhone).
 - [ ] **Mandar a ArMAPS** manda la vista WCS (bbox) o la carta (clave) al visor de ArMAPS.
-- [ ] **Mi ubicación**: pide permiso, centra el visor, deja el pin con elevación, coordenadas, UTM y "Mi ubicación · ±N m", y dibuja el círculo de precisión. Si hay una carta abierta y la ubicación cae fuera, vuelve al CEM nacional. Permiso denegado: mensaje legible.
+- [ ] **Mi ubicación**: pide permiso, centra el visor, deja el pin con elevación, coordenadas, UTM y "Mi ubicación · ±N m", y dibuja el círculo de precisión. Debajo del mapa sale la clave de la carta 1:10,000 (también al hacer clic en el mapa), con "Ver relieve 5 m" y "Descargas". Si hay una carta abierta y la ubicación cae fuera, vuelve al CEM nacional. Permiso denegado: mensaje legible.
+- [ ] **División política y cuadrícula**: los estados se ven siempre y los municipios desde zoom 8, sobre el relieve. Cuadrícula 1:250,000, 1:50,000 o 1:10,000 con sus claves (Chihuahua: `H13-10`); al elegirla acerca el mapa si hace falta, y al alejarse avisa.
 - [ ] **Caché de cartas** (IndexedDB `SHParroCartas`): una carta ya descargada se abre sin pedirla a JARVIS, también tras recargar y en ArMAPS (aun sin JARVIS). "Borrar caché (N · X MB)" aparece solo si hay cartas y las borra.
 - [ ] Cartas 1:10,000 (dentro de JARVIS): clave de 8 caracteres (`E14A39F2`), modelo (MDS/MDT), resolución (5 m / 1.5 m); lista de productos con un botón por formato (BIL, ASCII, GRID) que descarga el ZIP. Fuera de JARVIS: error legible y enlace al catálogo oficial.
 - [ ] Consulta puntual WCS con resolución 15–120 m; valida cobertura de México; muestra elevación y enlace al raster. Un punto sobre el mar (nodata = 32767) dice "sin elevación válida", no reporta 32767 m.
-- [ ] Consulta masiva: pegar lat/lon desde Excel, consultar (CEM 15 m), copiar resultados y descargar CSV.
+- [ ] **Geoide y altura GNSS**: en 28.64, -106.08 (CEM 15 m) da terreno 1,416.00, N −24.28 y elipsoidal 1,391.72; con altura GNSS 1393 da elevación 1,417.28 y diferencia 1.28. Si el CEM no responde, la elevación GNSS sale igual. Altura no numérica: mensaje legible.
+- [ ] Consulta masiva: pegar latitud, longitud y altura GNSS opcional desde Excel, consultar (CEM 15 m), copiar resultados y descargar CSV con las columnas del geoide.
 
 ## ArMAPS (`armaps`)
 
