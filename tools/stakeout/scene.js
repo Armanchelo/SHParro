@@ -1,6 +1,6 @@
 /*
  * Dibujo del plano en SVG: el mismo para la pantalla y para el croquis de la hoja impresa.
- * view: { n, e, scale } = centro en metros y píxeles por metro. Los colores van en replanteo.css.
+ * view: { n, e, scale } = centro en metros y píxeles por metro. Los colores van en stakeout.css.
  */
 import { html } from "../../assets/js/core/dom.js";
 import { formatNumber } from "../../assets/js/core/format.js";

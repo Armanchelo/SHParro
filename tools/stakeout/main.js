@@ -20,6 +20,7 @@ const meters = value => formatNumber(value, 3, 3);
 /* ---------- Trabajo, guardado y deshacer ---------- */
 
 // shortcut: un solo trabajo, solo en este navegador; el paso 3 lo pasa a JARVIS con varios trabajos.
+// Conserva el nombre anterior de la herramienta: cambiarlo perdería el trabajo guardado.
 const DRAFT_KEY = "shparro.replanteo.draft";
 
 function loadDraft() {

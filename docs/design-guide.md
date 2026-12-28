@@ -4,11 +4,11 @@ Fuente canónica para diseñar, implementar y revisar cualquier pantalla de SHPa
 
 ## Antes de cambiar la interfaz
 
-1. Lee esta guía y abre el [catálogo de componentes](componentes.html) en claro y en oscuro.
+1. Lee esta guía y abre el [catálogo de componentes](components.html) en claro y en oscuro.
 2. Usa un componente `sp-*` existente. Si ninguno sirve, revisa la regla para crear componentes (sección 4).
 3. Escribe sólo layout en la hoja de la herramienta (`tools/<id>/<id>.css`); nunca colores ni tamaños sueltos.
 4. Valida la herramienta abierta directamente y dentro de la shell, a 1280 px y a 390 px, en tema claro y oscuro.
-5. Repasa la [checklist de regresión](checklist-regresion.md) de la herramienta que tocaste.
+5. Repasa la [checklist de regresión](regression-checklist.md) de la herramienta que tocaste.
 
 ## 1. Principios
 
@@ -84,12 +84,12 @@ Reglas ya decididas (salieron de la skill `/dataviz` al hacer Cielo GNSS). Sigue
 - **Accesibilidad:** el `<svg>` lleva `role="img"` y un `aria-label` con la conclusión; los datos van además en una `<table class="visually-hidden">`.
 - Ancho por `viewBox`, para que la gráfica se adapte a 390 px sin otro código.
 - **Excepción, perfil de terreno** (`tools/armaps/profile-chart.js`): el `viewBox` usa los píxeles reales del contenedor y se redibuja con `ResizeObserver`, porque la exageración vertical tiene que ser verdadera. Línea de terreno en `--accent` con relleno tenue (14 %), rejilla mayor/menor (menor punteada), PI como líneas rayadas rotuladas, huecos donde no hay dato y rótulo `V n×` siempre visible. El cursor vertical del perfil y el punto en el mapa se mueven juntos (tracker en los dos sentidos).
-- **Plano de puntos** (`tools/replanteo/scene.js`): la misma función dibuja la pantalla y el croquis impreso, en píxeles reales y con una sola escala para norte y este. La forma dice el papel del punto: triángulo la estación, doble círculo la referencia, círculo el punto a marcar, cuadrado el medido en campo, hueco el que no va en la base. Siempre con escala gráfica y norte; los nombres buscan un lado libre.
+- **Plano de puntos** (`tools/stakeout/scene.js`): la misma función dibuja la pantalla y el croquis impreso, en píxeles reales y con una sola escala para norte y este. La forma dice el papel del punto: triángulo la estación, doble círculo la referencia, círculo el punto a marcar, cuadrado el medido en campo, hueco el que no va en la base. Siempre con escala gráfica y norte; los nombres buscan un lado libre.
 - **Impresión:** el contenedor de la hoja redefine los tokens con colores de papel dentro de `@media print`. Cambiar `data-theme` en `beforeprint` no sirve: Chromium imprime con el tema anterior.
 
 ## 4. Componentes
 
-Ejemplos vivos en [componentes.html](componentes.html).
+Ejemplos vivos en [components.html](components.html).
 
 | Componente | Clases | Uso |
 |---|---|---|
@@ -114,7 +114,7 @@ Para crear un componente nuevo:
 
 1. Confirma que no existe en el catálogo.
 2. Debe repetirse en al menos dos herramientas, o resolver una necesidad real de accesibilidad o de estado.
-3. Va en `components.css`, se documenta aquí y en `componentes.html`.
+3. Va en `components.css`, se documenta aquí y en `components.html`.
 4. Una diferencia de contenido no justifica un componente ni un modificador.
 
 Lo que sólo usa una herramienta (controles del mapa, miniaturas de PDF) vive en su hoja con su prefijo.
@@ -162,5 +162,5 @@ Reglas:
 - [ ] Revisé estados vacío, cargando, éxito, error, foco y deshabilitado.
 - [ ] Los estados se entienden sin color.
 - [ ] Sin errores en la consola ni desbordamiento horizontal.
-- [ ] Pasé la [checklist de regresión](checklist-regresion.md) de la herramienta.
+- [ ] Pasé la [checklist de regresión](regression-checklist.md) de la herramienta.
 - [ ] `git diff --check` sin errores.

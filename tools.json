@@ -60,12 +60,12 @@
     "keywords": "elevacion altura relieve mde mds mdt carta wcs geotiff"
   },
   {
-    "id": "replanteo",
+    "id": "stakeout",
     "name": "Replanteo",
     "shortName": "REPLANTEO",
     "description": "Puntos a marcar con estación total: ábrelos o dibújalos, elige la base y obtén ángulos, distancias y hoja de campo.",
     "category": "Campo y documentos",
-    "path": "./tools/replanteo/",
+    "path": "./tools/stakeout/",
     "status": "available",
     "offline": true,
     "icon": "station",

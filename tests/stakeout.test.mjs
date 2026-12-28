@@ -1,14 +1,14 @@
-// Pruebas de tools/replanteo/ (cálculo y lectores). Correr con: node --test tests/
+// Pruebas de tools/stakeout/ (cálculo y lectores). Correr con: node --test tests/
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
   azimuth, checkBase, distance, formatAngle, normalizeAngle, pointFrom, radiate, readAngle, scaleFactors
-} from "../tools/replanteo/radiation.js";
-import { checkPoints, guessColumns, readPoints, splitTable } from "../tools/replanteo/points.js";
-import { readCivilcadReport } from "../tools/replanteo/civilcad.js";
+} from "../tools/stakeout/radiation.js";
+import { checkPoints, guessColumns, readPoints, splitTable } from "../tools/stakeout/points.js";
+import { readCivilcadReport } from "../tools/stakeout/civilcad.js";
 import {
   addBase, addPoint, baseTable, connect, createJob, importPoints, keepUnassigned, nextName, removeBase, removePoint, snap
-} from "../tools/replanteo/job.js";
+} from "../tools/stakeout/job.js";
 import { parsePastedTable } from "../assets/js/core/io.js";
 import { parseNumber } from "../assets/js/core/format.js";
 

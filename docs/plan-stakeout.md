@@ -2,7 +2,7 @@
 
 Herramienta nueva para preparar el marcaje de puntos por radiación: subes o dibujas puntos, eliges una línea base y obtienes ángulos y distancias. Después, el teléfono te guía caminando hacia cada punto.
 
-**Estado:** aprobado y en curso. Rama `replanteo` y un commit por fase; la fase 1 va en tres pasos. Las fases 1, 3 y 4 también tocan JARVIS. Es independiente de `plan-predios.md`: ninguno necesita al otro. Al terminar sigue `plan-cad.md` (cuadro de construcción, división por superficie y comandos de edición).
+**Estado:** aprobado y en curso. Rama `replanteo` y un commit por fase; la fase 1 va en tres pasos. Las fases 1, 3 y 4 también tocan JARVIS. Es independiente de `plan-parcels.md`: ninguno necesita al otro. Al terminar sigue `plan-cad.md` (cuadro de construcción, división por superficie y comandos de edición).
 
 | Fase | Resultado | Tamaño |
 |---|---|---|
@@ -27,11 +27,11 @@ Propuestas; corrige las que no te sirvan.
 
 ## Fase 1: puntos y radiación
 
-Herramienta nueva `tools/replanteo/`: subes o dibujas puntos, eliges una línea base y obtienes ángulos y distancias para la estación total.
+Herramienta nueva `tools/stakeout/`: subes o dibujas puntos, eliges una línea base y obtienes ángulos y distancias para la estación total.
 
 **Avance:**
 
-1. **Cálculo y lectores: listo.** `radiation.js` (radiación, estación auxiliar, factores, comprobar base), `points.js` (CSV, columnas y avisos), `civilcad.js` (reporte) y `tests/replanteo.test.mjs`.
+1. **Cálculo y lectores: listo.** `radiation.js` (radiación, estación auxiliar, factores, comprobar base), `points.js` (CSV, columnas y avisos), `civilcad.js` (reporte) y `tests/stakeout.test.mjs`.
 2. **Plano, dibujo y hoja impresa: listo.** La herramienta ya aparece en el menú. El trabajo en curso se guarda solo en el navegador como borrador (`shparro.replanteo.draft`), uno a la vez; el paso 3 debe pasarlo al guardado nuevo.
 3. Guardado en JARVIS, vista de teléfono y apertura sin señal.
 
@@ -126,5 +126,5 @@ Una persona en la estación y otra con el prisma, cada una con su teléfono. Qui
 
 ## En cada fase
 
-- Pruebas unitarias, revisión a 1280 y 390 px en claro y oscuro, y `docs/checklist-regresion.md` al día.
+- Pruebas unitarias, revisión a 1280 y 390 px en claro y oscuro, y `docs/regression-checklist.md` al día.
 - Al terminar, el texto de la fase se cambia por una nota corta de lo hecho.

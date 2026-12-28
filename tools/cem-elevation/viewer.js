@@ -8,7 +8,7 @@ import { setStatus, toast } from "../../assets/js/core/ui.js";
 import { formatNumber, fixed } from "../../assets/js/core/format.js";
 import { hubAvailable } from "../../assets/js/core/hub.js";
 import { zoneForLongitude, geographicToUtm } from "../../assets/js/core/geodesy.js";
-import { fetchCartaBytes, isCached, cartaKey, cacheUsage, clearCartaCache } from "../../assets/js/core/carta-cache.js";
+import { fetchCartaBytes, isCached, cartaKey, cacheUsage, clearCartaCache } from "../../assets/js/core/map-sheet-cache.js";
 import {
   fetchDem, paintDem, sampleDem, clampBbox3857, coverageForResolution,
   lonLatTo3857, x3857ToLon, y3857ToLat, hypsoGradientCss, DEM_HANDOFF_KEY, DEM_CHANNEL
@@ -191,7 +191,7 @@ export function initViewer() {
   }
 
   // Cartas ya leídas en esta página (evita volver a leer el BIL); los bytes quedan además en
-  // IndexedDB (core/carta-cache.js), compartidos con ArMAPS y entre sesiones.
+  // IndexedDB (core/map-sheet-cache.js), compartidos con ArMAPS y entre sesiones.
   const cartaMemo = new Map();
 
   /** Muestra la carta: de memoria, de la caché del dispositivo o descargándola por JARVIS. */

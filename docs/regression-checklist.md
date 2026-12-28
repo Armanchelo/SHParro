@@ -97,7 +97,7 @@ Inventario de lo que cada herramienta debe seguir haciendo después de cualquier
 - [ ] Sin conexión: la nota se guarda como "Pendiente de subir a JARVIS" y se sube sola al volver la señal.
 - [ ] Notas creadas antes en el dispositivo: aparece el aviso "Subir a JARVIS" y, al usarlo, pasan con su proyecto y fotos.
 
-## Replanteo (`replanteo`)
+## Replanteo (`stakeout`)
 
 - [ ] "Abrir puntos" acepta CSV, TXT, pegado de Excel y el reporte de CivilCAD; exige zona (o locales) y datum, muestra vista previa y señala las filas que no se pudieron leer.
 - [ ] El reporte de CivilCAD deja lista la base. Puntos de otra zona o datum no se combinan; los repetidos no se duplican.

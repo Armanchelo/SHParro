@@ -14,7 +14,7 @@ import { createStationPanel } from "./station-panel.js";
 import { readGeoFile } from "./files.js";
 import { fetchDem, paintDem, sampleDem, x3857ToLon, y3857ToLat, DEM_HANDOFF_KEY, DEM_CHANNEL } from "../../assets/js/core/dem.js";
 import { readBilZip } from "../../assets/js/core/bil.js";
-import { fetchCartaBytes, isCached } from "../../assets/js/core/carta-cache.js";
+import { fetchCartaBytes, isCached } from "../../assets/js/core/map-sheet-cache.js";
 import { createMeasureTool } from "./measure.js";
 import { createProfileTool } from "./profile.js";
 

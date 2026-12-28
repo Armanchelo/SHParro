@@ -116,7 +116,7 @@ Capa "Mojoneras" con una sola lista guardada en JARVIS: se preparan en la comput
 
 - **De dónde salen:** de los vértices de un predio capturado, con un botón en Escrituras que crea todas, o una por una con coordenadas, un clic en el mapa o tu ubicación.
 - **Datos:** nombre, coordenadas, estado (por buscar, encontrada, no encontrada) y una observación. El estado cambia el color y el símbolo.
-- **Ir a:** usa el mismo seguimiento del minimapa de replanteo (`plan-replanteo.md`, fase 3), o lo crea si aún no existe. Sigue tu ubicación en vivo, traza la línea a la mojonera y muestra distancia, dirección (p. ej. "38 m al noreste") y la precisión del teléfono.
+- **Ir a:** usa el mismo seguimiento del minimapa de replanteo (`plan-stakeout.md`, fase 3), o lo crea si aún no existe. Sigue tu ubicación en vivo, traza la línea a la mojonera y muestra distancia, dirección (p. ej. "38 m al noreste") y la precisión del teléfono.
 - **Precisión:** un teléfono da metros. Si la distancia es menor que esa precisión, dice "Estás dentro del margen del GPS; busca alrededor". No sirve para replantear.
 - **Sin señal:** con ArMAPS ya abierto se siguen viendo mojoneras y distancia, aunque sin mapa de fondo nuevo. Los cambios de estado se guardan y se suben después, como en Notas de campo. Abrir la herramienta desde cero sin señal no se cubre.
 - **Batería:** el seguimiento se apaga al cerrar "Ir a".
@@ -134,7 +134,7 @@ Un proyecto es la carpeta de un trabajo. Hoy solo contiene notas con foto; aquí
 | Mediciones de distancia y área | ArMAPS |
 | Archivos KMZ/KML | ArMAPS |
 | Mojoneras | ArMAPS; las de la fase 4 se asignan a un proyecto |
-| Trabajos de replanteo | Replanteo, si ya existe (`plan-replanteo.md`) |
+| Trabajos de replanteo | Replanteo, si ya existe (`plan-stakeout.md`) |
 | Notas con foto | Notas de campo, como hoy |
 
 - **JARVIS:** una tabla nueva `proyecto_elementos` (id, proyecto, tipo, nombre, datos en JSON, fechas), ligada a `campo_proyectos`, con rutas para listar, guardar y borrar. Valida tipo y tamaño. Los KMZ se guardan como archivo, igual que las fotos.
@@ -148,11 +148,11 @@ Un proyecto es la carpeta de un trabajo. Hoy solo contiene notas con foto; aquí
 
 ## Fuera de este plan
 
-- **Replanteo:** tiene su propio plan, `plan-replanteo.md`.
+- **Replanteo:** tiene su propio plan, `plan-stakeout.md`.
 - **A futuro** (en `PENDING.md`): alturas con geoide y exportar a KML, DXF y CSV.
 - **Sin planes por ahora:** planeación de sesiones GNSS, curvas de nivel y volúmenes.
 
 ## En cada fase
 
-- Pruebas unitarias, revisión a 1280 y 390 px en claro y oscuro, y `docs/checklist-regresion.md` al día.
+- Pruebas unitarias, revisión a 1280 y 390 px en claro y oscuro, y `docs/regression-checklist.md` al día.
 - Al terminar, el texto de la fase se cambia por una nota corta de lo hecho.

@@ -2,7 +2,7 @@
 
 Un CAD ultraligero para topografía dentro de la herramienta Replanteo: revisar polígonos, dividirlos y editarlos con los comandos de siempre, y mandar los puntos directo a la radiación sin abrir CivilCAD.
 
-**Estado:** propuesto y en espera. Empieza cuando `plan-replanteo.md` esté terminado y el dueño lo apruebe. Solo toca SHParro, en una rama `cad` con un commit por fase.
+**Estado:** propuesto y en espera. Empieza cuando `plan-stakeout.md` esté terminado y el dueño lo apruebe. Solo toca SHParro, en una rama `cad` con un commit por fase.
 
 | Fase | Resultado | Tamaño |
 |---|---|---|
@@ -17,7 +17,7 @@ Propuestas; corrige las que no te sirvan.
 | Tema | Propuesta |
 |---|---|
 | Dónde vive | En Replanteo. No es una herramienta nueva: usa su plano, sus puntos y su guardado |
-| Cálculo | Se comparte con `plan-predios.md` (fase 1, `core/traverse.js`). El plan que llegue primero crea el módulo y el otro lo usa |
+| Cálculo | Se comparte con `plan-parcels.md` (fase 1, `core/traverse.js`). El plan que llegue primero crea el módulo y el otro lo usa |
 | Planos para entregar | Siguen en CivilCAD. Aquí no hay láminas, escalas ni cotas |
 | Alturas | Solo planimétrico |
 | Comandos | Botón o teclado, con los atajos de AutoCAD (`M`, `O`, `F`…). Primero se elige el objeto y luego se teclea la medida o se marca en el plano |
@@ -80,5 +80,5 @@ Eliges un polígono, la superficie que quieres separar y cómo va la línea de c
 
 ## En cada fase
 
-- Pruebas unitarias, revisión a 1280 y 390 px en claro y oscuro, y `docs/checklist-regresion.md` al día.
+- Pruebas unitarias, revisión a 1280 y 390 px en claro y oscuro, y `docs/regression-checklist.md` al día.
 - Al terminar, el texto de la fase se cambia por una nota corta de lo hecho.

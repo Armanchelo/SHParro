@@ -6,7 +6,7 @@ Herramientas web estáticas: HTML, CSS y módulos ES, sin compilación ni depend
 
 - `docs/design-guide.md`: tokens, componentes y la sección "Gráficas". Cualquier interfaz nueva la sigue.
 - `docs/plan-*.md`: planes en curso o terminados, con el detalle de cada cambio grande.
-- Código compartido en `assets/js/core/`: `dom.js` (`html```, `render`, `on`), `format.js`, `io.js` (CSV/descargas), `geodesy.js`, `dem.js`, `bil.js`, `alignment.js`, `zip.js`, `kml.js`, `carta-cache.js`, `sheet.js` (`createSheet()`), `ui.js`, `icons.js`, `theme.js`. Revísalo antes de escribir un helper nuevo.
+- Código compartido en `assets/js/core/`: `dom.js` (`html```, `render`, `on`), `format.js`, `io.js` (CSV/descargas), `geodesy.js`, `dem.js`, `bil.js`, `alignment.js`, `zip.js`, `kml.js`, `map-sheet-cache.js`, `sheet.js` (`createSheet()`), `ui.js`, `icons.js`, `theme.js`. Revísalo antes de escribir un helper nuevo.
 
 ## Proyecto
 
@@ -32,11 +32,11 @@ Herramientas web estáticas: HTML, CSS y módulos ES, sin compilación ni depend
 | `utm-converter` | `main.js` | Elipsoide según datum: WGS84, Clarke 1866 (NAD27) o GRS80 (ITRF). La zona puede calcularse sola en geográficas → UTM. En móvil, individual y hoja van en pestañas y la ficha del datum se pliega. |
 | `gnss-sky` | `main.js`, `orbits.js` (SGP4, DOP), `forecast-worker.js`, `globe.js`, `charts.js`, `systems.js`, `vendor/` (globe.gl, satellite.js) | Cielo GNSS. Usa la ubicación del dispositivo (respaldo: Chihuahua). Siempre oscura, estilo visionOS. Datos por `/api/espacio/...`; fuera de JARVIS usa CelesTrak y NOAA directo, sin avisos ni PRN de Galileo y GLONASS. |
 | `armaps` | `main.js`, `layers.js`, `rgna.js`, `station-panel.js`, `rgna-snapshot.json`, `files.js`, `draw.js`, `measure.js`, `profile.js`, `profile-chart.js`, `terrain.js` | Ver abajo. |
-| `cem-elevation` | `main.js`, `viewer.js` (visor Leaflet con `core/dem.js` y `core/bil.js`) | WCS `cem30_workespace` y catálogo `getF10KDescarga.do`. Visor de relieve (color + elevación bajo el mouse), carta LiDAR 5 m (BIL por `/api/inegi/cem/lidar`, guardada en IndexedDB `SHParroCartas` por `core/carta-cache.js`, compartida con ArMAPS; tope 400 MB, desaloja la menos usada), "Mi ubicación" y "Mandar a ArMAPS". |
+| `cem-elevation` | `main.js`, `viewer.js` (visor Leaflet con `core/dem.js` y `core/bil.js`) | WCS `cem30_workespace` y catálogo `getF10KDescarga.do`. Visor de relieve (color + elevación bajo el mouse), carta LiDAR 5 m (BIL por `/api/inegi/cem/lidar`, guardada en IndexedDB `SHParroCartas` por `core/map-sheet-cache.js`, compartida con ArMAPS; tope 400 MB, desaloja la menos usada), "Mi ubicación" y "Mandar a ArMAPS". |
 | `field-notes` | `main.js`, `store.js` (servidor o local), `db.js` (IndexedDB) | En JARVIS guarda en `/api/campo/...`; sin conexión deja las notas pendientes en IndexedDB y las sube al volver la señal; ofrece subir las que solo estaban en el dispositivo. **No renombrar** IndexedDB `SHParroFieldNotes` v1, sus stores `projects`/`notes` ni `localStorage["shparro.activeFieldProject"]`: contienen datos del usuario. |
-| `replanteo` | `main.js` (vista, deshacer, impresión), `job.js` (trabajo), `radiation.js` (cálculo), `points.js` (CSV), `civilcad.js` (reporte), `import-dialog.js`, `plan.js` (plano interactivo), `scene.js` (dibujo SVG, común a pantalla y hoja), `field-sheet.js` | Plan: `docs/plan-replanteo.md`. Un trabajo tiene una sola zona y un solo datum. Borrador en `localStorage["shparro.replanteo.draft"]`: contiene datos del usuario. Los reportes reales de CivilCAD no entran a git (repo público): las pruebas usan coordenadas trasladadas. |
+| `stakeout` | `main.js` (vista, deshacer, impresión), `job.js` (trabajo), `radiation.js` (cálculo), `points.js` (CSV), `civilcad.js` (reporte), `import-dialog.js`, `plan.js` (plano interactivo), `scene.js` (dibujo SVG, común a pantalla y hoja), `field-sheet.js` | Plan: `docs/plan-stakeout.md`. Un trabajo tiene una sola zona y un solo datum. Borrador en `localStorage["shparro.replanteo.draft"]`: contiene datos del usuario. Los reportes reales de CivilCAD no entran a git (repo público): las pruebas usan coordenadas trasladadas. |
 | `table-extract` | `main.js`, `vendor/pdf.*.mjs`, `templates.json` | Solo la fase 1; lo pendiente está en `../PENDING.md`. |
-| `rpp` | `main.js` (login, búsqueda, visor) | Escrituras del RPP de Chihuahua. Solo dentro de JARVIS (`/api/rpp/...`). Plan: `docs/plan-rpp-escrituras.md`. |
+| `rpp` | `main.js` (login, búsqueda, visor) | Escrituras del RPP de Chihuahua. Solo dentro de JARVIS (`/api/rpp/...`). Plan: `docs/plan-rpp-deeds.md`. |
 
 Las hojas de captura (TRAN-ALL, UTM, CEM) usan el mismo componente `createSheet()`.
 
@@ -75,7 +75,7 @@ El dueño consulta desde el teléfono, así que se cuida lo que se descarga. Lo 
 
 - **Unitarias:** `node --test tests/`.
 - **Servidor:** `python -m http.server 8765 --bind 127.0.0.1` desde esta carpeta. No uses 8080 ni 8000. Si JARVIS ya corre en local, también sirve `http://127.0.0.1:8080/shparro/`, que incluye la API.
-- **Qué revisar:** cada herramienta directo (`/tools/<id>/`) y desde la shell (`/#tool=<id>`), a 1280 y 390 px, en claro y oscuro, sin desbordamiento horizontal ni errores en consola. Sigue `docs/checklist-regresion.md`. Las capturas sirven para verificar algo, no para documentar.
+- **Qué revisar:** cada herramienta directo (`/tools/<id>/`) y desde la shell (`/#tool=<id>`), a 1280 y 390 px, en claro y oscuro, sin desbordamiento horizontal ni errores en consola. Sigue `docs/regression-checklist.md`. Las capturas sirven para verificar algo, no para documentar.
 - **Navegador:** solo hay Edge, en `C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe`. El modo `--screenshot` del CLI no baja de ~500 px, y `puppeteer.launch()` falla con Edge 158. Lo que funciona:
   1. Instala `puppeteer-core` en el scratchpad de la sesión.
   2. Arranca Edge desde PowerShell: `Start-Process msedge.exe -ArgumentList "--headless=new","--no-first-run","--remote-debugging-port=9333","--user-data-dir=<scratchpad>\prof"`.
@@ -91,7 +91,7 @@ El dueño consulta desde el teléfono, así que se cuida lo que se descarga. Lo 
 ## Al terminar un cambio
 
 - Ejecuta `git diff --check`.
-- Actualiza `docs/checklist-regresion.md` con lo que hay que volver a probar, y este archivo si cambian módulos, decisiones o el comportamiento de un servicio. Actualiza `README.md` si cambia lo que hace una herramienta.
+- Actualiza `docs/regression-checklist.md` con lo que hay que volver a probar, y este archivo si cambian módulos, decisiones o el comportamiento de un servicio. Actualiza `README.md` si cambia lo que hace una herramienta.
 - Lo que no se pudo probar (p. ej. por falta de JARVIS real) va a las pruebas manuales de `../PENDING.md`.
 
 ## Agregar una herramienta

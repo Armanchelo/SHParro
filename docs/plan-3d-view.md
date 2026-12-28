@@ -1,6 +1,6 @@
 # Plan: Vista 3D
 
-**Estado:** propuesta, sin aprobar. No hay código todavía. Va después del paso 3 de `plan-replanteo.md`.
+**Estado:** propuesta, sin aprobar. No hay código todavía. Va después del paso 3 de `plan-stakeout.md`.
 
 ## Para qué
 
