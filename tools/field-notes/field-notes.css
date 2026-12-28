@@ -37,7 +37,9 @@
   cursor: grab;
 }
 .notes-image.is-dragging { opacity: .5; }
-.notes-image__thumb { width: 64px; height: 64px; border-radius: var(--r-sm); object-fit: cover; background: var(--surface-3); }
+.notes-image__thumb { width: 64px; height: 64px; }
+.notes-image__thumb, .notes-card__thumb { display: block; border-radius: var(--r-sm); }
+.notes-image__thumb img { width: 100%; height: 100%; border-radius: inherit; object-fit: cover; background: var(--surface-3); }
 .notes-image__info { display: grid; justify-items: start; gap: 4px; min-width: 0; }
 .notes-image__name { max-width: 100%; overflow: hidden; font-size: var(--fs-sm); font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
 .notes-image__coords { color: var(--text-2); font-family: var(--font-mono); font-size: var(--fs-xs); }
@@ -56,11 +58,12 @@
 }
 .notes-card.is-editing { border-color: var(--accent); box-shadow: var(--focus-ring); }
 .notes-card__thumbs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; position: relative; }
-.notes-card__thumbs img { width: 100%; aspect-ratio: 4 / 3; border-radius: var(--r-sm); object-fit: cover; background: var(--surface-3); }
+.notes-card__thumb img { display: block; width: 100%; aspect-ratio: 4 / 3; border-radius: inherit; object-fit: cover; background: var(--surface-3); }
 .notes-card__more {
   position: absolute;
   right: 6px;
   bottom: 6px;
+  pointer-events: none;
   padding: 2px 8px;
   border-radius: var(--r-full);
   background: rgba(0, 0, 0, .65);

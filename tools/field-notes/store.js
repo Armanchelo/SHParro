@@ -9,7 +9,8 @@
  *
  * Notes use the same shape in both modes:
  *   { id, projectId, title, description, category, createdAt, pending, remote,
- *     images: [{ id, name, location, file?, previewUrl, remote }] }
+ *     images: [{ id, name, location, file?, previewUrl, originalUrl?, remote }] }
+ *   previewUrl is the thumbnail for photos on the server; originalUrl is the full photo.
  */
 import * as db from "./db.js";
 import { hubAvailable, hubJson, hubFetch, hubUrl } from "../../assets/js/core/hub.js";
@@ -17,7 +18,42 @@ import { hubAvailable, hubJson, hubFetch, hubUrl } from "../../assets/js/core/hu
 /** fetch() rejects with TypeError when there is no connection to the server. */
 export const isOfflineError = error => error instanceof TypeError;
 
-const photoUrl = id => hubUrl(`/campo/imagenes/${encodeURIComponent(id)}`);
+const THUMBNAIL_SIZE = 480;
+const photoPath = id => `/campo/imagenes/${encodeURIComponent(id)}`;
+const remotePhoto = id => ({ previewUrl: hubUrl(`${photoPath(id)}/miniatura`), originalUrl: hubUrl(photoPath(id)), remote: true });
+
+async function uploadThumbnail(id, photo) {
+  const url = URL.createObjectURL(photo);
+  try {
+    const image = new Image();
+    image.src = url;
+    await image.decode();
+    const scale = Math.min(1, THUMBNAIL_SIZE / Math.max(image.naturalWidth, image.naturalHeight));
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.max(1, Math.round(image.naturalWidth * scale));
+    canvas.height = Math.max(1, Math.round(image.naturalHeight * scale));
+    const context = canvas.getContext("2d");
+    context.fillStyle = "#fff"; // JPEG has no transparency
+    context.fillRect(0, 0, canvas.width, canvas.height);
+    context.drawImage(image, 0, 0, canvas.width, canvas.height);
+    const body = await new Promise(resolve => canvas.toBlob(resolve, "image/jpeg", 0.8));
+    await hubFetch(`${photoPath(id)}/miniatura`, { method: "PUT", headers: { "Content-Type": "image/jpeg" }, body });
+  } finally {
+    URL.revokeObjectURL(url);
+  }
+}
+
+/** Creates the thumbnail of a photo uploaded before thumbnails existed. Resolves the URL to show. */
+export async function repairThumbnail(id) {
+  const { previewUrl, originalUrl } = remotePhoto(id);
+  try {
+    await uploadThumbnail(id, await (await hubFetch(photoPath(id))).blob());
+    return previewUrl;
+  } catch (error) {
+    console.warn(error);
+    return originalUrl;
+  }
+}
 
 /** IndexedDB record → note. Images without blob are already on the server. */
 function hydrate(record) {
@@ -27,7 +63,7 @@ function hydrate(record) {
     remote: false,
     images: record.images.map(image => image.blob
       ? { ...image, file: image.blob, previewUrl: URL.createObjectURL(image.blob), remote: false }
-      : { ...image, previewUrl: photoUrl(image.id), remote: true })
+      : { ...image, ...remotePhoto(image.id) })
   };
 }
 
@@ -61,7 +97,7 @@ const fromServerNote = row => ({
   createdAt: row.creado,
   pending: false,
   remote: true,
-  images: row.imagenes.map(image => ({ id: image.id, name: image.nombre, location: image.ubicacion, previewUrl: photoUrl(image.id), remote: true }))
+  images: row.imagenes.map(image => ({ id: image.id, name: image.nombre, location: image.ubicacion, ...remotePhoto(image.id) }))
 });
 
 const toServerNote = note => ({
@@ -101,12 +137,14 @@ function serverStore(localReady) {
     for (const image of note.images) {
       if (image.remote) continue;
       const blob = image.blob || image.file;
-      await hubFetch(`/campo/imagenes/${encodeURIComponent(image.id)}`, {
+      await hubFetch(photoPath(image.id), {
         method: "PUT",
         headers: { "Content-Type": blob.type || "image/jpeg" },
         body: blob
       });
       image.remote = true;
+      // The note does not depend on the thumbnail: if it fails, repairThumbnail() creates it later.
+      await uploadThumbnail(image.id, blob).catch(error => console.warn(error));
     }
     await hubJson(`/campo/notas/${encodeURIComponent(note.id)}`, { method: "PUT", headers: json, body: JSON.stringify(toServerNote(note)) });
     if (localReady) await db.deleteNoteRecord(note.id);

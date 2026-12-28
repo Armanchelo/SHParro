@@ -7,7 +7,7 @@ import { icon } from "../../assets/js/core/icons.js";
 import { initTheme } from "../../assets/js/core/theme.js";
 import { setStatus, setBusy, toast, confirmDialog, promptDialog } from "../../assets/js/core/ui.js";
 import * as db from "./db.js";
-import { createStore, isOfflineError } from "./store.js";
+import { createStore, isOfflineError, repairThumbnail } from "./store.js";
 
 initTheme();
 
@@ -120,6 +120,20 @@ async function addImages(fileList) {
   showMessage(`${files.length === 1 ? "Imagen añadida" : `${files.length} imágenes añadidas`}.`, "success");
 }
 
+const photoLink = (image, className, alt) => html`
+  <a class="${className}" href="${image.originalUrl || image.previewUrl}" target="_blank" rel="noopener" draggable="false" title="Abrir la foto original" aria-label="Abrir la foto original de ${image.name}">
+    <img src="${image.previewUrl}" alt="${alt}" loading="lazy" draggable="false" ${image.originalUrl ? html`data-photo-id="${image.id}"` : ""}>
+  </a>`;
+
+// Photos uploaded before thumbnails existed: create the missing one ("error" does not bubble).
+["#draftImages", "#savedNotes"].forEach(selector => $(selector).addEventListener("error", async event => {
+  const image = event.target;
+  const id = image.dataset?.photoId;
+  if (!id) return;
+  delete image.dataset.photoId; // one attempt per image
+  image.src = await repairThumbnail(id);
+}, true));
+
 function renderDraftImages() {
   const images = state.draft.images;
   if (!images.length) {
@@ -128,7 +142,7 @@ function renderDraftImages() {
   }
   render($("#draftImages"), images.map((image, index) => html`
     <li class="notes-image" draggable="true" data-image-id="${image.id}">
-      <img class="notes-image__thumb" src="${image.previewUrl}" alt="Vista previa de ${image.name}">
+      ${photoLink(image, "notes-image__thumb", `Vista previa de ${image.name}`)}
       <div class="notes-image__info">
         <span class="notes-image__name" title="${image.name}">${image.name}</span>
         ${image.location
@@ -305,7 +319,7 @@ function renderSavedNotes() {
     const extra = note.images.length - 3;
     return html`<article class="notes-card${note.id === state.editingNoteId ? " is-editing" : ""}">
       <div class="notes-card__thumbs">
-        ${note.images.slice(0, 3).map(image => html`<img src="${image.previewUrl}" alt="" loading="lazy">`)}
+        ${note.images.slice(0, 3).map(image => photoLink(image, "notes-card__thumb", ""))}
         ${extra > 0 ? html`<span class="notes-card__more">+${extra}</span>` : ""}
       </div>
       <div class="notes-card__body">

@@ -92,6 +92,7 @@ Inventario de lo que cada herramienta debe seguir haciendo después de cualquier
 - [ ] Nota: título obligatorio, categoría, descripción, al menos una imagen.
 - [ ] Al adjuntar imágenes se pide la ubicación una vez por sesión; si falla, permite continuar sin coordenadas o cancelar.
 - [ ] Imágenes: vista previa, coordenadas y precisión, reordenar (botones y arrastre) y eliminar.
+- [ ] Dentro de JARVIS la lista descarga miniaturas (`/miniatura`), no las fotos; tocar una abre la original en otra pestaña. Una foto anterior sin miniatura la genera la primera vez.
 - [ ] Editar, cancelar edición y eliminar nota con confirmación.
 - [ ] Dentro de JARVIS: el estado dice "Guardado en JARVIS" y las notas aparecen en otro dispositivo.
 - [ ] Sin conexión: la nota se guarda como "Pendiente de subir a JARVIS" y se sube sola al volver la señal.
