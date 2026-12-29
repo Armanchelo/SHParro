@@ -123,6 +123,9 @@ Inventario de lo que cada herramienta debe seguir haciendo después de cualquier
 - [ ] Dos líneas cruzadas se marcan en el plano y no hay triángulos hasta corregirlas.
 - [ ] Informa los puntos de abajo que acomodó y cuánto; la tabla conserva lo medido.
 - [ ] Límite y lado máximo recortan la orilla.
+- [ ] Curvas: cambiar el intervalo las recalcula; una maestra rotulada cada cinco; avisa si el intervalo es inválido, demasiado chico o no da curvas.
+- [ ] «Triángulos» y «Curvas» se muestran y ocultan por separado.
+- [ ] "Descargar DXF" se desactiva sin superficie; el archivo abre en AutoCAD con sus capas ALT_ y elevaciones.
 - [ ] Recargar conserva el trabajo.
 
 ## Extractor de tablas (`table-extract`)

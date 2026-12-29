@@ -2,10 +2,13 @@ import { $, $$, html, on, plural, raw, render } from "../../assets/js/core/dom.j
 import { formatNumber, parseNumber } from "../../assets/js/core/format.js";
 import { initTheme } from "../../assets/js/core/theme.js";
 import { icon } from "../../assets/js/core/icons.js";
+import { downloadBlob } from "../../assets/js/core/io.js";
 import { createPlan } from "../../assets/js/core/plan.js";
 import { confirmDialog, initTabs, notice, toast } from "../../assets/js/core/ui.js";
 import { createJob, distance, jobFrom, pendingOutliers, topOf } from "./survey.js";
 import { buildSurface } from "./surface.js";
+import { INDEX_EVERY, MAX_LEVELS, traceContours } from "./contours.js";
+import { toDxf } from "./dxf.js";
 import { drawScene } from "./scene.js";
 import { openImport } from "./import-dialog.js";
 
@@ -23,7 +26,7 @@ const DRAFT_KEY = "shparro.altimetry.draft";
 function loadDraft() {
   try {
     const draft = JSON.parse(localStorage.getItem(DRAFT_KEY));
-    return draft?.version === 1 ? draft : createJob();
+    return draft?.version === 1 ? { ...createJob(), ...draft } : createJob(); // completa los campos nuevos
   } catch {
     return createJob();
   }
@@ -31,10 +34,11 @@ function loadDraft() {
 
 let job = loadDraft();
 let surface = null;
+let contours = []; // null: el intervalo daría demasiadas
 let undoStack = [], redoStack = [];
 let saveFailed = false;
 // start: primer punto de una línea que aún no existe. line: id de la línea que se está alargando.
-const ui = { tool: "select", selection: null, start: null, line: null, drawingLimit: false, triangles: true };
+const ui = { tool: "select", selection: null, start: null, line: null, drawingLimit: false, triangles: true, contours: true };
 
 const findPoint = id => job.points.find(point => point.id === id) ?? null;
 const findLine = id => job.lines.find(line => line.id === id) ?? null;
@@ -111,7 +115,7 @@ function anchor() {
 
 const plan = createPlan($("#plan"), {
   getState: () => ({ points: job.points, tool: ui.tool, anchor: anchor() }),
-  drawScene: viewport => drawScene({ job, surface, selection: ui.selection, current: ui.line, showTriangles: ui.triangles, ...viewport }),
+  drawScene: viewport => drawScene({ job, surface, contours: ui.contours ? contours ?? [] : [], selection: ui.selection, current: ui.line, showTriangles: ui.triangles, ...viewport }),
   snapTo: (cursor, tolerance) => {
     const point = nearestPoint(cursor, tolerance);
     return point ? { kind: "point", id: point.id, n: point.n, e: point.e } : { kind: "free", ...cursor };
@@ -271,6 +275,17 @@ function renderSurface() {
     : html`<li class="sp-muted">Elige «Línea» y haz clic en los puntos de arriba de cada guarnición. La de abajo se hace sola.</li>`);
   $("#clearLimit").hidden = !job.boundary.length;
   $("#maxSide").value = job.maxSide ?? "";
+  renderContours();
+}
+
+function renderContours() {
+  $("#interval").value = job.interval;
+  $("#exportDxf").disabled = !surface.triangles.length || !contours;
+  const levels = [...new Set(contours?.map(({ level }) => level))];
+  render($("#contours"), !contours ? notice("danger", `Con ese intervalo saldrían más de ${formatNumber(MAX_LEVELS)} niveles. Escribe uno mayor.`)
+    : !surface.triangles.length ? html`<p class="sp-muted">Aparecen cuando la superficie está lista.</p>`
+      : !levels.length ? notice("info", "Ningún nivel cruza la superficie. Prueba con un intervalo menor.")
+        : html`<p class="sp-muted">${plural(levels.length, "nivel", "niveles")}, de ${meters(levels[0])} a ${meters(levels.at(-1))}. Maestras cada ${formatNumber(job.interval * INDEX_EVERY, 3)} m.</p>`);
 }
 
 function renderPoints() {
@@ -289,6 +304,7 @@ function update() {
   if (!findLine(ui.line)) ui.line = null; // al deshacer pudo desaparecer
   if (!job.boundary.length) ui.drawingLimit = false;
   surface = buildSurface(job);
+  contours = traceContours(surface, job.interval);
   $("#jobName").value = job.name;
   $("#planEmpty").hidden = job.points.length > 0;
   $("#undo").disabled = !undoStack.length;
@@ -351,20 +367,30 @@ on($("#lines"), "click", "[data-line]", (_, { dataset }) => select({ line: Numbe
 on($("#points"), "click", "[data-point]", (_, { dataset }) => select({ point: Number(dataset.point) }));
 on($("#points"), "change", "[data-use]", (_, input) => change(() => { job.excluded = toggle(job.excluded, Number(input.dataset.use), !input.checked); }));
 
-$("#maxSide").addEventListener("change", event => {
-  const value = parseNumber(event.target.value);
-  const invalid = Boolean(event.target.value.trim()) && !(value > 0);
-  event.target.removeAttribute("aria-invalid");
-  if (invalid) { event.target.setAttribute("aria-invalid", "true"); toast("Escribe los metros con un número mayor que cero.", { tone: "danger" }); return; }
-  change(() => { job.maxSide = value; });
-});
+for (const key of ["maxSide", "interval"]) {
+  $(`#${key}`).addEventListener("change", ({ target }) => {
+    const value = parseNumber(target.value);
+    const empty = key === "maxSide" && !target.value.trim(); // sin tope
+    target.removeAttribute("aria-invalid");
+    if (!empty && !(value > 0)) { target.setAttribute("aria-invalid", "true"); toast("Escribe los metros con un número mayor que cero.", { tone: "danger" }); return; }
+    change(() => { job[key] = value; });
+  });
+}
 $("#clearLimit").addEventListener("click", () => change(() => { job.boundary = []; }));
 
 on($(".sp-plan__tools"), "click", "[data-tool]", (_, { dataset }) => setTool(dataset.tool));
-$("#triangles").addEventListener("click", event => {
-  ui.triangles = !ui.triangles;
-  event.currentTarget.setAttribute("aria-pressed", String(ui.triangles));
+on($(".sp-plan__bar"), "click", "[data-show]", (_, toggleButton) => {
+  const layer = toggleButton.dataset.show;
+  ui[layer] = !ui[layer];
+  toggleButton.setAttribute("aria-pressed", String(ui[layer]));
   plan.redraw();
+});
+$("#exportDxf").addEventListener("click", () => {
+  const points = job.points.filter(({ id }) => !job.excluded.includes(id));
+  const name = (job.name || "altimetria").replace(/[\\/:*?"<>|]+/g, "-");
+  downloadBlob(new Blob([toDxf({ points, surface, contours })], { type: "application/dxf" }), `${name}.dxf`);
+  const left = job.excluded.length ? ` Sin ${plural(job.excluded.length, "punto excluido", "puntos excluidos")}.` : "";
+  toast(`DXF descargado.${left}`, { tone: "success" });
 });
 $("#undo").addEventListener("click", () => travel(undoStack, redoStack));
 $("#redo").addEventListener("click", () => travel(redoStack, undoStack));

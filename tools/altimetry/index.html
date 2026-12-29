@@ -18,7 +18,7 @@
       <div class="sp-page-header__text">
         <span class="sp-eyebrow">Campo / Superficie</span>
         <h1>Altimetría</h1>
-        <p class="sp-lead">Triangula un levantamiento respetando guarniciones y otros quiebres.</p>
+        <p class="sp-lead">Triangula un levantamiento respetando guarniciones y otros quiebres, y saca sus curvas de nivel.</p>
       </div>
     </header>
 
@@ -28,6 +28,7 @@
           <input class="sp-input" id="jobName" autocomplete="off" placeholder="Sin nombre">
         </label>
         <button class="sp-btn sp-btn--primary" id="openImport" type="button"><svg class="sp-icon" aria-hidden="true"><use href="../../assets/icons.svg#i-upload"/></svg>Abrir puntos</button>
+        <button class="sp-btn" id="exportDxf" type="button" disabled><svg class="sp-icon" aria-hidden="true"><use href="../../assets/icons.svg#i-download"/></svg>Descargar DXF</button>
       </div>
       <div id="notices" role="status"></div>
     </section>
@@ -40,7 +41,10 @@
             <button class="sp-tab" type="button" data-tool="line" aria-pressed="false" title="Dibujar una guarnición u otro quiebre"><svg class="sp-icon" aria-hidden="true"><use href="../../assets/icons.svg#i-line"/></svg><span>Línea</span></button>
             <button class="sp-tab" type="button" data-tool="limit" aria-pressed="false" title="Dibujar la orilla de la superficie"><svg class="sp-icon" aria-hidden="true"><use href="../../assets/icons.svg#i-fit"/></svg><span>Límite</span></button>
           </div>
-          <button class="sp-btn sp-btn--sm" id="triangles" type="button" aria-pressed="true">Triángulos</button>
+          <div class="sp-cluster" role="group" aria-label="Mostrar">
+            <button class="sp-btn sp-btn--sm" data-show="triangles" type="button" aria-pressed="true">Triángulos</button>
+            <button class="sp-btn sp-btn--sm" data-show="contours" type="button" aria-pressed="true">Curvas</button>
+          </div>
           <div class="sp-cluster sp-spacer sp-plan__view">
             <button class="sp-btn sp-btn--ghost sp-btn--icon sp-btn--sm" id="undo" type="button" aria-label="Deshacer (Ctrl Z)" title="Deshacer (Ctrl Z)"><svg class="sp-icon" aria-hidden="true"><use href="../../assets/icons.svg#i-undo"/></svg></button>
             <button class="sp-btn sp-btn--ghost sp-btn--icon sp-btn--sm" id="redo" type="button" aria-label="Rehacer (Ctrl Y)" title="Rehacer (Ctrl Y)"><svg class="sp-icon" aria-hidden="true"><use href="../../assets/icons.svg#i-redo"/></svg></button>
@@ -68,6 +72,13 @@
           <div class="sp-stack alt-block">
             <h3>Líneas de quiebre</h3>
             <ul class="alt-lines" id="lines"></ul>
+          </div>
+          <div class="sp-stack alt-block">
+            <h3>Curvas de nivel</h3>
+            <label class="sp-field">Intervalo (m)
+              <input class="sp-input sp-input--mono" id="interval" inputmode="decimal" autocomplete="off">
+            </label>
+            <div id="contours" role="status"></div>
           </div>
           <div class="sp-stack alt-block">
             <h3>Orilla</h3>

@@ -70,7 +70,10 @@ La lee el chat de JARVIS para contestar qué hace cada herramienta y dónde est�
 - «Límite» y «Lado máximo en la orilla» quitan triángulos de terreno que no se midió.
 - Señala elevaciones que se apartan mucho de sus vecinas y deja sacarlas de la superficie. Nunca cambia los puntos medidos.
 - Funciona sin internet y conserva un trabajo al recargar.
-- Todavía no hace curvas de nivel ni exporta a DXF. No calcula volúmenes ni perfiles.
+- «Curvas de nivel»: se elige el intervalo y sale una maestra cada cinco. Los botones «Curvas» y «Triángulos» las muestran u ocultan. No se suavizan.
+- «Descargar DXF» da puntos, nombres, líneas de quiebre, triángulos (3DFACE) y curvas con su elevación, en capas separadas que empiezan con ALT_. Los puntos excluidos no van.
+- En CAD conviene usar los triángulos o las curvas del DXF: volver a triangular solo con los puntos repite el problema de la guarnición.
+- No calcula volúmenes ni perfiles, no tiene mapa de fondo ni vista 3D, y no rotula las curvas en el DXF.
 
 ## field-notes
 

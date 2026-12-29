@@ -75,13 +75,13 @@
     "id": "altimetry",
     "name": "Altimetría",
     "shortName": "ALTIMETRÍA",
-    "description": "Triangula un levantamiento con elevaciones respetando guarniciones y otros quiebres casi verticales.",
+    "description": "Triangula un levantamiento respetando guarniciones y otros quiebres casi verticales, y saca curvas de nivel y DXF.",
     "category": "Campo y documentos",
     "path": "./tools/altimetry/",
     "status": "available",
     "offline": true,
     "icon": "layers",
-    "keywords": "triangulacion tin superficie banqueta guarnicion lineas de quiebre elevacion desnivel levantamiento csv txt"
+    "keywords": "triangulacion tin superficie curvas de nivel dxf banqueta guarnicion lineas de quiebre elevacion desnivel levantamiento csv txt"
   },
   {
     "id": "field-notes",

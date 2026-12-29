@@ -8,6 +8,9 @@
 #plan[data-tool="line"], #plan[data-tool="limit"] { cursor: crosshair; }
 
 .alt-triangles { fill: none; stroke: var(--border-strong); stroke-width: 1; }
+.alt-contour { fill: none; stroke: var(--contour); stroke-width: 1; }
+.alt-contour--index { stroke-width: 2; }
+.alt-contour-label { fill: var(--contour); stroke: var(--surface); stroke-width: 3; paint-order: stroke; font: 600 10px var(--font-sans); text-anchor: middle; }
 .alt-limit { fill: none; stroke: var(--text-2); stroke-width: 1.5; stroke-dasharray: 8 5; }
 .alt-break { fill: none; stroke: var(--accent); stroke-width: 1; }
 .alt-line { fill: none; stroke: var(--accent); stroke-width: 2.5; stroke-linejoin: round; }

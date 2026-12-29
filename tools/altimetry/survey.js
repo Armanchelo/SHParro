@@ -91,7 +91,7 @@ export function findOutliers(points) {
   }).map(({ id }) => id).sort((a, b) => a - b);
 }
 
-export const createJob = () => ({ version: 1, name: "", points: [], pairs: [], excluded: [], reviewed: [], lines: [], boundary: [], maxSide: null });
+export const createJob = () => ({ version: 1, name: "", points: [], pairs: [], excluded: [], reviewed: [], lines: [], boundary: [], maxSide: null, interval: 0.25 });
 
 /** Trabajo nuevo con estos puntos y sus pares reconocidos. */
 export const jobFrom = (points, name = "") => ({ ...createJob(), name, points, pairs: findPairs(points) });

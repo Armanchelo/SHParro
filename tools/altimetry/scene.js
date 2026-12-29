@@ -1,13 +1,30 @@
-/* Dibujo del levantamiento en SVG: triángulos, líneas de quiebre, límite y puntos. Los colores van en altimetry.css. */
+/* Dibujo del levantamiento en SVG: triángulos, curvas, líneas de quiebre, límite y puntos. Los colores van en altimetry.css. */
 import { html } from "../../assets/js/core/dom.js";
+import { formatNumber } from "../../assets/js/core/format.js";
 import { drawFrame, placeLabels, toScreen } from "../../assets/js/core/plan.js";
 
 // shortcut: se redibuja todo en cada cuadro; con miles de puntos habrá que pasar a canvas.
 const MAX_LABELS = 300;
 const SPLIT_PX = 12; // separación en pantalla desde la que se ve también el punto de abajo de un par
 
+const LABEL_GAP = 60; // px entre rótulos de curvas
+
+/** Rótulos de las maestras, a la mitad de su tramo visible más largo y siempre legibles de izquierda a derecha. */
+function labelContours(contours, visible) {
+  const labels = [];
+  for (const { level, path } of contours) {
+    let best = null;
+    path.slice(1).forEach((b, i) => {
+      const a = path[i], x = (a[0] + b[0]) / 2, y = (a[1] + b[1]) / 2, size = Math.hypot(b[0] - a[0], b[1] - a[1]);
+      if (size > (best?.size ?? 0) && visible([x, y])) best = { x, y, size, angle: Math.atan((b[1] - a[1]) / (b[0] - a[0] || 1e-9)) * 180 / Math.PI };
+    });
+    if (best && !labels.some(({ x, y }) => Math.hypot(x - best.x, y - best.y) < LABEL_GAP)) labels.push({ ...best, text: formatNumber(level, 3, 2) });
+  }
+  return labels;
+}
+
 /** selection: { point } | { line } | null. current: id de la línea en curso. */
-export function drawScene({ job, surface, selection, current, showTriangles, view, width, height }) {
+export function drawScene({ job, surface, contours, selection, current, showTriangles, view, width, height }) {
   const at = point => toScreen(view, width, height, point);
   const visible = ([x, y]) => x > -20 && y > -20 && x < width + 20 && y < height + 20;
   const byId = new Map(job.points.map(point => [point.id, point]));
@@ -16,6 +33,12 @@ export function drawScene({ job, surface, selection, current, showTriangles, vie
   const corners = surface.vertices.map(at);
 
   const triangles = showTriangles ? surface.triangles.map(t => `${path(t.map(i => corners[i]))}Z`).join("") : "";
+  const curves = contours.map(({ level, index, closed, points }) => {
+    const screen = points.map(at);
+    return { level, index, path: closed ? [...screen, screen[0]] : screen };
+  });
+  const [thin, thick] = [false, true].map(index => curves.filter(curve => curve.index === index));
+  const levels = labelContours(thick, visible);
   const breaks = surface.breaks.map(pair => path(pair.map(i => corners[i]))).join("");
   const lines = job.lines.map(({ id, points }) => {
     const state = selection?.line === id || current === id ? " is-selected" : "";
@@ -39,7 +62,7 @@ export function drawScene({ job, surface, selection, current, showTriangles, vie
   // Un nombre sin lugar se omite: aparece al acercarse. El del punto elegido va primero.
   const isSelected = ({ id }) => id === selection?.point;
   const labelled = shown.length > MAX_LABELS ? shown.filter(isSelected) : [...shown.filter(isSelected), ...shown.filter(point => !isSelected(point))];
-  const labels = placeLabels(labelled.map(({ id, name }) => ({ name, x: spot.get(id)[0], y: spot.get(id)[1] })), [], { hideCrowded: true })
+  const labels = placeLabels(labelled.map(({ id, name }) => ({ name, x: spot.get(id)[0], y: spot.get(id)[1] })), levels, { hideCrowded: true })
     .map(({ name, x, y }) => html`<text class="sp-plan-label" x="${x}" y="${y}">${name}</text>`);
 
   const crossings = surface.crossings.map(crossing => {
@@ -48,5 +71,6 @@ export function drawScene({ job, surface, selection, current, showTriangles, vie
   });
   const { grid, legend } = drawFrame(view, width, height);
   return html`${grid}<path class="alt-triangles" d="${triangles}"/><path class="alt-limit" d="${limit}"/>
-    <path class="alt-break" d="${breaks}"/>${lines}${marks}${labels}${crossings}${legend}`;
+    <path class="alt-contour" d="${thin.map(({ path: points }) => path(points)).join("")}"/><path class="alt-contour alt-contour--index" d="${thick.map(({ path: points }) => path(points)).join("")}"/>
+    <path class="alt-break" d="${breaks}"/>${lines}${marks}${levels.map(({ x, y, angle, text }) => html`<text class="alt-contour-label" transform="translate(${x} ${y}) rotate(${angle})" dy="3">${text}</text>`)}${labels}${crossings}${legend}`;
 }

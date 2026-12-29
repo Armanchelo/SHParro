@@ -34,6 +34,7 @@
   /* Semantic states (text color, soft background). */
   --success: #2c6a48;
   --success-soft: #e2f0e7;
+  --contour: #8a5a2b; /* curvas de nivel */
   --warning: #855700;
   --warning-soft: #fbf0d6;
   --danger: #b42a22;
@@ -127,6 +128,7 @@
   --accent-text: #aeb5f4;
   --success: #74c79a;
   --success-soft: #1b3226;
+  --contour: #d2a679;
   --warning: #e6b65c;
   --warning-soft: #362c16;
   --danger: #f2948b;

@@ -2,13 +2,15 @@
 
 Herramienta nueva para triangular un levantamiento respetando guarniciones y otros quiebres casi verticales, y sacar curvas de nivel que no brinquen de la banqueta al arroyo.
 
-**Estado:** aprobado y en curso, en la rama `altimetry` con un commit por fase. Fase 1 terminada; faltan la 2 y la 3. Solo toca SHParro.
+**Estado:** aprobado y en curso, en la rama `altimetry` con un commit por fase. Fases 1 y 2 terminadas; faltan la 3, la 4 y la 5, que no dependen entre sí. Solo toca SHParro.
 
 | Fase | Resultado | Tamaño |
 |---|---|---|
 | 1 | Abrir puntos, dibujar líneas de quiebre y triangular | Grande |
 | 2 | Curvas de nivel y salida a DXF | Media |
 | 3 | Sugerir las líneas | Media |
+| 4 | Mapa base de fondo | Media |
+| 5 | Vista 3D como sólido | Media |
 
 ## El problema
 
@@ -28,7 +30,7 @@ Herramienta nueva para triangular un levantamiento respetando guarniciones y otr
 | Triángulos que atraviesan una guarnición, con Delaunay simple | 89 de 370 |
 | Triángulos que atraviesan una guarnición, con líneas de quiebre | 0 de 370 |
 
-El dueño confirmó que esas 4 líneas son guarniciones reales. No se han generado curvas ni se ha comparado con CivilCAD.
+El dueño confirmó que esas 4 líneas son guarniciones reales. No se ha comparado con CivilCAD.
 
 **No es la regla:** ir por secciones y en zigzag es solo la forma de ese levantamiento. El orden y el acomodo de los puntos cambian según el proyecto y quien levanta, así que nada debe depender de ellos. La fase 1 no los usa: los pares salen de la cercanía y el desnivel, y las líneas las dibuja el usuario.
 
@@ -55,14 +57,17 @@ Propuestas; corrige las que no te sirvan.
 - **Elevación rara:** queda fuera de la de sus 8 vecinos por más de 1 m y más de lo que varían entre ellos.
 - **Abrir otro archivo** reemplaza el trabajo, con aviso y deshacer. No junta dos archivos.
 
-## Fase 2: curvas y DXF
+## Fase 2: curvas y DXF (lista)
 
-- **Curvas:** intervalo a elegir y curvas maestras cada cinco, interpoladas triángulo por triángulo. En una guarnición quedan casi encimadas; es correcto.
-- **Sin suavizar al inicio:** suavizar puede cruzar curvas entre sí o brincar una línea de quiebre.
-- **Casos especiales:** una curva que pasa justo por un vértice o por un triángulo plano no se duplica ni se corta.
-- **DXF:** puntos, líneas de quiebre, triángulos (`3DFACE`) y curvas con su elevación, en capas separadas.
+`contours.js` traza las curvas y `dxf.js` arma el archivo; los dos tienen pruebas con un plano inclinado, una cima, una cresta y la calle sintética.
 
-**Lista cuando:** las curvas de un plano inclinado y de la calle sintética coinciden con las calculadas aparte, y el DXF abre en AutoCAD con las elevaciones correctas.
+- **Curvas:** intervalo a elegir (0.25 m al inicio) y maestras cada cinco, sin suavizar. Los tramos se unen por el lado que comparten los triángulos, no por cercanía. En una guarnición quedan casi encimadas; es correcto.
+- **Vértice justo en el nivel:** cuenta como arriba, así ninguna curva se duplica ni se corta.
+- **DXF:** R12 en texto, X = este y Y = norte. Capas `ALT_PUNTOS`, `ALT_NOMBRES`, `ALT_QUIEBRES`, `ALT_TRIANGULOS` (`3DFACE`), `ALT_CURVAS` y `ALT_CURVAS_MAESTRAS`.
+- **Puntos en el DXF:** van donde se midieron, sin los excluidos. Los de abajo que se acomodaron no coinciden con su triángulo: si se vuelve a triangular en CivilCAD solo con los puntos, el problema regresa.
+- **AutoCAD 2026:** abre el DXF del levantamiento real con 0 errores en su revisión (`AUDIT`), y coinciden la cantidad de objetos por capa y las elevaciones de las curvas.
+
+Falta compararlo con CivilCAD y rotular las curvas en el DXF.
 
 ## Fase 3: sugerir líneas
 
@@ -71,9 +76,37 @@ Propuestas; corrige las que no te sirvan.
 
 **Lista cuando:** en el levantamiento real propone las líneas del tramo recto y no une a través de los cruces, y da lo mismo con los puntos en otro orden. Hace falta otro levantamiento real, tomado de otra forma.
 
+## Fase 4: mapa base
+
+Un mapa o imagen satelital detrás del plano, para ubicarse y reconocer guarniciones, camellones y cruces al dibujar las líneas.
+
+- **Botón «Mapa»** en la barra del plano, junto a Triángulos y Curvas. Apagado al inicio; mientras está apagado no descarga nada.
+- **Zona y datum:** Altimetría hoy no los pide. Se preguntan al encender el mapa por primera vez y se guardan en el trabajo. Con coordenadas locales no hay mapa, y el botón lo dice.
+- **Encaje:** las teselas vienen en Web Mercator y el plano está en UTM, así que cada una se transforma con sus esquinas (`core/geodesy.js`). Solo encimarlas las dejaría giradas y fuera de escala.
+- **Legibilidad:** opacidad ajustable, y triángulos, líneas y nombres con contraste suficiente sobre la imagen.
+- **Solo referencia:** la imagen puede estar corrida varios metros. No se dibuja pegado a ella, no cambia elevaciones y no va en el DXF.
+- **Servicio:** los mapas base que ya usa ArMAPS, con su atribución. Sin internet, el plano sigue funcionando y el botón avisa.
+
+**Lista cuando:** puntos de coordenadas conocidas caen en su lugar en las zonas 12, 13 y 14, sin giro ni separación al acercar; y apagado no hace ninguna petición.
+
+## Fase 5: vista 3D como sólido
+
+La superficie como un bloque de terreno que se gira, para revisar de un vistazo guarniciones, picos y elevaciones mal capturadas.
+
+- **Botón «3D»** que cambia el plano por la vista 3D. Las líneas se siguen dibujando en planta.
+- **Sólido:** los mismos triángulos, con costados y base plana por debajo del punto más bajo. Lo que quede fuera del límite no aparece.
+- **Movimiento:** girar, acercar y desplazar con mouse, dedos y teclado; botones para vista desde arriba y restablecer.
+- **Exageración vertical:** ajustable y siempre rotulada (`V n×`). En el levantamiento de prueba hay unos 2 m de desnivel en cientos de metros: sin exagerar se vería plano.
+- **Encima del sólido:** líneas de quiebre y curvas de nivel, cada una con su interruptor.
+- **Técnica:** WebGL. Por decidir si con three.js, que se compartiría con `plan-3d-view.md`; ese plan es otra cosa, trata modelos de Google Earth.
+
+**Lista cuando:** el sólido de la calle sintética cierra sin huecos, su guarnición se distingue, un pico provocado salta a la vista, y se mueve con fluidez en el teléfono.
+
+**Independencia:** el mapa base y la vista 3D no se combinan ni se necesitan. Cada uno tiene su botón, y el mapa no se pega sobre el sólido.
+
 ## Fuera de este plan
 
-- Volúmenes, perfiles, secciones y vista 3D.
+- Volúmenes, perfiles y secciones.
 - Muros exactamente verticales con dos elevaciones en la misma coordenada: se separan 1 cm.
 - Códigos de campo.
 

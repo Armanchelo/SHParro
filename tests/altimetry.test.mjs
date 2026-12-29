@@ -3,6 +3,8 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { splitTable } from "../assets/js/core/io.js";
 import { findPairs, guessColumns, jobFrom, pendingOutliers, readSurvey, topOf } from "../tools/altimetry/survey.js";
+import { traceContours } from "../tools/altimetry/contours.js";
+import { toDxf } from "../tools/altimetry/dxf.js";
 import { MIN_FACE, buildSurface } from "../tools/altimetry/surface.js";
 
 const read = text => readSurvey(splitTable(text));
@@ -188,4 +190,81 @@ test("casos sin superficie: vacío, en una recta, y puntos encimados", () => {
   assert.equal(buildSurface(jobFrom([])).triangles.length, 0);
   assert.equal(buildSurface(jobFrom(flat([0, 0], [1, 1], [2, 2]))).triangles.length, 0);
   assert.deepEqual(buildSurface(jobFrom(flat([0, 0], [5, 0], [0, 5], [0, 0]))).merged, [[1, 4]]);
+});
+
+/* ---------- Curvas y DXF ---------- */
+
+const mesh = (triangles, ...points) => ({ vertices: flat(...points), triangles });
+const size = ({ points, closed }) => (closed ? [...points, points[0]] : points).slice(1).reduce((sum, p, i) => sum + Math.hypot(p.e - points[i].e, p.n - points[i].n), 0);
+
+test("curvas: plano inclinado con vértices justo en los niveles", () => {
+  const points = flat(...Array.from({ length: 25 }, (_, i) => [i % 5 * 10, Math.floor(i / 5) * 10, 100 + i % 5 * 0.5]));
+  const curves = traceContours(buildSurface(jobFrom(points)), 0.25);
+  assert.deepEqual(curves.map(({ level }) => level), [100.25, 100.5, 100.75, 101, 101.25, 101.5, 101.75, 102]);
+  assert.deepEqual(curves.filter(({ index }) => index).map(({ level }) => level), [101.25]);
+  curves.forEach(curve => {
+    assert.equal(curve.closed, false);
+    assert.ok(Math.abs(size(curve) - 40) < 1e-9);
+    curve.points.forEach(({ e }) => assert.ok(Math.abs(e - (curve.level - 100) * 20) < 1e-9));
+  });
+});
+
+test("curvas: cima, meseta y cresta no se duplican; un triángulo plano no estorba", () => {
+  const roof = z => mesh([[0, 1, 4], [1, 2, 4], [2, 3, 4], [3, 0, 4]], [0, 0], [10, 0], [10, 10], [0, 10], [5, 5, z]);
+  const [middle, ...rest] = traceContours(roof(1), 0.5);
+  assert.deepEqual([middle.level, middle.closed, middle.points.length, rest.length], [0.5, true, 4, 0]); // en la cima justa no hay curva de un punto
+  const ridge = traceContours(mesh([[0, 1, 2], [1, 0, 3]], [0, 0, 1], [10, 0, 1], [5, 5], [5, -5]), 1);
+  assert.deepEqual(ridge.map(size), [10]);
+  assert.deepEqual(traceContours(mesh([[0, 1, 2]], [0, 0, 1], [10, 0, 1], [5, 5, 1]), 1), []);
+  const mesa = traceContours(mesh([[0, 1, 2], [1, 0, 3]], [0, 0, 1], [10, 0, 1], [5, 5, 1], [5, -5]), 1);
+  assert.deepEqual(mesa.map(size), [10]);
+});
+
+test("curvas: niveles sin arrastrar decimales, bajo cero y con tope", () => {
+  assert.deepEqual(traceContours(mesh([[0, 1, 2]], [0, 0, -0.25], [10, 0, 0.35], [0, 10, -0.25]), 0.1).map(({ level }) => level), [-0.2, -0.1, 0, 0.1, 0.2, 0.3]);
+  assert.equal(traceContours(mesh([[0, 1, 2]], [0, 0, 0], [10, 0, 9], [0, 10, 0]), 0.001), null);
+  assert.deepEqual(traceContours(buildSurface(jobFrom([])), 0.25), []);
+});
+
+test("curvas: en la calle siguen el perfil teórico y las de distinto nivel no se cruzan", () => {
+  const surface = buildSurface(withLines(street(["1-0"])));
+  const curves = traceContours(surface, 0.1);
+  const toStreet = ({ e, n }) => [(e - 400000) * Math.cos(ANGLE) + (n - 3000000) * Math.sin(ANGLE), -(e - 400000) * Math.sin(ANGLE) + (n - 3000000) * Math.cos(ANGLE)];
+  let checked = 0;
+  curves.forEach(({ level, points }) => points.forEach(point => {
+    const [s, t] = toStreet(point);
+    // En la orilla (15 m) los puntos casi alineados dejan triángulos sin ancho, donde interpolar no es estable.
+    if (Math.abs(t) < 14.99) assert.ok(Math.abs(elevation(surface, point) - level) < 1e-6);
+    if (s < 8 || s > 135 || CURBS.some(curb => Math.abs(t - curb.t) < 0.3)) return; // fuera de las caras
+    checked++;
+    assert.ok(Math.abs(height(s, t) - level) < 0.002, `${s} ${t} ${level}`);
+  }));
+  assert.ok(checked > 30);
+  const cross = (p, q, r) => Math.sign((q.e - p.e) * (r.n - p.n) - (q.n - p.n) * (r.e - p.e));
+  const parts = curves.flatMap(({ level, points }) => points.slice(1).map((b, i) => [level, points[i], b]));
+  parts.forEach(([l1, a, b]) => parts.forEach(([l2, c, d]) => {
+    if (l1 < l2) assert.ok(!(cross(a, b, c) * cross(a, b, d) < 0 && cross(c, d, a) * cross(c, d, b) < 0));
+  }));
+});
+
+test("DXF: capas, conteos y elevaciones; los puntos van donde se midieron", () => {
+  const job = withLines(street(["1-0"]));
+  job.points[0].name = "Señal\n1";
+  const surface = buildSurface(job), contours = traceContours(surface, 0.1);
+  const lines = toDxf({ points: job.points, surface, contours }).split("\r\n");
+  assert.equal(lines.pop(), "");
+  const entities = [];
+  for (let i = lines.indexOf("ENTITIES") + 1; i < lines.length; i += 2) {
+    if (lines[i] === "0") entities.push({ type: lines[i + 1] }); else entities.at(-1)[lines[i]] = lines[i + 1];
+  }
+  const on = (type, layer) => entities.filter(entity => entity.type === type && entity[8] === layer);
+  assert.equal(entities.at(-1).type, "EOF");
+  assert.equal(on("3DFACE", "ALT_TRIANGULOS").length, surface.triangles.length);
+  assert.equal(on("POLYLINE", "ALT_QUIEBRES").length, 8); // cuatro guarniciones, arriba y abajo
+  assert.deepEqual(on("POLYLINE", "ALT_CURVAS_MAESTRAS").map(entity => Number(entity[30])), contours.filter(({ index }) => index).map(({ level }) => level));
+  assert.equal(on("POLYLINE", "ALT_CURVAS").length, contours.filter(({ index }) => !index).length);
+  const points = on("POINT", "ALT_PUNTOS");
+  assert.deepEqual(points.map(entity => entity[10]), job.points.map(({ e }) => e.toFixed(4)));
+  assert.deepEqual(points.map(entity => entity[30]), job.points.map(({ z }) => z.toFixed(4)));
+  assert.equal(on("TEXT", "ALT_NOMBRES")[0][1], "Se\\U+00F1al 1");
 });
