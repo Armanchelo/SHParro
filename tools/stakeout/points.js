@@ -2,7 +2,7 @@
  * Texto de CSV o pegado → filas → puntos { name, n, e }, y avisos sobre ellos.
  */
 import { normalizeText, parseNumber } from "../../assets/js/core/format.js";
-import { parsePastedTable } from "../../assets/js/core/io.js";
+import { findColumns } from "../../assets/js/core/io.js";
 import { distance } from "./radiation.js";
 
 // En orden de preferencia: "N" sola puede ser número de punto, así que va al final.
@@ -12,25 +12,10 @@ const HEADERS = {
   name: ["punto", "nombre", "name", "vertice", "pv", "pt", "p", "id", "no", "num", "numero", "n"]
 };
 
-/** Texto → filas. Separado por tabuladores, punto y coma, comas o, si no hay ninguno, espacios. */
-export function splitTable(text) {
-  const rows = parsePastedTable(text, { commaSeparated: true });
-  return rows.every(row => row.length === 1) ? rows.map(([line]) => line.split(/\s+/)) : rows;
-}
-
 /** Propone qué columna es cada dato: por encabezado o, sin él, nombre, norte, este. */
 export function guessColumns(rows) {
-  const header = (rows[0] ?? []).map(cell => normalizeText(cell).split(/[^a-z0-9]+/));
-  const used = new Set();
-  const find = key => {
-    for (const word of HEADERS[key]) {
-      const index = header.findIndex((words, i) => !used.has(i) && words.includes(word));
-      if (index >= 0) { used.add(index); return index; }
-    }
-    return null;
-  };
-  const n = find("n"), e = find("e");
-  if (n !== null && e !== null) return { name: find("name"), n, e };
+  const { n, e, name } = findColumns(rows[0], HEADERS);
+  if (n !== null && e !== null) return { name, n, e };
   const width = Math.max(0, ...rows.map(row => row.length));
   return width === 2 ? { name: null, n: 0, e: 1 } : { name: 0, n: 1, e: 2 };
 }

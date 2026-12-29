@@ -579,3 +579,33 @@ input[type="checkbox"], input[type="radio"], input[type="range"], progress { acc
 .sp-sheet-label--10k { color: #17468f; }
 .sp-sheet-label--50k { color: #5f1f6d; font-size: var(--fs-xs); }
 .sp-sheet-label--250k { color: #6b3a06; font-size: var(--fs-sm); }
+
+/* ---------- Plano de puntos (core/plan.js) ---------- */
+
+.sp-plan-layout { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: var(--sp-5); align-items: start; }
+.sp-plan { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; grid-template-columns: minmax(0, 1fr); gap: 0; height: 640px; position: sticky; top: var(--sp-4); }
+.sp-plan__bar { padding: var(--sp-2) var(--sp-3); border-bottom: 1px solid var(--border); }
+.sp-plan__view { gap: 0; }
+.sp-plan__canvas { position: relative; min-height: 0; }
+.sp-plan__empty { position: absolute; inset: 0; align-content: center; border: 0; background: none; pointer-events: none; }
+.sp-plan__status { min-height: 32px; padding: 6px var(--sp-3); border-top: 1px solid var(--border); color: var(--text-2); font-size: var(--fs-xs); font-variant-numeric: tabular-nums; }
+.sp-plan__canvas > svg { display: block; width: 100%; height: 100%; cursor: grab; touch-action: none; user-select: none; }
+.sp-plan-grid { stroke: var(--border); stroke-width: 1; opacity: .6; }
+.sp-plan-halo { fill: var(--accent-soft); stroke: var(--accent); }
+.sp-plan-label { fill: var(--text); stroke: var(--surface); stroke-width: 3; paint-order: stroke; font: 600 11px var(--font-sans); }
+.sp-plan-rubber { stroke: var(--accent); stroke-width: 1.5; stroke-dasharray: 6 4; }
+.sp-plan-cursor { fill: none; stroke: var(--accent); stroke-width: 2; }
+.sp-plan-scale path { fill: none; stroke: var(--text-2); stroke-width: 1.5; }
+.sp-plan-north path { fill: var(--text-2); }
+.sp-plan-scale text, .sp-plan-north text { fill: var(--text-2); font: 600 11px var(--font-sans); }
+
+@media (max-width: 1000px) {
+  .sp-plan-layout { grid-template-columns: minmax(0, 1fr); }
+  .sp-plan { position: static; height: 560px; }
+}
+
+@media (max-width: 760px) {
+  .sp-plan { height: 70vh; min-height: 420px; }
+  .sp-plan__tools { width: 100%; }
+  .sp-plan__tools .sp-tab { flex: 1; flex-direction: column; gap: 2px; height: auto; padding: 6px 2px; font-size: var(--fs-2xs); }
+}

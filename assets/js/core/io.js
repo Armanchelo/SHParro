@@ -1,6 +1,7 @@
 /*
  * Clipboard, downloads and tabular text shared by the tools.
  */
+import { normalizeText } from "./format.js";
 
 /** Copies text to the clipboard, with a fallback for browsers that block the async API. */
 export async function copyText(text) {
@@ -90,4 +91,37 @@ function splitCsvLine(line) {
   }
   cells.push(current);
   return cells;
+}
+
+/** Texto → filas. Separado por tabuladores, punto y coma, comas o, si no hay ninguno, espacios. */
+export function splitTable(text) {
+  const rows = parsePastedTable(text, { commaSeparated: true });
+  return rows.every(row => row.length === 1) ? rows.map(([line]) => line.split(/\s+/)) : rows;
+}
+
+/**
+ * Busca columnas por encabezado. headers: { clave: [palabras en orden de preferencia] }; las claves
+ * se resuelven en orden y no comparten columna. Devuelve { clave: índice o null }.
+ */
+export function findColumns(row, headers) {
+  const cells = (row ?? []).map(cell => normalizeText(cell).split(/[^a-z0-9]+/));
+  const used = new Set();
+  return Object.fromEntries(Object.entries(headers).map(([key, words]) => {
+    for (const word of words) {
+      const index = cells.findIndex((cell, i) => !used.has(i) && cell.includes(word));
+      if (index >= 0) { used.add(index); return [key, index]; }
+    }
+    return [key, null];
+  }));
+}
+
+/** Excel guarda CSV en UTF-8 o en Windows-1252, y "texto Unicode" en UTF-16; CivilCAD, en Windows-1252. */
+export function decodeText(buffer) {
+  const [a, b] = new Uint8Array(buffer, 0, Math.min(2, buffer.byteLength));
+  if (a === 0xff && b === 0xfe) return new TextDecoder("utf-16le").decode(buffer);
+  try {
+    return new TextDecoder("utf-8", { fatal: true }).decode(buffer);
+  } catch {
+    return new TextDecoder("windows-1252").decode(buffer);
+  }
 }

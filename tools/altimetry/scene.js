@@ -1,0 +1,52 @@
+/* Dibujo del levantamiento en SVG: triángulos, líneas de quiebre, límite y puntos. Los colores van en altimetry.css. */
+import { html } from "../../assets/js/core/dom.js";
+import { drawFrame, placeLabels, toScreen } from "../../assets/js/core/plan.js";
+
+// shortcut: se redibuja todo en cada cuadro; con miles de puntos habrá que pasar a canvas.
+const MAX_LABELS = 300;
+const SPLIT_PX = 12; // separación en pantalla desde la que se ve también el punto de abajo de un par
+
+/** selection: { point } | { line } | null. current: id de la línea en curso. */
+export function drawScene({ job, surface, selection, current, showTriangles, view, width, height }) {
+  const at = point => toScreen(view, width, height, point);
+  const visible = ([x, y]) => x > -20 && y > -20 && x < width + 20 && y < height + 20;
+  const byId = new Map(job.points.map(point => [point.id, point]));
+  const spot = new Map(job.points.map(({ id }) => [id, at(byId.get(id))]));
+  const path = points => points.map(([x, y], i) => `${i ? "L" : "M"}${x.toFixed(1)} ${y.toFixed(1)}`).join("");
+  const corners = surface.vertices.map(at);
+
+  const triangles = showTriangles ? surface.triangles.map(t => `${path(t.map(i => corners[i]))}Z`).join("") : "";
+  const breaks = surface.breaks.map(pair => path(pair.map(i => corners[i]))).join("");
+  const lines = job.lines.map(({ id, points }) => {
+    const state = selection?.line === id || current === id ? " is-selected" : "";
+    return html`<path class="alt-line${state}" d="${path(points.map(point => spot.get(point)))}"/>`;
+  });
+  const limit = job.boundary.length ? `${path(job.boundary.map(id => spot.get(id)))}${job.boundary.length > 2 ? "Z" : ""}` : "";
+
+  const tops = new Map(job.pairs), bottoms = new Map(job.pairs.map(([top, bottom]) => [bottom, top]));
+  const excluded = new Set(job.excluded);
+  const apart = id => {
+    const [x, y] = spot.get(id), [tx, ty] = spot.get(bottoms.get(id));
+    return Math.hypot(x - tx, y - ty) > SPLIT_PX;
+  };
+  const shown = job.points.filter(({ id }) => visible(spot.get(id)) && (!bottoms.has(id) || apart(id) || id === selection?.point));
+  const marks = shown.map(({ id }) => {
+    const [x, y] = spot.get(id);
+    const kind = excluded.has(id) ? "excluded" : tops.has(id) ? "top" : bottoms.has(id) ? "bottom" : "single";
+    return html`${id === selection?.point ? html`<circle class="sp-plan-halo" cx="${x}" cy="${y}" r="11"/>` : ""}<circle class="alt-mark alt-mark--${kind}" cx="${x}" cy="${y}" r="${kind === "bottom" ? 2.5 : 3.5}"/>`;
+  });
+
+  // Un nombre sin lugar se omite: aparece al acercarse. El del punto elegido va primero.
+  const isSelected = ({ id }) => id === selection?.point;
+  const labelled = shown.length > MAX_LABELS ? shown.filter(isSelected) : [...shown.filter(isSelected), ...shown.filter(point => !isSelected(point))];
+  const labels = placeLabels(labelled.map(({ id, name }) => ({ name, x: spot.get(id)[0], y: spot.get(id)[1] })), [], { hideCrowded: true })
+    .map(({ name, x, y }) => html`<text class="sp-plan-label" x="${x}" y="${y}">${name}</text>`);
+
+  const crossings = surface.crossings.map(crossing => {
+    const [x, y] = at(crossing);
+    return html`<path class="alt-crossing" d="M${x - 7} ${y - 7}l14 14m0 -14l-14 14"/>`;
+  });
+  const { grid, legend } = drawFrame(view, width, height);
+  return html`${grid}<path class="alt-triangles" d="${triangles}"/><path class="alt-limit" d="${limit}"/>
+    <path class="alt-break" d="${breaks}"/>${lines}${marks}${labels}${crossings}${legend}`;
+}

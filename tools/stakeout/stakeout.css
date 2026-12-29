@@ -7,21 +7,11 @@
 .rep-job__fields > .sp-field:first-child { flex: 1 1 260px; }
 #jobWarnings:empty { display: none; }
 
-.rep-layout { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: var(--sp-5); align-items: start; }
-
 /* ---------- Plano ---------- */
 
-.rep-plan { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; gap: 0; height: 640px; position: sticky; top: var(--sp-4); }
-.rep-plan__bar { padding: var(--sp-2) var(--sp-3); border-bottom: 1px solid var(--border); }
-.rep-plan__view { gap: 0; }
-.rep-plan__canvas { position: relative; min-height: 0; }
-.rep-plan__empty { position: absolute; inset: 0; align-content: center; border: 0; background: none; pointer-events: none; }
-.rep-plan__status { min-height: 32px; padding: 6px var(--sp-3); border-top: 1px solid var(--border); color: var(--text-2); font-size: var(--fs-xs); font-variant-numeric: tabular-nums; }
-#plan { display: block; width: 100%; height: 100%; cursor: grab; touch-action: none; user-select: none; }
 #plan:is([data-tool="point"], [data-tool="line"], [data-tool="measure"]) { cursor: crosshair; }
 #plan[data-tool="move"] { cursor: move; }
 
-.rep-grid { stroke: var(--border); stroke-width: 1; opacity: .6; }
 .rep-line { stroke: var(--text-2); stroke-width: 1.5; }
 .rep-line.is-selected { stroke: var(--accent); stroke-width: 4; }
 .rep-ray { stroke: var(--text-3); stroke-width: 1; stroke-dasharray: 2 5; }
@@ -31,13 +21,6 @@
 .rep-mark--excluded { stroke: var(--text-3); stroke-dasharray: 2 2; }
 .rep-mark--station, .rep-mark--reference { stroke: var(--accent); stroke-width: 2; }
 .rep-dot { fill: var(--accent); }
-.rep-halo { fill: var(--accent-soft); stroke: var(--accent); }
-.rep-label { fill: var(--text); stroke: var(--surface); stroke-width: 3; paint-order: stroke; font: 600 11px var(--font-sans); }
-.rep-rubber { stroke: var(--accent); stroke-width: 1.5; stroke-dasharray: 6 4; }
-.rep-cursor { fill: none; stroke: var(--accent); stroke-width: 2; }
-.rep-scale path { fill: none; stroke: var(--text-2); stroke-width: 1.5; }
-.rep-north path { fill: var(--text-2); }
-.rep-scale text, .rep-north text { fill: var(--text-2); font: 600 11px var(--font-sans); }
 
 /* ---------- Panel lateral ---------- */
 
@@ -64,15 +47,7 @@
 
 /* ---------- Pantallas chicas ---------- */
 
-@media (max-width: 1000px) {
-  .rep-layout { grid-template-columns: minmax(0, 1fr); }
-  .rep-plan { position: static; height: 560px; }
-}
-
 @media (max-width: 760px) {
-  .rep-plan { height: 70vh; min-height: 420px; }
-  .rep-tools { width: 100%; }
-  .rep-tools .sp-tab { flex: 1; flex-direction: column; gap: 2px; height: auto; padding: 6px 2px; font-size: var(--fs-2xs); }
   .rep-points input { width: 22px; height: 22px; }
   .rep-points button { min-height: 40px; min-width: 40px; }
 }

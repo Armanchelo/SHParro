@@ -3,7 +3,8 @@ import { html } from "../../assets/js/core/dom.js";
 import { fixed, formatNumber } from "../../assets/js/core/format.js";
 import { baseTable, systemLabel } from "./job.js";
 import { formatAngle } from "./radiation.js";
-import { drawScene, fitView } from "./scene.js";
+import { fitView } from "../../assets/js/core/plan.js";
+import { drawScene } from "./scene.js";
 
 const WIDTH = 760, HEIGHT = 330;
 const meters = value => formatNumber(value, 3, 3);

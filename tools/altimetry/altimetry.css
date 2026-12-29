@@ -1,0 +1,43 @@
+/* Altimetría: layout y dibujo. El plano y los demás componentes vienen de components.css. */
+
+.alt-page, .alt-page .sp-card { grid-template-columns: minmax(0, 1fr); }
+.alt-job { display: flex; flex-wrap: wrap; gap: var(--sp-3); align-items: end; }
+.alt-job > .sp-field { flex: 1 1 260px; }
+#notices:empty, #selection:empty { display: none; }
+
+#plan[data-tool="line"], #plan[data-tool="limit"] { cursor: crosshair; }
+
+.alt-triangles { fill: none; stroke: var(--border-strong); stroke-width: 1; }
+.alt-limit { fill: none; stroke: var(--text-2); stroke-width: 1.5; stroke-dasharray: 8 5; }
+.alt-break { fill: none; stroke: var(--accent); stroke-width: 1; }
+.alt-line { fill: none; stroke: var(--accent); stroke-width: 2.5; stroke-linejoin: round; }
+.alt-line.is-selected { stroke-width: 5; }
+.alt-mark { fill: var(--surface); stroke: var(--text); stroke-width: 1.5; }
+.alt-mark--top { fill: var(--accent); stroke: var(--accent); }
+.alt-mark--bottom { stroke: var(--accent); }
+.alt-mark--single { fill: var(--text); }
+.alt-mark--excluded { stroke: var(--text-3); stroke-dasharray: 2 2; }
+.alt-crossing { fill: none; stroke: var(--danger); stroke-width: 3; }
+
+.alt-selection { display: grid; gap: var(--sp-3); padding: var(--sp-3); border: 1px solid var(--accent); border-radius: var(--r-md); }
+.alt-block { gap: var(--sp-3); padding-top: var(--sp-4); border-top: 1px solid var(--border); }
+.alt-lines { display: grid; gap: var(--sp-2); margin: 0; padding: 0; list-style: none; }
+.alt-lines .sp-btn { justify-content: flex-start; text-align: left; }
+
+.alt-points :is(th, td) { padding: 6px 8px; }
+.alt-points tr.is-selected td { background: var(--accent-soft); }
+.alt-points td.is-num { font-size: var(--fs-xs); }
+.alt-points input { width: 18px; height: 18px; }
+.alt-points button { padding: 4px; border: 0; background: none; color: inherit; font: inherit; font-weight: 600; text-align: left; overflow-wrap: anywhere; cursor: pointer; }
+.alt-points .sp-icon { display: block; width: 16px; height: 16px; }
+
+.alt-dialog { width: min(620px, calc(100vw - 32px)); }
+.alt-dialog .sp-dialog__body { grid-template-columns: minmax(0, 1fr); }
+.alt-file { justify-self: start; }
+.alt-columns { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--sp-3); }
+
+@media (max-width: 760px) {
+  .alt-columns { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .alt-points input { width: 22px; height: 22px; }
+  .alt-points button { min-width: 40px; min-height: 40px; }
+}

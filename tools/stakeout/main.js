@@ -5,11 +5,12 @@ import { icon } from "../../assets/js/core/icons.js";
 import { confirmDialog, initTabs, notice, setStatus, toast } from "../../assets/js/core/ui.js";
 import {
   activeBase, addBase, addPoint, baseFactors, baseTable, connect, createJob, findPoint, importPoints, keepUnassigned,
-  lineNear, nextName, removeBase, removePoint
+  lineNear, nextName, pointNear, removeBase, removePoint, snap
 } from "./job.js";
 import { azimuth, checkBase, distance, formatAngle, pointFrom, readAngle } from "./radiation.js";
 import { checkPoints, warningTexts } from "./points.js";
-import { createPlan } from "./plan.js";
+import { createPlan } from "../../assets/js/core/plan.js";
+import { drawScene } from "./scene.js";
 import { distanceLabel, factorList, fieldSheets } from "./field-sheet.js";
 import { datumOptions, openImport } from "./import-dialog.js";
 
@@ -73,7 +74,10 @@ function travel(from, to) {
 /* ---------- Plano ---------- */
 
 const plan = createPlan($("#plan"), {
-  getState: () => ({ job, base: activeBase(job), table, selection: ui.selection, tool: ui.tool, ortho: ui.ortho, anchor: currentAnchor() }),
+  getState: () => ({ points: job.points, tool: ui.tool, anchor: currentAnchor() }),
+  drawScene: viewport => drawScene({ job, base: activeBase(job), table, selection: ui.selection, ...viewport }),
+  snapTo: (cursor, tolerance, { square = false, moving = null }) => snap(job, cursor, tolerance, { from: moving === null ? currentAnchor() : null, ortho: ui.ortho || square, moving }),
+  grab: (cursor, tolerance) => pointNear(job, cursor, tolerance),
   onTap: handleTap,
   onMove: (id, { n, e }) => change(() => Object.assign(findPoint(job, id), { n, e })),
   onHover: showHover
@@ -138,7 +142,7 @@ function handleTap(target, ground, tolerance) {
 function setTool(tool) {
   Object.assign(ui, { tool, anchor: null, measured: null });
   $("#plan").dataset.tool = tool;
-  pressed(".rep-tools [data-tool]", "tool", tool);
+  pressed(".sp-plan__tools [data-tool]", "tool", tool);
   showHover(null);
   plan.redraw();
 }
@@ -358,7 +362,7 @@ $("#newJob").addEventListener("click", async () => {
 
 /* ---------- Barra del plano y teclado ---------- */
 
-on($(".rep-tools"), "click", "[data-tool]", (_, button) => setTool(button.dataset.tool));
+on($(".sp-plan__tools"), "click", "[data-tool]", (_, button) => setTool(button.dataset.tool));
 $("#ortho").addEventListener("click", event => {
   ui.ortho = !ui.ortho;
   event.currentTarget.setAttribute("aria-pressed", String(ui.ortho));

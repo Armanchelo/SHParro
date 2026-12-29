@@ -60,6 +60,18 @@ La lee el chat de JARVIS para contestar qué hace cada herramienta y dónde est�
 - «Hoja de campo» imprime el croquis y la tabla de una base, y «Todas las bases» las imprime juntas. Funciona sin internet y conserva el trabajo al recargar.
 - Solo trabaja en planta. No abre ni exporta DXF, no genera archivos para la estación y no guía al usuario caminando hacia el punto.
 
+## altimetry
+
+- Triangula un levantamiento con elevaciones sin que los triángulos brinquen guarniciones u otros quiebres casi verticales.
+- «Abrir puntos» lee TXT, CSV o texto pegado con punto, este, norte y elevación; las columnas se pueden corregir. No necesita códigos de campo.
+- Reconoce solo los pares arriba/abajo (a 30 cm o menos, con 5 cm o más de desnivel). Se pueden separar o formar desde la ficha del punto.
+- «Línea»: clic en los puntos de arriba de cada guarnición, y la de abajo se hace sola. Esc termina la línea; clic en el primer punto la cierra.
+- «Invertir lado» cambia hacia dónde queda la parte baja. Si dos líneas se cruzan, marca dónde y no triangula hasta corregirlo.
+- «Límite» y «Lado máximo en la orilla» quitan triángulos de terreno que no se midió.
+- Señala elevaciones que se apartan mucho de sus vecinas y deja sacarlas de la superficie. Nunca cambia los puntos medidos.
+- Funciona sin internet y conserva un trabajo al recargar.
+- Todavía no hace curvas de nivel ni exporta a DXF. No calcula volúmenes ni perfiles.
+
 ## field-notes
 
 - Notas de campo por proyecto, cada una con título, categoría, descripción y al menos una foto con la ubicación del dispositivo.

@@ -85,6 +85,7 @@ Reglas ya decididas (salieron de la skill `/dataviz` al hacer Cielo GNSS). Sigue
 - Ancho por `viewBox`, para que la gráfica se adapte a 390 px sin otro código.
 - **Excepción, perfil de terreno** (`tools/armaps/profile-chart.js`): el `viewBox` usa los píxeles reales del contenedor y se redibuja con `ResizeObserver`, porque la exageración vertical tiene que ser verdadera. Línea de terreno en `--accent` con relleno tenue (14 %), rejilla mayor/menor (menor punteada), PI como líneas rayadas rotuladas, huecos donde no hay dato y rótulo `V n×` siempre visible. El cursor vertical del perfil y el punto en el mapa se mueven juntos (tracker en los dos sentidos).
 - **Plano de puntos** (`tools/stakeout/scene.js`): la misma función dibuja la pantalla y el croquis impreso, en píxeles reales y con una sola escala para norte y este. La forma dice el papel del punto: triángulo la estación, doble círculo la referencia, círculo el punto a marcar, cuadrado el medido en campo, hueco el que no va en la base. Siempre con escala gráfica y norte; los nombres buscan un lado libre.
+- **Superficie** (`tools/altimetry/scene.js`): sobre el mismo plano. Triángulos en trazo fino neutro, líneas de quiebre gruesas en `--accent` con la de abajo delgada, límite rayado y cruces con una X en `--danger`. Punto relleno arriba, hueco abajo; el de abajo aparece cuando se separa 12 px del de arriba, y un nombre sin lugar se omite hasta acercarse.
 - **Impresión:** el contenedor de la hoja redefine los tokens con colores de papel dentro de `@media print`. Cambiar `data-theme` en `beforeprint` no sirve: Chromium imprime con el tema anterior.
 
 ## 4. Componentes
@@ -107,6 +108,7 @@ Ejemplos vivos en [components.html](components.html).
 | Resultado | `.sp-result`, `.sp-result__grid`, `.sp-metric` (`--hero`), `.sp-kv` | Valores calculados o consultados. |
 | Carga de archivos | `.sp-dropzone`, `.sp-file` | Zona de arrastre o botón con `input[type=file]`. |
 | Despliegue | `.sp-disclosure` con `.sp-disclosure__chevron` | `<details>` con estilo. |
+| Plano de puntos | `createPlan()` de `core/plan.js`; `.sp-plan-layout`, `.sp-plan` con `__bar`, `__tools`, `__view`, `__canvas`, `__empty`, `__status` | SVG con acercar, mover y pegar el cursor (Replanteo, Altimetría). |
 | Diálogo | `confirmDialog()`, `promptDialog()` | `<dialog>` nativo con foco atrapado y `Escape`. |
 | Aviso temporal | `toast()` | Confirmaciones breves; los errores también se anuncian. No lo uses para algo que el usuario deba leer con calma. |
 
@@ -125,10 +127,11 @@ Lo que sólo usa una herramienta (controles del mapa, miniaturas de PDF) vive en
 |---|---|
 | `dom.js` | `$`, `$$`, `html` (plantillas que escapan los datos), `render`, `on` (delegación), `createId`, `plural`. |
 | `ui.js` | `toast`, `setStatus`, `notice`, `setBusy`, `flashLabel`, `confirmDialog`, `promptDialog`, `initTabs`. |
-| `io.js` | `copyText`, `downloadBlob`, `downloadCsv`, `downloadJson`, `toTsv`, `toCsv`, `parsePastedTable`. |
+| `io.js` | `copyText`, `downloadBlob`, `downloadCsv`, `downloadJson`, `toTsv`, `toCsv`, `parsePastedTable`, `splitTable`, `findColumns`, `decodeText`. |
 | `format.js` | `parseNumber` (coma o punto decimal), `formatNumber`, `fixed`, `normalizeText`, `matchesQuery`. |
 | `geodesy.js` | Elipsoides, UTM ⇄ geográficas, zonas, DMS y lectura de ángulos. |
 | `sheet.js` | Hoja editable con pegado de Excel, navegación y columnas de resultado. |
+| `plan.js` | Plano de puntos interactivo: `createPlan`, `fitView`, `toScreen`, `drawFrame`, `placeLabels`. |
 | `theme.js` | Preferencia de tema compartida entre la shell y las herramientas. |
 | `icons.js` | `icon(nombre)`. |
 

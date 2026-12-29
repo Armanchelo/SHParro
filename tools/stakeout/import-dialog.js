@@ -2,24 +2,14 @@
 import { $, $$, html, plural, render } from "../../assets/js/core/dom.js";
 import { formatNumber } from "../../assets/js/core/format.js";
 import { notice } from "../../assets/js/core/ui.js";
+import { decodeText, splitTable } from "../../assets/js/core/io.js";
 import { readCivilcadReport } from "./civilcad.js";
 import { DATUMS, systemLabel } from "./job.js";
-import { checkPoints, guessColumns, readPoints, splitTable, warningTexts } from "./points.js";
+import { checkPoints, guessColumns, readPoints, warningTexts } from "./points.js";
 import { formatAngle } from "./radiation.js";
 
 const meters = value => formatNumber(value, 3, 3);
 const reading = ({ angle, distance }) => `${angle === null ? "sin ángulo" : formatAngle(angle)} y ${meters(distance)} m`;
-
-/** Excel guarda CSV en UTF-8 o en Windows-1252, y "texto Unicode" en UTF-16; CivilCAD, en Windows-1252. */
-function decode(buffer) {
-  const [a, b] = new Uint8Array(buffer, 0, Math.min(2, buffer.byteLength));
-  if (a === 0xff && b === 0xfe) return new TextDecoder("utf-16le").decode(buffer);
-  try {
-    return new TextDecoder("utf-8", { fatal: true }).decode(buffer);
-  } catch {
-    return new TextDecoder("windows-1252").decode(buffer);
-  }
-}
 
 export const datumOptions = html`${Object.entries(DATUMS).map(([id, { name }]) => html`<option value="${id}">${name}</option>`)}`;
 
@@ -111,7 +101,7 @@ $("#importFile").addEventListener("change", async event => {
   if (!file) return;
   const buffer = await file.arrayBuffer();
   event.target.value = ""; // permite volver a elegir el mismo archivo
-  text.value = decode(buffer);
+  text.value = decodeText(buffer);
   update(true);
 });
 

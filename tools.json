@@ -72,6 +72,18 @@
     "keywords": "estacado radiacion estacion total angulo distancia civilcad puntos trazo croquis csv azimut"
   },
   {
+    "id": "altimetry",
+    "name": "Altimetría",
+    "shortName": "ALTIMETRÍA",
+    "description": "Triangula un levantamiento con elevaciones respetando guarniciones y otros quiebres casi verticales.",
+    "category": "Campo y documentos",
+    "path": "./tools/altimetry/",
+    "status": "available",
+    "offline": true,
+    "icon": "layers",
+    "keywords": "triangulacion tin superficie banqueta guarnicion lineas de quiebre elevacion desnivel levantamiento csv txt"
+  },
+  {
     "id": "field-notes",
     "name": "Notas de campo",
     "shortName": "NOTAS",

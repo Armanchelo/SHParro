@@ -5,12 +5,12 @@ import assert from "node:assert/strict";
 import {
   azimuth, checkBase, distance, formatAngle, normalizeAngle, pointFrom, radiate, readAngle, scaleFactors
 } from "../tools/stakeout/radiation.js";
-import { checkPoints, guessColumns, readPoints, splitTable } from "../tools/stakeout/points.js";
+import { checkPoints, guessColumns, readPoints } from "../tools/stakeout/points.js";
 import { readCivilcadReport } from "../tools/stakeout/civilcad.js";
 import {
   addBase, addPoint, baseTable, connect, createJob, importPoints, keepUnassigned, nextName, removeBase, removePoint, snap
 } from "../tools/stakeout/job.js";
-import { parsePastedTable } from "../assets/js/core/io.js";
+import { parsePastedTable, splitTable } from "../assets/js/core/io.js";
 import { parseNumber } from "../assets/js/core/format.js";
 
 const near = (actual, expected, tol, msg) => assert.ok(Math.abs(actual - expected) <= tol, `${msg ?? ""} ${actual} ≠ ${expected} ±${tol}`);

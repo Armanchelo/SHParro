@@ -113,6 +113,18 @@ Inventario de lo que cada herramienta debe seguir haciendo después de cualquier
 - [ ] "Hoja de campo" y "Todas las bases": fondo blanco aunque el tema sea oscuro, croquis y tabla completos, una base por hoja (más si no caben los puntos). También desde la shell.
 - [ ] Recargar conserva el trabajo.
 
+## Altimetría (`altimetry`)
+
+- [ ] "Abrir puntos" acepta TXT, CSV y pegado con punto, este, norte y elevación; propone las columnas, muestra vista previa y señala las filas ilegibles.
+- [ ] Con un trabajo abierto, avisa antes de reemplazarlo; Deshacer lo recupera.
+- [ ] Reconoce los pares arriba/abajo; se pueden separar y formar desde la ficha del punto.
+- [ ] Elevaciones raras: se pueden sacar de la superficie o dar por buenas.
+- [ ] Línea: encadenar, terminar con Esc, cerrar en el primer punto, continuar, invertir lado y borrar; deshacer y rehacer recuperan cada paso.
+- [ ] Dos líneas cruzadas se marcan en el plano y no hay triángulos hasta corregirlas.
+- [ ] Informa los puntos de abajo que acomodó y cuánto; la tabla conserva lo medido.
+- [ ] Límite y lado máximo recortan la orilla.
+- [ ] Recargar conserva el trabajo.
+
 ## Extractor de tablas (`table-extract`)
 
 - [ ] Añadir PDFs y carpetas; omite duplicados (nombre + tamaño + fecha) y marca los PDFs ilegibles.

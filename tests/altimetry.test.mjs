@@ -1,0 +1,176 @@
+// Pruebas de tools/altimetry/ con datos inventados: los levantamientos reales no entran a git.
+import test from "node:test";
+import assert from "node:assert/strict";
+import { splitTable } from "../assets/js/core/io.js";
+import { findPairs, guessColumns, jobFrom, pendingOutliers, readSurvey, topOf } from "../tools/altimetry/survey.js";
+import { MIN_FACE, buildSurface } from "../tools/altimetry/surface.js";
+
+const read = text => readSurvey(splitTable(text));
+
+/* ---------- Calle sintética ---------- */
+
+// Perfil a lo ancho (t) con pendiente a lo largo (s): banqueta, arroyo, camellón, arroyo y banqueta.
+const CURBS = [{ t: -12, road: 1 }, { t: -2, road: -1 }, { t: 2, road: 1 }, { t: 12, road: -1 }];
+const height = (s, t) => 100 + 0.01 * s + (Math.abs(t) >= 12 || Math.abs(t) <= 2 ? 0.15 : 0);
+const ANGLE = 0.8;
+const ground = (s, t) => ({ e: 400000 + s * Math.cos(ANGLE) - t * Math.sin(ANGLE), n: 3000000 + s * Math.sin(ANGLE) + t * Math.cos(ANGLE) });
+
+/** Secciones a distancias desiguales y en zigzag. wrong: guarniciones con el punto de abajo del lado contrario. */
+function street(wrong = []) {
+  const points = [];
+  const curbs = CURBS.map(() => []);
+  const add = (s, t, z) => points.push({ id: points.length + 1, name: "x", ...ground(s, t), z }) && points.length;
+  [0, 31, 58, 112, 140].forEach((s, row) => {
+    const order = CURBS.map((_, i) => i);
+    if (row % 2) order.reverse();
+    add(s, row % 2 ? 15 : -15, height(s, 15));
+    for (const i of order) {
+      const along = s + (i * 7) % 5; // nadie pone el bastón exactamente en escuadra
+      const { t, road } = CURBS[i];
+      const offset = wrong.includes(`${row}-${i}`) ? -0.04 : 0.05;
+      const top = add(along, t, height(along, t));
+      add(along + 0.03, t + road * offset, 100 + 0.01 * (along + 0.03));
+      curbs[i].push(top);
+    }
+    add(s, row % 2 ? -15 : 15, height(s, 15));
+  });
+  return { points, curbs };
+}
+const withLines = ({ points, curbs }) => ({ ...jobFrom(points), lines: curbs.map((ids, i) => ({ id: i + 1, points: ids, flip: false })) });
+
+function elevation({ vertices, triangles }, { e, n }) {
+  for (const [a, b, c] of triangles.map(t => t.map(i => vertices[i]))) {
+    const area = (p, q, r) => (q.e - p.e) * (r.n - p.n) - (q.n - p.n) * (r.e - p.e);
+    const total = area(a, b, c);
+    const w = [area({ e, n }, b, c) / total, area(a, { e, n }, c) / total, area(a, b, { e, n }) / total];
+    if (w.every(value => value >= -1e-9)) return w[0] * a.z + w[1] * b.z + w[2] * c.z;
+  }
+  return NaN;
+}
+/** Peor diferencia contra el perfil teórico, lejos de las caras verticales. */
+function worstError(surface) {
+  let worst = 0;
+  for (let s = 8; s <= 135; s += 3.7) {
+    for (const t of [-13, -11.5, -7, -2.5, -1.5, 0, 1.5, 2.5, 7, 11.5, 13]) {
+      const error = Math.abs(elevation(surface, ground(s, t)) - height(s, t));
+      worst = Math.max(worst, Number.isNaN(error) ? Infinity : error);
+    }
+  }
+  return worst;
+}
+const totalArea = ({ vertices, triangles }) => triangles.reduce((sum, t) => {
+  const [a, b, c] = t.map(i => vertices[i]);
+  return sum + Math.abs((b.e - a.e) * (c.n - a.n) - (b.n - a.n) * (c.e - a.e)) / 2;
+}, 0);
+const flat = (...list) => list.map(([e, n, z = 0], i) => ({ id: i + 1, name: String(i + 1), e, n, z }));
+
+test("leer: punto, este, norte, elevación sin encabezado; nombres repetidos se conservan", () => {
+  const { points, invalid } = read("0001,400100.861,3400910.737,1190.789\nPV,400138.504,3400903.376,1190.850\nPV,400139,3400904,1190.9\nmal,1,2\n");
+  assert.deepEqual(points[0], { id: 1, name: "0001", e: 400100.861, n: 3400910.737, z: 1190.789 });
+  assert.deepEqual(points.map(({ id, name }) => [id, name]), [[1, "0001"], [2, "PV"], [3, "PV"]]);
+  assert.deepEqual(invalid, [{ row: 4, text: "mal 1 2" }]);
+});
+
+test("leer: reconoce norte antes que este por su tamaño, y las columnas por encabezado", () => {
+  assert.deepEqual(guessColumns(splitTable("1,3400910.7,400144.8,1190.7,PV")), { name: 0, e: 2, n: 1, z: 3 });
+  assert.deepEqual(guessColumns(splitTable("Punto,Norte,Este,Elevación\n1,10,20,30")), { name: 0, e: 2, n: 1, z: 3 });
+  assert.deepEqual(read("Punto,Norte,Este,Elevación\n1,10,20,30").points, [{ id: 1, name: "1", e: 20, n: 10, z: 30 }]);
+  assert.equal(read("5\t6\t7").points[0].z, 7);
+});
+
+test("pares: arriba primero, sin repetir puntos y solo con desnivel", () => {
+  const points = flat([0, 0, 10], [0.1, 0, 10.15], [0.25, 0, 10], [5, 5, 10], [5.1, 5, 10.02]);
+  assert.deepEqual(findPairs(points), [[2, 1]]);
+  const job = jobFrom(points);
+  assert.equal(topOf(job, 1), 2);
+  assert.equal(topOf(job, 4), 4);
+});
+
+test("elevaciones raras: señala la mal capturada, no una guarnición ni una ladera", () => {
+  const job = jobFrom(street().points);
+  assert.deepEqual(pendingOutliers(job), []);
+  job.points[10].z -= 9;
+  assert.deepEqual(pendingOutliers(job), [11]);
+  assert.deepEqual(pendingOutliers({ ...job, reviewed: [11] }), []);
+  assert.deepEqual(pendingOutliers({ ...job, excluded: [11] }), []);
+  const slope = flat(...Array.from({ length: 49 }, (_, i) => [i % 7 * 10, Math.floor(i / 7) * 10, i % 7 * 8]));
+  assert.deepEqual(pendingOutliers(jobFrom(slope)), []);
+});
+
+test("calle: sin líneas los triángulos brincan la guarnición; con líneas la superficie es la correcta", () => {
+  const data = street();
+  assert.ok(worstError(buildSurface(jobFrom(data.points))) > 0.05);
+  const surface = buildSurface(withLines(data));
+  assert.deepEqual([surface.crossings, surface.moved], [[], []]);
+  assert.ok(worstError(surface) < 0.002, `error ${worstError(surface)}`);
+});
+
+test("calle: el punto de abajo del lado contrario se corrige, se informa y no cambia el original", () => {
+  const data = street(["1-0", "3-2", "4-3"]);
+  const job = withLines(data);
+  const before = JSON.stringify(job);
+  const surface = buildSurface(job);
+  assert.equal(JSON.stringify(job), before);
+  assert.equal(surface.moved.length, 3);
+  surface.moved.forEach(({ id, top, meters }) => {
+    const [a, b] = [id, top].map(want => surface.vertices.find(vertex => vertex.id === want));
+    assert.ok(Math.abs(Math.hypot(a.e - b.e, a.n - b.n) - MIN_FACE) < 1e-6);
+    assert.ok(meters > 0.04 && meters < 0.07);
+    assert.equal(a.z, data.points[id - 1].z);
+  });
+  assert.ok(worstError(surface) < 0.002, `error ${worstError(surface)}`);
+});
+
+test("invertir el lado de una línea mueve todos sus puntos de abajo", () => {
+  const job = withLines(street());
+  job.lines[1].flip = true;
+  const { moved, crossings } = buildSurface(job);
+  assert.deepEqual([moved.length, crossings.length], [5, 0]);
+});
+
+test("toda línea queda como lado de triángulo y no se pierde superficie", () => {
+  const job = withLines(street(["2-1"]));
+  const surface = buildSurface(job);
+  const edges = new Set(surface.triangles.flatMap(([a, b, c]) => [[a, b], [b, c], [c, a]].map(pair => pair.sort((x, y) => x - y).join())));
+  surface.breaks.forEach(pair => assert.ok(edges.has([...pair].sort((x, y) => x - y).join())));
+  assert.ok(Math.abs(totalArea(surface) - totalArea(buildSurface({ ...job, lines: [] }))) < 0.5);
+});
+
+test("línea cerrada: una isleta con guarnición por fuera, también en las esquinas", () => {
+  const points = flat([0, 0, 1], [10, 0, 1], [10, 10, 1], [0, 10, 1], [-0.05, -0.05], [10.05, -0.05], [10.05, 10.05], [0.04, 9.96], [-20, -20], [30, -20], [30, 30], [-20, 30]);
+  const surface = buildSurface({ ...jobFrom(points), lines: [{ id: 1, points: [1, 2, 3, 4, 1], flip: false }] });
+  assert.deepEqual(surface.moved.map(({ id }) => id), [8]);
+  const corner = surface.vertices.find(({ id }) => id === 8);
+  assert.ok(Math.abs(corner.e + 0.01) < 1e-9 && Math.abs(corner.n - 10.01) < 1e-9);
+  assert.ok(Math.abs(elevation(surface, { e: 5, n: 9.5 }) - 1) < 1e-9);
+  assert.ok(Math.abs(elevation(surface, { e: 5, n: 10.5 })) < 1e-9);
+});
+
+test("líneas cruzadas: dice dónde y no triangula; al tocarse en un punto no hay cruce", () => {
+  const job = { ...jobFrom(flat([0, 0], [10, 10], [0, 10], [10, 0], [5, 20])), lines: [{ id: 1, points: [1, 2] }, { id: 2, points: [3, 4] }] };
+  const { crossings, triangles } = buildSurface(job);
+  assert.equal(triangles.length, 0);
+  assert.deepEqual(crossings, [{ e: 5, n: 5, first: [1, 2], second: [3, 4] }]);
+  assert.equal(buildSurface({ ...job, lines: [{ id: 1, points: [1, 2] }, { id: 2, points: [2, 4] }] }).crossings.length, 0);
+});
+
+test("una línea que pasa justo sobre otro punto se parte en él", () => {
+  const { breaks, triangles } = buildSurface({ ...jobFrom(flat([0, 0], [10, 0], [5, 0], [5, 8], [5, -8])), lines: [{ id: 1, points: [1, 2] }] });
+  assert.equal(breaks.length, 2);
+  assert.equal(triangles.length, 4);
+});
+
+test("límite y lado máximo recortan la orilla, no el interior ni una línea", () => {
+  const points = flat([0, 0], [10, 0], [10, 10], [0, 10], [5, 5], [60, 5]);
+  assert.equal(totalArea(buildSurface(jobFrom(points))), 350);
+  assert.equal(totalArea(buildSurface({ ...jobFrom(points), boundary: [1, 2, 3, 4] })), 100);
+  assert.equal(totalArea(buildSurface({ ...jobFrom(points), maxSide: 20 })), 100);
+  const held = { ...jobFrom(points), maxSide: 20, lines: [{ id: 1, points: [2, 6] }, { id: 2, points: [6, 3] }] };
+  assert.equal(totalArea(buildSurface(held)), 350);
+});
+
+test("casos sin superficie: vacío, en una recta, y puntos encimados", () => {
+  assert.equal(buildSurface(jobFrom([])).triangles.length, 0);
+  assert.equal(buildSurface(jobFrom(flat([0, 0], [1, 1], [2, 2]))).triangles.length, 0);
+  assert.deepEqual(buildSurface(jobFrom(flat([0, 0], [5, 0], [0, 5], [0, 0]))).merged, [[1, 4]]);
+});

@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="es-MX">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Altimetría — SHParro</title>
+  <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+  <script src="../../assets/js/boot.js"></script>
+  <link rel="stylesheet" href="../../assets/css/tokens.css">
+  <link rel="stylesheet" href="../../assets/css/base.css">
+  <link rel="stylesheet" href="../../assets/css/components.css">
+  <link rel="stylesheet" href="./altimetry.css">
+  <script type="module" src="./main.js"></script>
+</head>
+<body>
+  <main class="sp-page sp-page--wide alt-page">
+    <header class="sp-page-header">
+      <div class="sp-page-header__text">
+        <span class="sp-eyebrow">Campo / Superficie</span>
+        <h1>Altimetría</h1>
+        <p class="sp-lead">Triangula un levantamiento respetando guarniciones y otros quiebres.</p>
+      </div>
+    </header>
+
+    <section class="sp-card" aria-label="Trabajo">
+      <div class="alt-job">
+        <label class="sp-field">Nombre del trabajo
+          <input class="sp-input" id="jobName" autocomplete="off" placeholder="Sin nombre">
+        </label>
+        <button class="sp-btn sp-btn--primary" id="openImport" type="button"><svg class="sp-icon" aria-hidden="true"><use href="../../assets/icons.svg#i-upload"/></svg>Abrir puntos</button>
+      </div>
+      <div id="notices" role="status"></div>
+    </section>
+
+    <div class="sp-plan-layout">
+      <section class="sp-card sp-card--flush sp-plan" aria-label="Plano">
+        <div class="sp-toolbar sp-plan__bar">
+          <div class="sp-tabs sp-plan__tools" role="group" aria-label="Herramienta">
+            <button class="sp-tab" type="button" data-tool="select" aria-pressed="true" title="Elegir un punto o una línea"><svg class="sp-icon" aria-hidden="true"><use href="../../assets/icons.svg#i-pointer"/></svg><span>Elegir</span></button>
+            <button class="sp-tab" type="button" data-tool="line" aria-pressed="false" title="Dibujar una guarnición u otro quiebre"><svg class="sp-icon" aria-hidden="true"><use href="../../assets/icons.svg#i-line"/></svg><span>Línea</span></button>
+            <button class="sp-tab" type="button" data-tool="limit" aria-pressed="false" title="Dibujar la orilla de la superficie"><svg class="sp-icon" aria-hidden="true"><use href="../../assets/icons.svg#i-fit"/></svg><span>Límite</span></button>
+          </div>
+          <button class="sp-btn sp-btn--sm" id="triangles" type="button" aria-pressed="true">Triángulos</button>
+          <div class="sp-cluster sp-spacer sp-plan__view">
+            <button class="sp-btn sp-btn--ghost sp-btn--icon sp-btn--sm" id="undo" type="button" aria-label="Deshacer (Ctrl Z)" title="Deshacer (Ctrl Z)"><svg class="sp-icon" aria-hidden="true"><use href="../../assets/icons.svg#i-undo"/></svg></button>
+            <button class="sp-btn sp-btn--ghost sp-btn--icon sp-btn--sm" id="redo" type="button" aria-label="Rehacer (Ctrl Y)" title="Rehacer (Ctrl Y)"><svg class="sp-icon" aria-hidden="true"><use href="../../assets/icons.svg#i-redo"/></svg></button>
+            <button class="sp-btn sp-btn--ghost sp-btn--icon sp-btn--sm" id="zoomIn" type="button" aria-label="Acercar" title="Acercar"><svg class="sp-icon" aria-hidden="true"><use href="../../assets/icons.svg#i-zoom-in"/></svg></button>
+            <button class="sp-btn sp-btn--ghost sp-btn--icon sp-btn--sm" id="zoomOut" type="button" aria-label="Alejar" title="Alejar"><svg class="sp-icon" aria-hidden="true"><use href="../../assets/icons.svg#i-zoom-out"/></svg></button>
+            <button class="sp-btn sp-btn--ghost sp-btn--icon sp-btn--sm" id="fit" type="button" aria-label="Ver todo" title="Ver todo"><svg class="sp-icon" aria-hidden="true"><use href="../../assets/icons.svg#i-fit"/></svg></button>
+          </div>
+        </div>
+        <div class="sp-plan__canvas">
+          <svg id="plan" role="img" aria-label="Plano del levantamiento. Las pestañas Superficie y Puntos contienen los mismos datos."></svg>
+          <div class="sp-empty sp-plan__empty" id="planEmpty"><svg class="sp-icon" aria-hidden="true"><use href="../../assets/icons.svg#i-layers"/></svg><strong>Todavía no hay puntos</strong><span>Abre un TXT o CSV con punto, este, norte y elevación.</span></div>
+        </div>
+        <div class="sp-plan__status" id="planStatus"></div>
+      </section>
+
+      <section class="sp-card" aria-label="Superficie y puntos">
+        <div class="alt-selection" id="selection"></div>
+        <div class="sp-tabs sp-tabs--fill" role="tablist" aria-label="Panel" id="sideTabs">
+          <button class="sp-tab" type="button" role="tab" id="surfaceTab" aria-controls="surfacePanel" aria-selected="true">Superficie</button>
+          <button class="sp-tab" type="button" role="tab" id="pointsTab" aria-controls="pointsPanel" aria-selected="false">Puntos</button>
+        </div>
+
+        <div class="sp-stack" id="surfacePanel" role="tabpanel" aria-labelledby="surfaceTab">
+          <div class="sp-stack" id="surface" role="status"></div>
+          <div class="sp-stack alt-block">
+            <h3>Líneas de quiebre</h3>
+            <ul class="alt-lines" id="lines"></ul>
+          </div>
+          <div class="sp-stack alt-block">
+            <h3>Orilla</h3>
+            <label class="sp-field">Lado máximo en la orilla (m)
+              <input class="sp-input sp-input--mono" id="maxSide" inputmode="decimal" autocomplete="off" placeholder="Sin tope">
+              <span class="sp-field__hint">Quita los triángulos de la orilla con lados más largos, para no inventar terreno.</span>
+            </label>
+            <button class="sp-btn" id="clearLimit" type="button" hidden><svg class="sp-icon" aria-hidden="true"><use href="../../assets/icons.svg#i-trash"/></svg>Quitar el límite dibujado</button>
+          </div>
+        </div>
+
+        <div class="sp-stack" id="pointsPanel" role="tabpanel" aria-labelledby="pointsTab" hidden>
+          <div class="sp-table-wrap" style="--table-max-h: 460px">
+            <table class="sp-table alt-points" aria-label="Puntos del levantamiento">
+              <thead><tr><th scope="col"><span class="visually-hidden">Usar en la superficie</span><svg class="sp-icon" aria-hidden="true"><use href="../../assets/icons.svg#i-check"/></svg></th><th scope="col">Punto</th><th scope="col">Par</th><th scope="col" class="is-num">Elevación</th></tr></thead>
+              <tbody id="points"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <dialog class="sp-dialog alt-dialog" id="importDialog" aria-labelledby="importTitle">
+    <form method="dialog" class="sp-dialog__body" novalidate>
+      <h2 class="sp-dialog__title" id="importTitle">Abrir puntos</h2>
+      <label class="sp-btn sp-file alt-file"><svg class="sp-icon" aria-hidden="true"><use href="../../assets/icons.svg#i-upload"/></svg>Elegir archivo CSV o TXT<input type="file" id="importFile" accept=".csv,.txt,text/plain,text/csv"></label>
+      <label class="sp-field">O pega aquí
+        <textarea class="sp-textarea sp-input--mono" id="importText" rows="5" spellcheck="false" placeholder="Punto, este, norte, elevación"></textarea>
+      </label>
+      <div class="alt-columns" id="importColumns" hidden>
+        <label class="sp-field">Punto<select class="sp-select" data-column="name"></select></label>
+        <label class="sp-field">Este<select class="sp-select" data-column="e"></select></label>
+        <label class="sp-field">Norte<select class="sp-select" data-column="n"></select></label>
+        <label class="sp-field">Elevación<select class="sp-select" data-column="z"></select></label>
+      </div>
+      <div class="sp-stack" id="importPreview" role="status"></div>
+      <div class="sp-dialog__actions">
+        <button class="sp-btn" value="cancel">Cancelar</button>
+        <button class="sp-btn sp-btn--primary" value="confirm" id="importConfirm" disabled>Abrir</button>
+      </div>
+    </form>
+  </dialog>
+</body>
+</html>

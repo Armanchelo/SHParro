@@ -41,10 +41,10 @@
       <div id="jobWarnings" role="status"></div>
     </section>
 
-    <div class="rep-layout">
-      <section class="sp-card sp-card--flush rep-plan" aria-label="Plano">
-        <div class="sp-toolbar rep-plan__bar">
-          <div class="sp-tabs rep-tools" role="group" aria-label="Herramienta">
+    <div class="sp-plan-layout">
+      <section class="sp-card sp-card--flush sp-plan" aria-label="Plano">
+        <div class="sp-toolbar sp-plan__bar">
+          <div class="sp-tabs sp-plan__tools" role="group" aria-label="Herramienta">
             <button class="sp-tab" type="button" data-tool="select" aria-pressed="true" title="Elegir un punto o una línea"><svg class="sp-icon" aria-hidden="true"><use href="../../assets/icons.svg#i-pointer"/></svg><span>Elegir</span></button>
             <button class="sp-tab" type="button" data-tool="point" aria-pressed="false" title="Poner un punto con un clic"><svg class="sp-icon" aria-hidden="true"><use href="../../assets/icons.svg#i-plus"/></svg><span>Punto</span></button>
             <button class="sp-tab" type="button" data-tool="line" aria-pressed="false" title="Unir puntos con líneas"><svg class="sp-icon" aria-hidden="true"><use href="../../assets/icons.svg#i-line"/></svg><span>Línea</span></button>
@@ -52,7 +52,7 @@
             <button class="sp-tab" type="button" data-tool="move" aria-pressed="false" title="Arrastrar un punto"><svg class="sp-icon" aria-hidden="true"><use href="../../assets/icons.svg#i-move"/></svg><span>Mover</span></button>
           </div>
           <button class="sp-btn sp-btn--sm" id="ortho" type="button" aria-pressed="false" title="Forzar ángulo recto (o mantén Mayús)"><svg class="sp-icon" aria-hidden="true"><use href="../../assets/icons.svg#i-ortho"/></svg>Ángulo recto</button>
-          <div class="sp-cluster sp-spacer rep-plan__view">
+          <div class="sp-cluster sp-spacer sp-plan__view">
             <button class="sp-btn sp-btn--ghost sp-btn--icon sp-btn--sm" id="undo" type="button" aria-label="Deshacer (Ctrl Z)" title="Deshacer (Ctrl Z)"><svg class="sp-icon" aria-hidden="true"><use href="../../assets/icons.svg#i-undo"/></svg></button>
             <button class="sp-btn sp-btn--ghost sp-btn--icon sp-btn--sm" id="redo" type="button" aria-label="Rehacer (Ctrl Y)" title="Rehacer (Ctrl Y)"><svg class="sp-icon" aria-hidden="true"><use href="../../assets/icons.svg#i-redo"/></svg></button>
             <button class="sp-btn sp-btn--ghost sp-btn--icon sp-btn--sm" id="zoomIn" type="button" aria-label="Acercar" title="Acercar"><svg class="sp-icon" aria-hidden="true"><use href="../../assets/icons.svg#i-zoom-in"/></svg></button>
@@ -60,11 +60,11 @@
             <button class="sp-btn sp-btn--ghost sp-btn--icon sp-btn--sm" id="fit" type="button" aria-label="Ver todo" title="Ver todo"><svg class="sp-icon" aria-hidden="true"><use href="../../assets/icons.svg#i-fit"/></svg></button>
           </div>
         </div>
-        <div class="rep-plan__canvas">
+        <div class="sp-plan__canvas">
           <svg id="plan" role="img" aria-label="Plano de puntos. La lista de puntos contiene los mismos datos."></svg>
-          <div class="sp-empty rep-plan__empty" id="planEmpty"><svg class="sp-icon" aria-hidden="true"><use href="../../assets/icons.svg#i-station"/></svg><strong>Todavía no hay puntos</strong><span>Abre un CSV o un reporte de CivilCAD, o elige «Punto» y haz clic aquí.</span></div>
+          <div class="sp-empty sp-plan__empty" id="planEmpty"><svg class="sp-icon" aria-hidden="true"><use href="../../assets/icons.svg#i-station"/></svg><strong>Todavía no hay puntos</strong><span>Abre un CSV o un reporte de CivilCAD, o elige «Punto» y haz clic aquí.</span></div>
         </div>
-        <div class="rep-plan__status" id="planStatus"></div>
+        <div class="sp-plan__status" id="planStatus"></div>
       </section>
 
       <section class="sp-card rep-side" aria-label="Puntos y base">

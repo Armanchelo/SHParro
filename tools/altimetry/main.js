@@ -1,0 +1,391 @@
+import { $, $$, html, on, plural, raw, render } from "../../assets/js/core/dom.js";
+import { formatNumber, parseNumber } from "../../assets/js/core/format.js";
+import { initTheme } from "../../assets/js/core/theme.js";
+import { icon } from "../../assets/js/core/icons.js";
+import { createPlan } from "../../assets/js/core/plan.js";
+import { confirmDialog, initTabs, notice, toast } from "../../assets/js/core/ui.js";
+import { createJob, distance, jobFrom, pendingOutliers, topOf } from "./survey.js";
+import { buildSurface } from "./surface.js";
+import { drawScene } from "./scene.js";
+import { openImport } from "./import-dialog.js";
+
+initTheme();
+
+const meters = value => formatNumber(value, 3, 3);
+const centimeters = value => `${formatNumber(value * 100, 1, 1)} cm`;
+const PAIR_REACH = 1; // m: hasta dónde se ofrece formar un par a mano
+
+/* ---------- Trabajo, guardado y deshacer ---------- */
+
+// shortcut: un solo trabajo, solo en este navegador; varios trabajos cuando exista plan-projects.md.
+const DRAFT_KEY = "shparro.altimetry.draft";
+
+function loadDraft() {
+  try {
+    const draft = JSON.parse(localStorage.getItem(DRAFT_KEY));
+    return draft?.version === 1 ? draft : createJob();
+  } catch {
+    return createJob();
+  }
+}
+
+let job = loadDraft();
+let surface = null;
+let undoStack = [], redoStack = [];
+let saveFailed = false;
+// start: primer punto de una línea que aún no existe. line: id de la línea que se está alargando.
+const ui = { tool: "select", selection: null, start: null, line: null, drawingLimit: false, triangles: true };
+
+const findPoint = id => job.points.find(point => point.id === id) ?? null;
+const findLine = id => job.lines.find(line => line.id === id) ?? null;
+const nameOf = id => findPoint(id).name;
+const span = ids => ids.map(nameOf).join("–");
+
+function save() {
+  try {
+    localStorage.setItem(DRAFT_KEY, JSON.stringify(job));
+    saveFailed = false;
+  } catch {
+    if (!saveFailed) toast("El navegador no dejó guardar el trabajo; se perderá al cerrar.", { tone: "danger" });
+    saveFailed = true;
+  }
+}
+
+/** Todo cambio al trabajo pasa por aquí, para poder deshacerlo. */
+function change(edit) {
+  const before = JSON.stringify(job);
+  edit();
+  if (JSON.stringify(job) !== before) {
+    undoStack = [...undoStack.slice(-99), before];
+    redoStack = [];
+    save();
+  }
+  update();
+}
+
+function travel(from, to) {
+  if (!from.length) return;
+  to.push(JSON.stringify(job));
+  job = JSON.parse(from.pop());
+  save();
+  update();
+}
+
+/* ---------- Plano ---------- */
+
+const HINTS = {
+  select: "Clic en un punto o una línea para elegirlo. Arrastra para mover la vista.",
+  line: "Clic en los puntos por donde pasa la guarnición o el quiebre. Esc termina la línea.",
+  limit: "Clic en los puntos de la orilla, en orden. Esc termina el límite."
+};
+
+/** Punto más cercano al cursor. Al dibujar, un par cuenta como su punto de arriba. */
+function nearestPoint(cursor, tolerance) {
+  let best = null, gap = tolerance;
+  for (const point of job.points) {
+    if (ui.tool !== "select" && job.excluded.includes(point.id)) continue;
+    const d = distance(cursor, point);
+    if (d <= gap) { best = point; gap = d; }
+  }
+  return best && ui.tool !== "select" ? findPoint(topOf(job, best.id)) : best;
+}
+
+function nearestLine(cursor, tolerance) {
+  let best = null, gap = tolerance;
+  for (const line of job.lines) {
+    line.points.slice(1).forEach((id, i) => {
+      const a = findPoint(line.points[i]), b = findPoint(id);
+      const e = b.e - a.e, n = b.n - a.n;
+      const t = Math.max(0, Math.min(1, ((cursor.e - a.e) * e + (cursor.n - a.n) * n) / (e * e + n * n || 1)));
+      const d = distance(cursor, { e: a.e + t * e, n: a.n + t * n });
+      if (d <= gap) { best = line; gap = d; }
+    });
+  }
+  return best;
+}
+
+function anchor() {
+  if (ui.drawingLimit) return findPoint(job.boundary.at(-1));
+  return ui.tool === "line" ? findPoint(findLine(ui.line)?.points.at(-1) ?? ui.start) : null;
+}
+
+const plan = createPlan($("#plan"), {
+  getState: () => ({ points: job.points, tool: ui.tool, anchor: anchor() }),
+  drawScene: viewport => drawScene({ job, surface, selection: ui.selection, current: ui.line, showTriangles: ui.triangles, ...viewport }),
+  snapTo: (cursor, tolerance) => {
+    const point = nearestPoint(cursor, tolerance);
+    return point ? { kind: "point", id: point.id, n: point.n, e: point.e } : { kind: "free", ...cursor };
+  },
+  grab: () => null,
+  onTap: handleTap,
+  onMove: () => {},
+  onHover: showHover
+});
+
+function showHover(spot) {
+  const point = spot?.kind === "point" ? findPoint(spot.id) : null;
+  $("#planStatus").textContent = point ? `${point.name} · E ${meters(point.e)}  N ${meters(point.n)}  Z ${meters(point.z)}` : HINTS[ui.tool];
+}
+
+function handleTap(target, ground, tolerance) {
+  const id = target.kind === "point" ? target.id : null;
+  if (ui.tool === "select") {
+    const line = id === null ? nearestLine(ground, tolerance) : null;
+    select(id !== null ? { point: id } : line ? { line: line.id } : null);
+  } else if (id === null) {
+    toast("Las líneas van de punto a punto: haz clic sobre un punto.");
+  } else if (ui.tool === "limit") {
+    tapLimit(id);
+  } else {
+    tapLine(id);
+  }
+}
+
+function tapLine(id) {
+  const line = findLine(ui.line);
+  if (!line) {
+    if (ui.start === null || id === ui.start) { ui.start = ui.start === null ? id : null; plan.redraw(); return; }
+    change(() => {
+      ui.line = Math.max(0, ...job.lines.map(item => item.id)) + 1;
+      job.lines.push({ id: ui.line, points: [ui.start, id], flip: false });
+      ui.start = null;
+    });
+    return;
+  }
+  if (id === line.points.at(-1)) { finish(); return; }
+  if (id !== line.points[0] && line.points.includes(id)) { toast("La línea ya pasa por ese punto."); return; }
+  if (id === line.points[0] && line.points.length < 3) return;
+  change(() => { line.points.push(id); });
+  if (id === line.points[0]) finish(); // cerrada
+}
+
+function tapLimit(id) {
+  if (!ui.drawingLimit) {
+    ui.drawingLimit = true;
+    change(() => { job.boundary = [id]; });
+  } else if (id === job.boundary[0] || id === job.boundary.at(-1)) {
+    finish();
+  } else if (job.boundary.includes(id)) {
+    toast("El límite ya pasa por ese punto.");
+  } else {
+    change(() => { job.boundary.push(id); });
+  }
+}
+
+/** Termina la línea o el límite en curso. Devuelve si había algo que terminar. */
+function finish() {
+  const active = ui.start !== null || ui.line !== null || ui.drawingLimit;
+  if (ui.drawingLimit && job.boundary.length < 3) {
+    change(() => { job.boundary = []; });
+    toast("El límite necesita al menos tres puntos.");
+  }
+  if (ui.line !== null) ui.selection = { line: ui.line };
+  Object.assign(ui, { start: null, line: null, drawingLimit: false });
+  if (active) update();
+  return active;
+}
+
+function setTool(tool) {
+  finish();
+  ui.tool = tool;
+  $("#plan").dataset.tool = tool;
+  $$("[data-tool]", $(".sp-plan__tools")).forEach(button => button.setAttribute("aria-pressed", String(button.dataset.tool === tool)));
+  showHover(null);
+  plan.redraw();
+}
+
+function select(selection) {
+  ui.selection = selection;
+  update();
+  if (!selection?.point) return;
+  // Solo se desplaza la tabla, no la página: en el teléfono el plano se perdería de vista.
+  const row = $("#points .is-selected"), wrap = row?.closest(".sp-table-wrap");
+  if (row) wrap.scrollTop = Math.max(0, row.offsetTop - wrap.clientHeight / 2);
+}
+
+function removeLine(id) {
+  ui.selection = null;
+  if (ui.line === id) ui.line = null;
+  change(() => { job.lines = job.lines.filter(line => line.id !== id); });
+  toast("Línea borrada. Puedes recuperarla con Deshacer.");
+}
+
+/* ---------- Pantalla ---------- */
+
+const button = (action, label, iconName, extra = "") => html`<button class="sp-btn sp-btn--sm ${extra}" type="button" data-action="${action}">${iconName ? icon(iconName) : ""}${label}</button>`;
+
+/** El punto suelto más cercano con el que se puede formar un par, o null. */
+function pairCandidate(point) {
+  const paired = new Set(job.pairs.flat());
+  return job.points.filter(other => other !== point && !paired.has(other.id) && other.z !== point.z && distance(point, other) <= PAIR_REACH)
+    .sort((a, b) => distance(point, a) - distance(point, b))[0] ?? null;
+}
+
+function pointCard(point) {
+  const pair = job.pairs.find(ids => ids.includes(point.id));
+  const candidate = pair ? null : pairCandidate(point);
+  const out = job.excluded.includes(point.id);
+  const [top, bottom] = pair?.map(findPoint) ?? [];
+  return html`<strong>${point.name}</strong>
+    <dl class="sp-kv"><dt>Este</dt><dd>${meters(point.e)}</dd><dt>Norte</dt><dd>${meters(point.n)}</dd><dt>Elevación</dt><dd>${meters(point.z)}</dd>
+      ${pair ? html`<dt>Par</dt><dd>${top.name} arriba, ${bottom.name} abajo</dd><dt>Desnivel</dt><dd>${centimeters(top.z - bottom.z)}</dd>` : ""}</dl>
+    <div class="sp-cluster">${button("exclude", out ? "Usar en la superficie" : "No usar en la superficie")}
+      ${pair ? button("unpair", "Separar el par") : ""}
+      ${candidate ? button("pair", `Formar par con ${candidate.name} (${centimeters(distance(point, candidate))})`) : ""}</div>`;
+}
+
+function lineCard(line) {
+  const paired = new Set(job.pairs.flat());
+  const loose = [...new Set(line.points)].filter(id => !paired.has(id));
+  const isCurb = loose.length < new Set(line.points).size;
+  return html`<strong>Línea ${line.id}</strong>
+    <p class="sp-muted">${line.points.map(nameOf).join(", ")}</p>
+    ${isCurb && loose.length ? notice("warning", `Sin punto de abajo: ${loose.map(nameOf).join(", ")}. Ahí la guarnición se cierra a cero.`) : ""}
+    <div class="sp-cluster">${line.points[0] === line.points.at(-1) ? "" : button("continue", "Continuar", "line")}
+      ${isCurb ? button("flip", "Invertir lado", "swap") : ""}${button("delete-line", "Borrar", "trash", "sp-btn--danger")}</div>`;
+}
+
+function renderSelection() {
+  const point = findPoint(ui.selection?.point), line = findLine(ui.selection?.line);
+  if (!point && !line) ui.selection = null;
+  render($("#selection"), point ? pointCard(point) : line ? lineCard(line) : "");
+}
+
+function renderNotices() {
+  const outliers = pendingOutliers(job);
+  render($("#notices"), outliers.length ? html`<div class="sp-stack">
+    ${notice("warning", outliers.map(id => `${nameOf(id)}: ${meters(findPoint(id).z)}`).join(" · "), plural(outliers.length, "elevación se aparta mucho de sus vecinos", "elevaciones se apartan mucho de sus vecinos"))}
+    <div class="sp-cluster">${button("outliers-exclude", "No usarlas en la superficie")}${button("outliers-keep", "Son correctas")}</div></div>` : "");
+}
+
+function renderSurface() {
+  const { triangles, crossings, moved, merged } = surface;
+  const status = !job.points.length ? notice("info", "Abre los puntos del levantamiento para empezar.")
+    : crossings.length ? notice("danger", `${crossings.slice(0, 5).map(({ first, second }) => `${span(first)} con ${span(second)}`).join("; ")}. Corrige las líneas para poder triangular.`, `${plural(crossings.length, "cruce", "cruces")} entre líneas`)
+      : !triangles.length ? notice("warning", "Faltan puntos dentro de la superficie, o están todos en una recta.", "Sin triángulos")
+        : notice("success", `${plural(triangles.length, "triángulo", "triángulos")} con ${plural(job.lines.length, "línea", "líneas")} de quiebre.`, "Superficie lista");
+  render($("#surface"), html`${status}
+    ${moved.length ? notice("warning", `${moved.map(({ id, meters: gap }) => `${nameOf(id)} (${centimeters(gap)})`).join(", ")}. Quedaron en planta del otro lado de la guarnición. Solo cambia su lugar en la superficie, no su elevación ni la tabla.`, plural(moved.length, "punto de abajo se acomodó", "puntos de abajo se acomodaron")) : ""}
+    ${merged.length ? notice("warning", `${merged.slice(0, 5).map(span).join(", ")}. Se usa la elevación del primero.`, "Puntos en el mismo lugar") : ""}`);
+  render($("#lines"), job.lines.length ? job.lines.map(({ id, points }) => html`<li><button class="sp-btn sp-btn--sm sp-btn--block" type="button" data-line="${id}" aria-pressed="${ui.selection?.line === id}">Línea ${id}: ${nameOf(points[0])} a ${nameOf(points.at(-1))}, ${plural(points.length, "punto", "puntos")}</button></li>`)
+    : html`<li class="sp-muted">Elige «Línea» y haz clic en los puntos de arriba de cada guarnición. La de abajo se hace sola.</li>`);
+  $("#clearLimit").hidden = !job.boundary.length;
+  $("#maxSide").value = job.maxSide ?? "";
+}
+
+function renderPoints() {
+  const body = $("#points");
+  const focused = body.contains(document.activeElement) ? document.activeElement.dataset : null;
+  const tops = new Set(job.pairs.map(([top]) => top)), bottoms = new Set(job.pairs.map(([, bottom]) => bottom));
+  const excluded = new Set(job.excluded);
+  render(body, job.points.length ? job.points.map(({ id, name, z }) => html`<tr class="${ui.selection?.point === id ? "is-selected" : ""}">
+    <td><input type="checkbox" data-use="${id}" aria-label="Usar ${name} en la superficie" ${raw(excluded.has(id) ? "" : "checked")}></td>
+    <td><button type="button" data-point="${id}">${name}</button></td><td>${tops.has(id) ? "Arriba" : bottoms.has(id) ? "Abajo" : ""}</td><td class="is-num">${meters(z)}</td></tr>`)
+    : html`<tr class="sp-table__empty"><td colspan="4">Sin puntos todavía.</td></tr>`);
+  if (focused) $(focused.use ? `[data-use="${focused.use}"]` : `[data-point="${focused.point}"]`, body)?.focus({ preventScroll: true });
+}
+
+function update() {
+  if (!findLine(ui.line)) ui.line = null; // al deshacer pudo desaparecer
+  if (!job.boundary.length) ui.drawingLimit = false;
+  surface = buildSurface(job);
+  $("#jobName").value = job.name;
+  $("#planEmpty").hidden = job.points.length > 0;
+  $("#undo").disabled = !undoStack.length;
+  $("#redo").disabled = !redoStack.length;
+  renderNotices();
+  renderSelection();
+  renderSurface();
+  renderPoints();
+  plan.redraw();
+}
+
+/* ---------- Eventos ---------- */
+
+$("#jobName").addEventListener("change", event => change(() => { job.name = event.target.value.trim(); }));
+
+$("#openImport").addEventListener("click", async () => {
+  const data = await openImport();
+  if (!data) return;
+  if (job.points.length && !await confirmDialog({
+    title: "Reemplazar el levantamiento",
+    message: "Los puntos y líneas actuales se cambian por los del archivo nuevo. Puedes recuperarlos con Deshacer mientras no cierres la página.",
+    confirmLabel: "Reemplazar", tone: "danger"
+  })) return;
+  finish();
+  ui.selection = null;
+  change(() => { job = jobFrom(data.points, data.name); });
+  plan.fit();
+  toast(`${plural(job.points.length, "punto", "puntos")} y ${plural(job.pairs.length, "par", "pares")} arriba/abajo.`, { tone: "success" });
+});
+
+const toggle = (list, id, inside) => (inside ? [...list.filter(other => other !== id), id] : list.filter(other => other !== id));
+
+const ACTIONS = {
+  exclude: () => { const id = ui.selection.point; job.excluded = toggle(job.excluded, id, !job.excluded.includes(id)); },
+  unpair: () => { job.pairs = job.pairs.filter(pair => !pair.includes(ui.selection.point)); },
+  pair: () => {
+    const point = findPoint(ui.selection.point), other = pairCandidate(point);
+    const [top, bottom] = point.z > other.z ? [point.id, other.id] : [other.id, point.id];
+    job.pairs.push([top, bottom]);
+    // Las líneas van por arriba: si alguna pasaba por el que ahora es el de abajo, cambia de punto.
+    const raise = ids => ids.map(id => (id === bottom ? top : id)).filter((id, i, all) => id !== all[i - 1]);
+    job.lines = job.lines.map(line => ({ ...line, points: raise(line.points) })).filter(line => line.points.length > 1);
+    job.boundary = raise(job.boundary);
+  },
+  flip: () => { const line = findLine(ui.selection.line); line.flip = !line.flip; },
+  "outliers-exclude": () => { job.excluded.push(...pendingOutliers(job)); },
+  "outliers-keep": () => { job.reviewed.push(...pendingOutliers(job)); }
+};
+
+on(document, "click", "[data-action]", (_, { dataset: { action } }) => {
+  if (action === "delete-line") removeLine(ui.selection.line);
+  else if (action === "continue") {
+    const { line } = ui.selection;
+    setTool("line");
+    ui.line = line;
+    update();
+  } else change(ACTIONS[action]);
+});
+on($("#lines"), "click", "[data-line]", (_, { dataset }) => select({ line: Number(dataset.line) }));
+on($("#points"), "click", "[data-point]", (_, { dataset }) => select({ point: Number(dataset.point) }));
+on($("#points"), "change", "[data-use]", (_, input) => change(() => { job.excluded = toggle(job.excluded, Number(input.dataset.use), !input.checked); }));
+
+$("#maxSide").addEventListener("change", event => {
+  const value = parseNumber(event.target.value);
+  const invalid = Boolean(event.target.value.trim()) && !(value > 0);
+  event.target.toggleAttribute("aria-invalid", invalid);
+  if (invalid) { toast("Escribe los metros con un número mayor que cero.", { tone: "danger" }); return; }
+  change(() => { job.maxSide = value; });
+});
+$("#clearLimit").addEventListener("click", () => change(() => { job.boundary = []; }));
+
+on($(".sp-plan__tools"), "click", "[data-tool]", (_, { dataset }) => setTool(dataset.tool));
+$("#triangles").addEventListener("click", event => {
+  ui.triangles = !ui.triangles;
+  event.currentTarget.setAttribute("aria-pressed", String(ui.triangles));
+  plan.redraw();
+});
+$("#undo").addEventListener("click", () => travel(undoStack, redoStack));
+$("#redo").addEventListener("click", () => travel(redoStack, undoStack));
+$("#zoomIn").addEventListener("click", () => plan.zoom(1.5));
+$("#zoomOut").addEventListener("click", () => plan.zoom(1 / 1.5));
+$("#fit").addEventListener("click", () => plan.fit());
+
+document.addEventListener("keydown", event => {
+  if (event.target.closest?.("input:not([type=checkbox]), textarea, select, dialog")) return;
+  const key = event.key.toLowerCase();
+  if ((event.ctrlKey || event.metaKey) && (key === "z" || key === "y")) {
+    event.preventDefault();
+    if (key === "y" || event.shiftKey) travel(redoStack, undoStack); else travel(undoStack, redoStack);
+  } else if (event.key === "Escape") {
+    if (!finish()) { if (ui.tool !== "select") setTool("select"); else select(null); }
+  } else if (event.key === "Delete" && ui.selection?.line) {
+    removeLine(ui.selection.line);
+  }
+});
+
+initTabs($("#sideTabs"));
+update();
+setTool("select");
+plan.fit();
