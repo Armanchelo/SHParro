@@ -53,9 +53,19 @@ function settleBottoms(path, closed, bottoms, flip, placed) {
 /** Tramos sin repetir, partidos donde pasan justo sobre otro punto. */
 function splitSegments(segments, vertices) {
   const result = new Map();
+  const sorted = [...vertices].sort((p, q) => p.x - q.x);
   for (const [a, b] of segments) {
-    const on = vertices.filter(p => p !== a && p !== b && boxesTouch(a, b, p, p) && side(a, b, p) === 0)
-      .sort((p, q) => length(a, p) - length(a, q));
+    const east = Math.max(a.x, b.x), on = [];
+    let from = 0;
+    for (let to = sorted.length; from < to;) {
+      const middle = (from + to) >> 1;
+      if (sorted[middle].x < Math.min(a.x, b.x)) from = middle + 1; else to = middle;
+    }
+    for (let i = from; i < sorted.length && sorted[i].x <= east; i++) {
+      const p = sorted[i];
+      if (p !== a && p !== b && boxesTouch(a, b, p, p) && side(a, b, p) === 0) on.push(p);
+    }
+    on.sort((p, q) => length(a, p) - length(a, q));
     [a, ...on, b].forEach((p, i, stops) => {
       if (i && p !== stops[i - 1]) result.set(edgeKey(stops[i - 1].index, p.index), [stops[i - 1], p]);
     });
@@ -104,8 +114,8 @@ export function buildSurface({ points, pairs, excluded, lines, boundary, maxSide
   const segments = [];
   for (const line of lines) {
     const path = line.points.map(id => byId.get(id)).filter((p, i, all) => p && p !== all[i - 1]);
-    const closed = path.length > 3 && path[0] === path.at(-1);
-    if (closed) path.pop();
+    if (path.length > 1 && path[0] === path.at(-1)) path.pop();
+    const closed = line.points.length > 3 && line.points[0] === line.points.at(-1) && path.length > 2; // aunque se excluya el primero
     result.moved.push(...settleBottoms(path, closed, bottoms, line.flip, placed));
     const stops = closed ? [...path, path[0]] : path;
     stops.slice(1).forEach((b, i) => {
@@ -131,8 +141,12 @@ export function buildSurface({ points, pairs, excluded, lines, boundary, maxSide
 
   result.vertices = vertices.map(({ id, x, y, z }) => ({ id, e: x + e0, n: y + n0, z }));
   result.breaks = breaks.map(([a, b]) => [a.index, b.index]);
-  breaks.forEach(([a, b], i) => {
-    for (const [c, d] of breaks.slice(i + 1)) {
+  // De oeste a este: cada tramo solo se compara con los que empiezan antes de que él termine.
+  const west = ([a, b]) => Math.min(a.x, b.x);
+  const sweep = [...breaks].sort((p, q) => west(p) - west(q));
+  sweep.forEach(([a, b], i) => {
+    for (let j = i + 1; j < sweep.length && west(sweep[j]) <= Math.max(a.x, b.x); j++) {
+      const [c, d] = sweep[j];
       if (!crosses(a, b, c, d)) continue;
       const from = orient2d(c.x, c.y, d.x, d.y, a.x, a.y);
       const t = from / (from - orient2d(c.x, c.y, d.x, d.y, b.x, b.y));

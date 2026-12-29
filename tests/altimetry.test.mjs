@@ -65,8 +65,8 @@ const totalArea = ({ vertices, triangles }) => triangles.reduce((sum, t) => {
 const flat = (...list) => list.map(([e, n, z = 0], i) => ({ id: i + 1, name: String(i + 1), e, n, z }));
 
 test("leer: punto, este, norte, elevación sin encabezado; nombres repetidos se conservan", () => {
-  const { points, invalid } = read("0001,400100.861,3400910.737,1190.789\nPV,400138.504,3400903.376,1190.850\nPV,400139,3400904,1190.9\nmal,1,2\n");
-  assert.deepEqual(points[0], { id: 1, name: "0001", e: 400100.861, n: 3400910.737, z: 1190.789 });
+  const { points, invalid } = read("0001,400100.125,3400900.25,1200.5\nPV,400120.5,3400910.75,1200.625\nPV,400139,3400904,1190.9\nmal,1,2\n");
+  assert.deepEqual(points[0], { id: 1, name: "0001", e: 400100.125, n: 3400900.25, z: 1200.5 });
   assert.deepEqual(points.map(({ id, name }) => [id, name]), [[1, "0001"], [2, "PV"], [3, "PV"]]);
   assert.deepEqual(invalid, [{ row: 4, text: "mal 1 2" }]);
 });
@@ -103,6 +103,19 @@ test("calle: sin líneas los triángulos brincan la guarnición; con líneas la 
   const surface = buildSurface(withLines(data));
   assert.deepEqual([surface.crossings, surface.moved], [[], []]);
   assert.ok(worstError(surface) < 0.002, `error ${worstError(surface)}`);
+});
+
+test("calle: el orden en que se levantaron los puntos no cambia el resultado", () => {
+  const data = street(["1-0", "3-2"]);
+  const shuffled = data.points.map((point, i) => [(i * 17) % data.points.length, point]).sort((a, b) => a[0] - b[0]);
+  const newId = new Map(shuffled.map(([, { id }], i) => [id, i + 1]));
+  const job = withLines({ points: shuffled.map(([, point], i) => ({ ...point, id: i + 1 })), curbs: data.curbs.map(ids => ids.map(id => newId.get(id))) });
+  const pairs = list => list.map(String).sort();
+  assert.equal(newId.size, data.points.length);
+  assert.deepEqual(pairs(job.pairs), pairs(jobFrom(data.points).pairs.map(pair => pair.map(id => newId.get(id)))));
+  const surface = buildSurface(job);
+  assert.equal(surface.moved.length, 2);
+  assert.ok(worstError(surface) < 0.002);
 });
 
 test("calle: el punto de abajo del lado contrario se corrige, se informa y no cambia el original", () => {
@@ -144,6 +157,8 @@ test("línea cerrada: una isleta con guarnición por fuera, también en las esqu
   assert.ok(Math.abs(corner.e + 0.01) < 1e-9 && Math.abs(corner.n - 10.01) < 1e-9);
   assert.ok(Math.abs(elevation(surface, { e: 5, n: 9.5 }) - 1) < 1e-9);
   assert.ok(Math.abs(elevation(surface, { e: 5, n: 10.5 })) < 1e-9);
+  // Sin su primer punto sigue cerrada: 2-3, 3-4 y 4-2, arriba y abajo.
+  assert.equal(buildSurface({ ...jobFrom(points), excluded: [1, 5], lines: [{ id: 1, points: [1, 2, 3, 4, 1], flip: false }] }).breaks.length, 6);
 });
 
 test("líneas cruzadas: dice dónde y no triangula; al tocarse en un punto no hay cruce", () => {

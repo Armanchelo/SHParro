@@ -68,12 +68,27 @@ export function findPairs(points) {
  */
 export function findOutliers(points) {
   if (points.length < 9) return [];
-  return points.filter(point => {
-    const near = points.filter(other => other !== point).map(other => [distance(point, other), other.z])
-      .sort((a, b) => a[0] - b[0]).slice(0, 8).map(([, z]) => z).sort((a, b) => a - b);
+  const sorted = [...points].sort((a, b) => a.e - b.e);
+  return sorted.filter((point, i) => {
+    // Desde el punto hacia los dos lados en este, hasta que ya no pueda haber uno más cercano que el octavo.
+    const found = [];
+    const reach = other => {
+      if (!other || (found.length === 8 && Math.abs(other.e - point.e) > found[7][0])) return false;
+      const gap = distance(point, other);
+      if (found.length < 8 || gap < found[7][0]) {
+        found.push([gap, other.z]);
+        found.sort((a, b) => a[0] - b[0]).splice(8);
+      }
+      return true;
+    };
+    for (let k = 1, left = true, right = true; left || right; k++) {
+      left &&= reach(sorted[i - k]);
+      right &&= reach(sorted[i + k]);
+    }
+    const near = found.map(([, z]) => z).sort((a, b) => a - b);
     const low = near[1], high = near[6];
     return Math.max(low - point.z, point.z - high) > Math.max(1, high - low);
-  }).map(({ id }) => id);
+  }).map(({ id }) => id).sort((a, b) => a - b);
 }
 
 export const createJob = () => ({ version: 1, name: "", points: [], pairs: [], excluded: [], reviewed: [], lines: [], boundary: [], maxSide: null });

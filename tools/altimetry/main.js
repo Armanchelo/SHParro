@@ -354,8 +354,8 @@ on($("#points"), "change", "[data-use]", (_, input) => change(() => { job.exclud
 $("#maxSide").addEventListener("change", event => {
   const value = parseNumber(event.target.value);
   const invalid = Boolean(event.target.value.trim()) && !(value > 0);
-  event.target.toggleAttribute("aria-invalid", invalid);
-  if (invalid) { toast("Escribe los metros con un número mayor que cero.", { tone: "danger" }); return; }
+  event.target.removeAttribute("aria-invalid");
+  if (invalid) { event.target.setAttribute("aria-invalid", "true"); toast("Escribe los metros con un número mayor que cero.", { tone: "danger" }); return; }
   change(() => { job.maxSide = value; });
 });
 $("#clearLimit").addEventListener("click", () => change(() => { job.boundary = []; }));
