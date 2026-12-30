@@ -77,7 +77,7 @@ const outputValues = result => mode === "utm-geographic"
 const EXTRA_HEADERS = ["Factor k", "Convergencia", "Carta 1:50,000"];
 function extraValues({ latitude, longitude, zone }) {
   const { k, convergence } = gridFactors(latitude, longitude, zone, datum());
-  return [fixed(k, 8), formatDms(convergence, 1), sheetKeys(latitude, longitude)["50k"] ?? ""];
+  return [fixed(k, 8), formatDms(convergence, 1), isNad27() ? "" : sheetKeys(latitude, longitude)["50k"] ?? ""];
 }
 
 /* ---------- Single point ---------- */

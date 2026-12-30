@@ -33,7 +33,7 @@ export function createPointsMap(element, { onPick } = {}) {
     zones = L.layerGroup().addTo(map);
     marks = L.layerGroup().addTo(map);
     new ResizeObserver(() => { map.invalidateSize(); if (frame) map.fitBounds(...frame); }).observe(element);
-    map.on("dragstart zoomstart", event => { if (event.type === "dragstart") frame = null; });
+    map.on("dragstart", () => { frame = null; });
   }
 
   function draw() {
@@ -65,11 +65,12 @@ export function createPointsMap(element, { onPick } = {}) {
     if (!matchMedia(WIDE).matches) return;
     try {
       await build();
-      draw();
     } catch (error) {
       element.hidden = true; // sin Leaflet la herramienta sigue completa
       console.warn(error);
+      return;
     }
+    draw();
   }
   matchMedia(WIDE).addEventListener("change", () => { if (wanted) show(wanted.points, wanted); });
 

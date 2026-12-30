@@ -191,15 +191,16 @@ export function initTabs(tablist, { onChange } = {}) {
   }
   tabs.forEach(tab => tab.addEventListener("click", () => select(tab)));
   tablist.addEventListener("keydown", event => {
-    const index = tabs.indexOf(document.activeElement);
+    const reachable = tabs.filter(tab => tab.offsetParent); // el CSS puede ocultar una pestaña
+    const index = reachable.indexOf(document.activeElement);
     if (index < 0) return;
     const step = { ArrowRight: 1, ArrowLeft: -1 }[event.key];
     if (event.key === "Home" || event.key === "End") {
       event.preventDefault();
-      select(tabs[event.key === "Home" ? 0 : tabs.length - 1], true);
+      select(reachable[event.key === "Home" ? 0 : reachable.length - 1], true);
     } else if (step) {
       event.preventDefault();
-      select(tabs[(index + step + tabs.length) % tabs.length], true);
+      select(reachable[(index + step + reachable.length) % reachable.length], true);
     }
   });
   select(tabs.find(tab => tab.getAttribute("aria-selected") === "true") || tabs[0]);

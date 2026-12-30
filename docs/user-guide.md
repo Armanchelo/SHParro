@@ -18,7 +18,7 @@ La lee el chat de JARVIS para contestar qué hace cada herramienta y dónde est�
 - Los resultados se copian o se descargan en CSV. Funciona sin internet.
 - De cada punto da también los tres formatos de ángulo, UTM, factor de escala k, convergencia, claves de las cartas 1:250,000, 1:50,000 y 1:10,000 y ondulación del geoide. Cerca del borde de la zona agrega las coordenadas en la zona vecina. En la hoja, al entrar a una fila convertida se ven sus datos.
 - Convergencia: azimut geodésico = azimut de cuadrícula + convergencia.
-- En la computadora, un mapa muestra la zona UTM y los puntos; sin internet quedan los puntos y los límites de zona, sin fondo. Con NAD27 las cartas son aproximadas y no se da la ondulación.
+- En la computadora, un mapa muestra la zona UTM y los puntos; sin internet quedan los puntos y los límites de zona, sin fondo. Con NAD27 las cartas del punto son aproximadas, la hoja no las lleva y no se da la ondulación.
 - No cambia de un datum a otro: para eso está TRAN-ALL.
 
 ## gnss-sky
