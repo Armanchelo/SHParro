@@ -217,7 +217,50 @@ html[data-embedded] .sp-page-header + .sp-card:not(.sp-card--muted, .sp-card--fl
 .sp-input[aria-invalid="true"] { border-color: var(--danger); }
 .sp-input--mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
 
-input[type="checkbox"], input[type="radio"], input[type="range"], progress { accent-color: var(--accent); }
+input[type="radio"], progress { accent-color: var(--accent); }
+
+/* Casilla y deslizador. La herramienta solo cambia el tamaño. */
+input[type="checkbox"] {
+  appearance: none;
+  display: inline-grid;
+  place-content: center;
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--r-sm);
+  background: var(--surface-2);
+  vertical-align: middle;
+  cursor: pointer;
+}
+input[type="checkbox"]::before {
+  width: 10px;
+  height: 10px;
+  background: var(--text-on-accent);
+  clip-path: polygon(14% 47%, 4% 60%, 40% 92%, 98% 20%, 86% 9%, 38% 68%);
+}
+input[type="checkbox"]:hover:not(:disabled) { border-color: var(--accent); }
+input[type="checkbox"]:checked { border-color: var(--accent); background: var(--accent); }
+input[type="checkbox"]:checked::before { content: ""; }
+
+input[type="range"] {
+  appearance: none;
+  height: 24px;
+  margin: 0;
+  background: transparent;
+  cursor: pointer;
+}
+/* Cada motor necesita su regla: juntas, el navegador descarta ambas. */
+input[type="range"]::-webkit-slider-runnable-track { height: 4px; border-radius: var(--r-full); background: var(--border-strong); }
+input[type="range"]::-moz-range-track { height: 4px; border-radius: var(--r-full); background: var(--border-strong); }
+input[type="range"]::-webkit-slider-thumb { appearance: none; width: 16px; height: 16px; margin-top: -6px; border: 0; border-radius: var(--r-full); background: var(--accent); }
+input[type="range"]::-moz-range-thumb { width: 16px; height: 16px; border: 0; border-radius: var(--r-full); background: var(--accent); }
+
+input:is([type="checkbox"], [type="range"]):disabled { opacity: .5; cursor: not-allowed; }
+@media (forced-colors: active) {
+  input:is([type="checkbox"], [type="range"]) { appearance: auto; }
+}
 
 /* Search input with a leading icon. */
 .sp-search { position: relative; display: flex; align-items: center; min-width: 0; }

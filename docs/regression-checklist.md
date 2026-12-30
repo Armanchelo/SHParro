@@ -12,6 +12,11 @@ Inventario de lo que cada herramienta debe seguir haciendo después de cualquier
 - [ ] Dentro de JARVIS aparece "Volver a JARVIS" en la barra lateral; fuera de JARVIS, no.
 - [ ] El monitor del cuarto de JARVIS lista todas las herramientas con su icono SVG.
 
+## Casillas y deslizadores
+
+- [ ] En Firefox y en Chrome o Edge: la casilla activa es azul con palomita, la inactiva se distingue del fondo, y la deshabilitada se ve apagada.
+- [ ] El deslizador se arrastra y responde a las flechas; ambos muestran el anillo de foco con `Tab`.
+
 ## Uso de la pantalla (todas menos ArMAPS, Altimetría y Cielo GNSS)
 
 - [ ] A 1920 × 1080 dentro de la shell la herramienta llena la ventana y la página no se desplaza; con 200 filas se desplaza la tabla.

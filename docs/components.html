@@ -54,7 +54,7 @@
 
     <nav class="catalog-nav" aria-label="Secciones">
       <a href="#color">Color</a><a href="#tipografia">Tipografía</a><a href="#forma">Forma</a><a href="#iconos">Iconos</a>
-      <a href="#tarjeta">Tarjeta</a><a href="#botones">Botones</a><a href="#campos">Campos</a><a href="#pestanas">Pestañas</a>
+      <a href="#seccion">Sección</a><a href="#botones">Botones</a><a href="#campos">Campos</a><a href="#pestanas">Pestañas</a>
       <a href="#estados">Estados</a><a href="#tablas">Tablas</a><a href="#resultado">Resultado</a><a href="#archivos">Archivos</a>
       <a href="#despliegue">Despliegue</a><a href="#graficas">Gráficas</a><a href="#dialogos">Diálogos</a>
     </nav>
@@ -75,7 +75,7 @@
 
     <section class="catalog-section" id="forma">
       <h2>Espacio, radios y sombras</h2>
-      <p>Espaciado en múltiplos de 4 px (<code>--sp-1</code> … <code>--sp-12</code>). Radios: controles <code>--r-md</code>, tarjetas <code>--r-lg</code>, diálogos y paneles <code>--r-xl</code>. Sombras: tarjetas <code>--shadow-sm</code>, flotantes <code>--shadow-md</code>, diálogos y toasts <code>--shadow-lg</code>.</p>
+      <p>Espaciado en múltiplos de 4 px (<code>--sp-1</code> … <code>--sp-12</code>). Radios: controles <code>--r-md</code>, marcos <code>--r-lg</code>, diálogos y paneles <code>--r-xl</code>, botones <code>--r-full</code>. Sombras solo en lo que flota: marcas sobre un mapa <code>--shadow-sm</code>, flotantes <code>--shadow-md</code>, diálogos y toasts <code>--shadow-lg</code>.</p>
       <div class="shapes">
         <div class="shape" style="border-radius: var(--r-sm)">--r-sm</div>
         <div class="shape" style="border-radius: var(--r-md)">--r-md</div>
@@ -93,8 +93,8 @@
       <div class="icons" id="icons"></div>
     </section>
 
-    <section class="catalog-section" id="tarjeta">
-      <h2>Tarjeta <code>.sp-card</code>, barra <code>.sp-toolbar</code></h2>
+    <section class="catalog-section" id="seccion">
+      <h2>Sección <code>.sp-card</code>, barra <code>.sp-toolbar</code></h2>
       <div class="sp-grid" style="--sp-min: 300px; align-items: start">
         <article class="sp-card">
           <header class="sp-card__header">
@@ -120,14 +120,14 @@
           </footer>
         </article>
         <div class="sp-stack">
-          <div class="sp-card sp-card--muted"><p><code>.sp-card--muted</code>: superficie secundaria, sin sombra.</p></div>
+          <div class="sp-card sp-card--muted"><p><code>.sp-card--muted</code>: con marco y fondo.</p></div>
           <div class="sp-card sp-card--flush">
             <div class="sp-table-wrap" style="border: 0; border-radius: 0">
               <table class="sp-table"><thead><tr><th>Capa</th><th class="is-num">Opacidad</th></tr></thead>
                 <tbody><tr><td>Curvas de nivel</td><td class="is-num">80 %</td></tr><tr><td>Hidrografía</td><td class="is-num">100 %</td></tr></tbody></table>
             </div>
           </div>
-          <p class="sp-muted"><code>.sp-card--flush</code> quita el relleno para que una tabla llegue al borde.</p>
+          <p class="sp-muted"><code>.sp-card--flush</code>: con marco y sin relleno, para que una tabla llegue al borde.</p>
         </div>
       </div>
     </section>
@@ -158,7 +158,7 @@
       <h2>Campos <code>.sp-field</code></h2>
       <p>Etiqueta visible siempre. El error lleva <code>aria-invalid</code> y texto.</p>
       <div class="sp-card">
-        <div class="sp-grid" style="--sp-min: 200px">
+        <div class="sp-grid" style="--sp-min: 200px; align-items: start">
           <label class="sp-field">Texto<input class="sp-input" placeholder="Ej. F14A11"></label>
           <label class="sp-field">Selección<select class="sp-select"><option>NAD27</option><option>ITRF2008</option></select></label>
           <label class="sp-field">Numérico<input class="sp-input sp-input--mono" inputmode="decimal" value="2345678.12"></label>
@@ -166,12 +166,18 @@
         </div>
         <label class="sp-field">Descripción<textarea class="sp-textarea" placeholder="Agrega contexto…"></textarea><span class="sp-field__hint">Máximo 1000 caracteres.</span></label>
         <div class="sp-search"><svg class="sp-icon" aria-hidden="true"><use href="../assets/icons.svg#i-search"/></svg><input class="sp-input" type="search" placeholder="Buscar capas" aria-label="Buscar capas"></div>
+        <div class="sp-cluster">
+          <label class="sp-cluster"><input type="checkbox" checked>Activa</label>
+          <label class="sp-cluster"><input type="checkbox">Inactiva</label>
+          <label class="sp-cluster"><input type="checkbox" checked disabled>Deshabilitada</label>
+          <label class="sp-cluster">Opacidad<input type="range" min="0" max="100" value="60"></label>
+        </div>
       </div>
     </section>
 
     <section class="catalog-section" id="pestanas">
       <h2>Pestañas <code>.sp-tabs</code>, pasos <code>.sp-steps</code></h2>
-      <p>Pestañas con <code>role="tab"</code> y <code>initTabs()</code>; como control segmentado, con <code>aria-pressed</code> (ver el selector de tema). <code>--fill</code> reparte el ancho.</p>
+      <p>Pestañas con <code>role="tab"</code> y <code>initTabs()</code>; como control segmentado, con <code>aria-pressed</code>. <code>--fill</code> reparte el ancho.</p>
       <div class="sp-card">
         <div class="sp-tabs" role="tablist" id="demoTabs">
           <button class="sp-tab" role="tab" aria-selected="true" aria-controls="demoPanelA">Cartas 1:10,000</button>
@@ -296,13 +302,13 @@
 
     function renderSwatches() {
       const names = ["bg", "bg-subtle", "surface", "surface-2", "surface-3", "text", "text-2", "text-3", "border", "border-strong",
-        "accent", "accent-soft", "accent-text", "success", "success-soft", "warning", "warning-soft", "danger", "danger-soft"];
+        "accent", "accent-soft", "accent-text", "success", "success-soft", "warning", "warning-soft", "danger", "danger-soft", "contour", "terrain"];
       const styles = getComputedStyle(document.documentElement);
       render(document.querySelector("#swatches"), names.map(name => html`<div class="swatch"><span style="background: var(--${name})"></span><strong>--${name}</strong><code>${styles.getPropertyValue(`--${name}`).trim()}</code></div>`));
     }
     renderSwatches();
 
-    const sizes = [["3xl", "Títulos de portada"], ["2xl", "Título de página"], ["xl", "Sección"], ["lg", "Título de tarjeta"], ["md", "Texto base (14 px)"], ["sm", "Tablas y secundario"], ["xs", "Etiquetas"], ["2xs", "Rótulos mínimos"]];
+    const sizes = [["3xl", "Títulos de portada"], ["2xl", "Título de página"], ["xl", "Sección"], ["lg", "Título de sección"], ["md", "Texto base (14 px)"], ["sm", "Tablas y secundario"], ["xs", "Etiquetas"], ["2xs", "Rótulos mínimos"]];
     render(document.querySelector("#typeScale"), sizes.map(([size, text]) => html`<div><code>--fs-${size}</code><span style="font-size: var(--fs-${size}); ${size === "3xl" || size === "2xl" ? "font-family: var(--font-display)" : ""}">${text}</span></div>`));
 
     fetch(SPRITE_URL).then(response => response.text()).then(text => {

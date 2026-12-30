@@ -20,6 +20,8 @@ SHParro es una herramienta técnica, clara y tranquila: precisa sin parecer indu
 - **Confianza:** estados y errores siempre con texto o icono, nunca sólo con color.
 - **Calma:** movimiento sólo para orientar; contraste antes que decoración.
 
+Comparte aspecto con JARVIS y Mary: cian sobre casi negro, líneas finas y aire de instrumento de medición. Hay un solo tema, oscuro. El contenido se separa con espacio y una línea fina, no con cajas; el marco es para lo que flota o tiene fondo propio (mapas, planos, tablas). Los rótulos van en minúscula normal, sin versalitas ni letras espaciadas. Las figuras decorativas son sólo de la portada.
+
 ## 2. Arquitectura de estilos
 
 Cada página carga, en este orden:
@@ -35,7 +37,7 @@ Cada página carga, en este orden:
 Reglas:
 
 - Ningún color, sombra o radio fuera de `tokens.css`. Las hojas de herramienta sólo usan `var(--…)`.
-- Las clases propias de una herramienta llevan un prefijo corto (`am-` ArMAPS, `cem-`, `te-`, `utm-`, `notes-`, `tran-`) para no chocar con otras.
+- Las clases propias de una herramienta llevan un prefijo corto (`alt-` Altimetría, `am-` ArMAPS, `cem-`, `gs-` Cielo GNSS, `notes-`, `rep-` Replanteo, `rpp-`, `te-` Extractor, `tran-`, `utm-`) para no chocar con otras.
 - Dentro de la shell (`html[data-embedded]`), `.sp-page-header` se oculta: la barra superior de la shell ya nombra la herramienta y el espaciado superior es uniforme.
 
 ## 3. Lenguaje visual
@@ -51,6 +53,7 @@ Reglas:
 | `--accent`, `--accent-soft`, `--accent-text` | Acción principal, selección | `#4dbdff`, `#0d2a3f`, `#7dcfff` |
 | `--focus` | Anillo de foco | `#ffbe5c` |
 | `--success`, `--warning`, `--danger` (+ `-soft`) | Estados | `#6fd3a2`, `#ffbe5c`, `#ff9489` |
+| `--contour`, `--terrain` | Curvas de nivel, sólido 3D | `#d2a679`, `#4a5b68` |
 
 Todas las combinaciones de texto sobre fondo usadas por los componentes superan 4.5:1 (WCAG AA); lo comprueba `tests/contrast.test.mjs`. Si agregas un token, agrégalo a esa prueba.
 
@@ -63,8 +66,8 @@ Todas las combinaciones de texto sobre fondo usadas por los componentes superan 
 ### Espacio, forma y profundidad
 
 - Espaciado en múltiplos de 4 px (`--sp-1` … `--sp-12`).
-- Radios: `--r-sm` 6 · `--r-md` 10 (controles) · `--r-lg` 14 (tarjetas) · `--r-xl` 20 (diálogos, paneles).
-- Sombras: `--shadow-sm` en tarjetas, `--shadow-md` en elementos flotantes, `--shadow-lg` en diálogos y toasts.
+- Radios: `--r-sm` 5 (casillas) · `--r-md` 8 (campos) · `--r-lg` 10 (marcos) · `--r-xl` 14 (diálogos, paneles) · `--r-full` (botones).
+- Sombras sólo en lo que flota: `--shadow-sm` en marcas sobre un mapa, `--shadow-md` en elementos flotantes, `--shadow-lg` en diálogos y toasts.
 - Translucidez sólo en lo que flota sobre un mapa o sobre el globo (`--glass` en ArMAPS, `--glass-bg` en Cielo GNSS, casi opaco para que el texto conserve 4.5:1).
 - En papel blanco (hoja de Replanteo, reporte de TRAN-ALL) el acento es `#0b5c8a`: el cian no se lee sobre blanco.
 
@@ -101,16 +104,17 @@ Ejemplos vivos en [components.html](components.html).
 | Pantalla completa | `.sp-page--fill`, `.sp-fill`, `.sp-fill--scroll` | Desde 1200 × 760 px la herramienta ocupa la ventana y se desplaza cada panel. El espacio se llena con columnas y datos útiles, no estirando campos. |
 | Mapa de puntos | `.sp-map` | Contenedor de `core/points-map.js`; oculto hasta 960 px. |
 | Layout | `.sp-stack`, `.sp-cluster`, `.sp-grid` (`--sp-min`, `--sp-gap`), `.sp-spacer` | Pilas, filas que se ajustan y grillas fluidas. |
-| Tarjeta | `.sp-card` (`--muted`, `--flush`), `__header`, `__heading`, `__title`, `__subtitle`, `__footer` | Agrupar contenido; el pie lleva el estado y la acción principal. |
+| Sección | `.sp-card` (`--muted`, `--flush`), `__header`, `__heading`, `__title`, `__subtitle`, `__footer` | Agrupar contenido, sin caja: una línea arriba y espacio. `--muted` y `--flush` sí llevan marco y fondo. El pie lleva el estado y la acción principal. |
 | Botón | `.sp-btn` + `--primary`, `--ghost`, `--danger`, `--destructive`, `--sm`, `--lg`, `--icon`, `--block` | Una sola acción primaria por zona. `aria-pressed="true"` para alternar. |
 | Campo | `.sp-field` con `.sp-input`, `.sp-select`, `.sp-textarea`; `__hint`, `__error`; `.sp-search` | Etiqueta visible siempre. Error con `aria-invalid` y texto. |
+| Casilla y deslizador | `input[type=checkbox]`, `input[type=range]` | Sin clase: el estilo es global. La herramienta sólo cambia el tamaño. |
 | Pestañas y segmentado | `.sp-tabs` (`--fill`) + `.sp-tab` | `role="tab"` + `aria-selected` con `initTabs()`; o `aria-pressed` como control segmentado. |
 | Pasos | `.sp-steps` > `.sp-step[data-state="done\|current"]` | Flujos de varias etapas (TRAN-ALL). |
 | Estado | `.sp-badge` (`--accent`, `--success`, `--warning`, `--danger`, `--dot`), `.sp-count`, `.sp-status[data-tone]`, `.sp-notice` (`--success`, `--warning`, `--danger`) | `setStatus()` y `notice()` de `core/ui.js` añaden el icono. |
 | Vacío | `.sp-empty` | Explica por qué no hay contenido y cómo empezar. |
 | Tabla | `.sp-table-wrap` (`--table-max-h`) > `.sp-table`; celdas `.is-num`, `.is-index`, `.is-action`, `.is-wrap` | Desplazamiento interno; encabezado fijo. |
 | Hoja editable | `createSheet()` de `core/sheet.js` | Captura y pegado desde Excel. |
-| Resultado | `.sp-result`, `.sp-result__grid`, `.sp-metric` (`--hero`), `.sp-kv` | Valores calculados o consultados. |
+| Resultado | `.sp-result`, `.sp-result__grid`, `.sp-metric` (`--hero`), `.sp-kv` (`--lines` respeta los saltos de línea) | Valores calculados o consultados. |
 | Carga de archivos | `.sp-dropzone`, `.sp-file` | Zona de arrastre o botón con `input[type=file]`. |
 | Despliegue | `.sp-disclosure` con `.sp-disclosure__chevron` | `<details>` con estilo. |
 | Plano de puntos | `createPlan()` de `core/plan.js`; `.sp-plan-layout`, `.sp-plan` con `__bar`, `__tools`, `__view`, `__canvas`, `__empty`, `__status` | SVG con acercar, mover y pegar el cursor (Replanteo; Altimetría usa solo `__canvas` y `__empty`). |
@@ -141,6 +145,13 @@ Lo que sólo usa una herramienta (controles del mapa, miniaturas de PDF) vive en
 | `point-info.js` | Datos de una posición: formatos, zona, k, convergencia y cartas. |
 | `points-map.js` | Mapa de puntos con las zonas UTM; se crea solo en pantallas anchas. |
 | `icons.js` | `icon(nombre)`. |
+| `dem.js` | Relieve CEM: descarga (`fetchDem`), lectura (`sampleDem`), colores y altura media de unos puntos (`meanElevation`). |
+| `bil.js`, `zip.js`, `kml.js` | Leer cartas de elevación, ZIP y KML/KMZ. |
+| `geoid.js` | Ondulación del geoide. |
+| `alignment.js` | Distancias, áreas, cadenamientos y datos de un perfil. |
+| `basemaps.js` | Mapas base compartidos. |
+| `map-sheets.js`, `sheet-grid.js`, `map-sheet-cache.js` | Claves de cartas INEGI, su cuadrícula en el mapa y las ya descargadas. |
+| `hub.js` | Llamadas a la API de JARVIS y aviso de si está disponible. |
 
 Reglas:
 

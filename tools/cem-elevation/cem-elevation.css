@@ -84,7 +84,7 @@
 .cem-pin-sheet { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2) var(--sp-3); font-size: var(--fs-sm); }
 .cem-pin-sheet strong { font-family: var(--font-mono); }
 
-.sp-range { width: 7rem; accent-color: var(--accent); }
+.sp-range { width: 7rem; }
 
 .cem-readout {
   position: absolute;
