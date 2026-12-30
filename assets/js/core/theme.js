@@ -11,9 +11,9 @@ const listeners = new Set();
 export function getThemePreference() {
   try {
     const value = localStorage.getItem(STORAGE_KEY);
-    return THEMES.includes(value) ? value : "auto";
+    return THEMES.includes(value) ? value : "dark";
   } catch {
-    return "auto";
+    return "dark";
   }
 }
 

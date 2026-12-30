@@ -17,7 +17,7 @@
 const SAME_POINT_PX = 6;
 const HOVER = window.matchMedia("(hover: hover)"); // sin puntero fino (táctil): sin línea elástica
 
-export function createDrawer(map, { pane = "tools", color = "#3f4aa0", onChange = () => {}, onPointer = () => {} } = {}) {
+export function createDrawer(map, { pane = "tools", color = "#4dbdff", onChange = () => {}, onPointer = () => {} } = {}) {
   let points = [];
   let drawing = false;
   let closed = false;
@@ -25,7 +25,7 @@ export function createDrawer(map, { pane = "tools", color = "#3f4aa0", onChange 
   let pointer = null;
   const fill = L.polygon([], { pane, stroke: false, fillColor: color, fillOpacity: .18, interactive: false });
   const line = L.polyline([], { pane, color, weight: 3, opacity: .95, interactive: false });
-  const halo = L.polyline([], { pane, color: "#fff", weight: 6, opacity: .7, interactive: false });
+  const halo = L.polyline([], { pane, color: "#050a10", weight: 6, opacity: .65, interactive: false });
   const rubber = L.polyline([], { pane, color, weight: 2, dashArray: "6 6", opacity: .9, interactive: false });
   const container = map.getContainer();
   let hadDoubleClickZoom = map.doubleClickZoom.enabled();

@@ -31,10 +31,8 @@ html[data-embedded] .sp-page-header { display: none; }
 
 .sp-eyebrow {
   color: var(--accent-text);
-  font-size: var(--fs-2xs);
-  font-weight: 700;
-  letter-spacing: .08em;
-  text-transform: uppercase;
+  font-size: var(--fs-sm);
+  font-weight: 500;
 }
 .sp-lead { max-width: 72ch; color: var(--text-2); font-size: var(--fs-md); }
 .sp-muted { color: var(--text-3); font-size: var(--fs-sm); }
@@ -69,13 +67,12 @@ html[data-embedded] .sp-page-header { display: none; }
   gap: var(--sp-4);
   align-content: start;
   min-width: 0;
-  padding: var(--sp-5);
-  border: 1px solid var(--border);
-  border-radius: var(--r-lg);
-  background: var(--surface);
-  box-shadow: var(--shadow-sm);
+  padding: var(--sp-5) 0;
+  border-top: 1px solid var(--border);
 }
-.sp-card--muted { background: var(--surface-2); box-shadow: none; }
+/* Con marco: lo que se ve distinto del fondo (mapas, planos, listas) o flota. */
+.sp-card--muted, .sp-card--flush { border: 1px solid var(--border); border-radius: var(--r-lg); background: var(--surface); }
+.sp-card--muted { padding: var(--sp-5); }
 .sp-card--flush { padding: 0; overflow: hidden; }
 .sp-card__header {
   display: flex;
@@ -109,8 +106,8 @@ html[data-embedded] .sp-page-header { display: none; }
   height: var(--control-h);
   padding: 0 var(--sp-4);
   border: 1px solid var(--border-strong);
-  border-radius: var(--r-md);
-  background: var(--surface);
+  border-radius: var(--r-full);
+  background: transparent;
   color: var(--text);
   font-size: var(--fs-sm);
   font-weight: 600;
@@ -186,7 +183,7 @@ html[data-embedded] .sp-page-header { display: none; }
 .sp-input:hover, .sp-select:hover, .sp-textarea:hover { border-color: var(--text-3); }
 .sp-input:focus-visible, .sp-select:focus-visible, .sp-textarea:focus-visible {
   outline: none;
-  border-color: var(--accent);
+  border-color: var(--focus);
   box-shadow: var(--focus-ring);
 }
 .sp-input[aria-invalid="true"] { border-color: var(--danger); }
@@ -208,8 +205,8 @@ input[type="checkbox"], input[type="radio"], input[type="range"], progress { acc
   max-width: 100%;
   padding: 3px;
   overflow-x: auto;
-  border-radius: var(--r-md);
-  background: var(--surface-3);
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
 }
 .sp-tabs--fill { width: 100%; }
 .sp-tabs--fill .sp-tab { flex: 1; }
@@ -233,7 +230,7 @@ input[type="checkbox"], input[type="radio"], input[type="range"], progress { acc
 .sp-tab:hover { color: var(--text); }
 .sp-tab:focus-visible { outline: none; box-shadow: var(--focus-ring); }
 .sp-tab[aria-selected="true"],
-.sp-tab[aria-pressed="true"] { background: var(--surface); color: var(--text); box-shadow: var(--shadow-sm); }
+.sp-tab[aria-pressed="true"] { background: var(--accent-soft); color: var(--accent-text); }
 .sp-tab .sp-icon { width: 15px; height: 15px; }
 
 /* ---------- Badge ---------- */
@@ -456,7 +453,7 @@ input[type="checkbox"], input[type="radio"], input[type="range"], progress { acc
 .sp-dropzone strong { color: var(--text); }
 .sp-dropzone input[type="file"] { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
 .sp-dropzone:hover, .sp-dropzone.is-dragover { border-color: var(--accent); background: var(--accent-soft); }
-.sp-dropzone:focus-within { border-color: var(--accent); box-shadow: var(--focus-ring); }
+.sp-dropzone:focus-within { border-color: var(--focus); box-shadow: var(--focus-ring); }
 
 /* File input disguised as a button: <label class="sp-btn sp-file"><input type="file">…</label> */
 .sp-file { position: relative; overflow: hidden; }
@@ -561,7 +558,9 @@ input[type="checkbox"], input[type="radio"], input[type="range"], progress { acc
   :root { --control-h: 40px; --control-h-sm: 34px; }
   .sp-page { gap: var(--sp-4); padding: var(--sp-5) var(--sp-4) var(--sp-10); }
   html[data-embedded] .sp-page { padding-top: var(--sp-4); }
-  .sp-card { padding: var(--sp-4); }
+  .sp-card { padding-block: var(--sp-4); }
+  .sp-card--muted { padding-inline: var(--sp-4); }
+  .sp-card--flush { padding: 0; }
   .sp-step { gap: 6px; padding-right: 10px; font-size: var(--fs-xs); }
   .sp-step__num { width: 22px; height: 22px; }
   .sp-toast-region { right: var(--sp-4); bottom: calc(var(--sp-4) + env(safe-area-inset-bottom)); }

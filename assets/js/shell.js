@@ -9,6 +9,7 @@ import { toast } from "./core/ui.js";
 import { matchesQuery } from "./core/format.js";
 import { initTheme, setThemePreference, getThemePreference, onThemeChange } from "./core/theme.js";
 import { hubAvailable } from "./core/hub.js";
+import { crearFondo, crearNube } from "./home-cloud.js";
 
 const FALLBACK_TOOLS = [
   { id: "tran-all", name: "Transformación de coordenadas INEGI", shortName: "TRAN-ALL", description: "Transforma coordenadas UTM entre NAD27, ITRF92 y ITRF2008 con los servicios oficiales de INEGI.", category: "Coordenadas", path: "./tools/tran-all/", status: "available", offline: false, icon: "globe" },
@@ -60,10 +61,10 @@ function groupByCategory(list) {
   return [...groups];
 }
 
-function availabilityBadge(tool) {
+function availability(tool) {
   return tool.offline
-    ? html`<span class="sp-badge sp-badge--success">${icon("check")}Funciona sin conexión</span>`
-    : html`<span class="sp-badge">${icon("wifi")}Requiere internet</span>`;
+    ? html`<span class="tool-row__status">${icon("check")}Funciona sin conexión</span>`
+    : html`<span class="tool-row__status">${icon("wifi")}Requiere internet</span>`;
 }
 
 /* ---------- Rendering ---------- */
@@ -81,16 +82,11 @@ function renderCatalog() {
   render($("#catalog"), groupByCategory(tools).map(([category, items]) => html`
     <section class="shell-section" aria-label="${category}">
       <h2 class="shell-section__title">${category}</h2>
-      <div class="tool-grid">
-        ${items.map(tool => html`<a class="tool-card" href="#tool=${encodeURIComponent(tool.id)}">
-          <span class="tool-card__icon">${toolIcon(tool)}</span>
-          <span class="tool-card__body">
-            <span class="tool-card__name">${tool.name}</span>
-            <span class="tool-card__desc">${tool.description}</span>
-          </span>
-          <span class="tool-card__meta"><span class="sp-badge sp-badge--accent">${tool.shortName}</span>${availabilityBadge(tool)}</span>
-        </a>`)}
-      </div>
+      ${items.map(tool => html`<a class="tool-row" href="#tool=${encodeURIComponent(tool.id)}" data-tool-id="${tool.id}">
+        ${toolIcon(tool)}
+        <span class="tool-row__body"><span class="tool-row__name">${tool.name}</span><span class="tool-row__desc">${tool.description}</span></span>
+        ${availability(tool)}
+      </a>`)}
     </section>`));
 }
 
@@ -131,6 +127,59 @@ function markActiveNav() {
   });
 }
 
+/* ---------- Home figure: the tool being pointed at, drawn as a point cloud ---------- */
+
+const WIDE = window.matchMedia("(min-width: 1100px)");
+const STILL = window.matchMedia("(prefers-reduced-motion: reduce)");
+const figureCanvas = $("#homeFigure");
+const reliefCanvas = $("#homeRelief");
+let figure = null;
+let relief = null;
+let figureFrame = 0;
+
+function fitCanvas(canvas) {
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const width = Math.round(canvas.clientWidth * dpr);
+  const height = Math.round(canvas.clientHeight * dpr);
+  if (canvas.width !== width || canvas.height !== height) Object.assign(canvas, { width, height });
+  return dpr;
+}
+
+function drawFigure(now) {
+  const dpr = fitCanvas(figureCanvas);
+  const { clientWidth: width, clientHeight: height } = figureCanvas;
+  figure.pinta(now, { x: width / 2, y: height / 2, escala: Math.min(width, height) * .36, alfa: 1, giro: STILL.matches ? .5 : now / 4200, inclina: .32, dpr });
+  if (!STILL.matches) figureFrame = requestAnimationFrame(drawFigure);
+}
+
+/** Starts or stops the drawing: it must never compete with an open tool. */
+function updateHomeArt() {
+  cancelAnimationFrame(figureFrame);
+  if (homeView.hidden || document.hidden) return;
+  if (relief) { fitCanvas(reliefCanvas); relief(0, 0, 0); }
+  if (figure && WIDE.matches) figureFrame = requestAnimationFrame(drawFigure);
+}
+
+function pointAt(event) {
+  const id = event.target.closest(".tool-row")?.dataset.toolId;
+  if (!id || !figure) return;
+  figure.forma(id, STILL.matches);
+  if (STILL.matches) updateHomeArt();
+}
+
+function startHomeArt() {
+  try {
+    relief = crearFondo(reliefCanvas);
+    figure = crearNube(figureCanvas, 9000);
+  } catch (error) { console.warn(error); }
+  figure?.forma((readStorage(RECENT_KEY, []).find(toolById)) || "tran-all", STILL.matches);
+  $("#catalog").addEventListener("pointerover", pointAt);
+  $("#catalog").addEventListener("focusin", pointAt);
+  document.addEventListener("visibilitychange", updateHomeArt);
+  window.addEventListener("resize", updateHomeArt);
+  STILL.addEventListener("change", updateHomeArt);
+}
+
 /* ---------- Routing ---------- */
 
 function frameFor(tool) {
@@ -159,6 +208,7 @@ function showHome() {
   renderTopbar(null);
   renderRecent();
   markActiveNav();
+  updateHomeArt();
 }
 
 function showTool(id) {
@@ -172,6 +222,7 @@ function showTool(id) {
   activeToolId = id;
   homeView.hidden = true;
   toolView.hidden = false;
+  updateHomeArt();
   toolLoading.hidden = true;
   const frame = frameFor(tool);
   frames.forEach((item, key) => { item.hidden = key !== id; });
@@ -236,7 +287,7 @@ function renderPalette() {
   }
   render(paletteList, paletteResults.map((tool, index) => html`
     <li class="shell-palette__item" id="palette-${tool.id}" role="option" data-index="${index}" aria-selected="${index === paletteIndex}">
-      <span class="tool-card__icon">${toolIcon(tool)}</span>
+      <span class="shell-palette__icon">${toolIcon(tool)}</span>
       <span class="shell-palette__text"><strong>${tool.name}</strong><span>${tool.category} · ${tool.description}</span></span>
       ${tool.id === activeToolId ? html`<span class="sp-badge sp-badge--accent">Abierta</span>` : ""}
     </li>`));
@@ -352,6 +403,7 @@ async function start() {
   await loadTools();
   renderNav();
   renderCatalog();
+  startHomeArt();
   route();
 }
 

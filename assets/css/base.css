@@ -1,5 +1,12 @@
 /* SHParro base: reset, typography and accessibility defaults. Requires tokens.css. */
 
+@font-face {
+  font-family: "Atkinson Hyperlegible Next"; /* OFL: assets/fonts/OFL.txt */
+  font-weight: 200 800;
+  font-display: swap;
+  src: url("../fonts/atkinson-hyperlegible-next.woff2") format("woff2");
+}
+
 *, *::before, *::after { box-sizing: border-box; }
 
 html {
@@ -68,7 +75,7 @@ kbd {
 
 :focus { outline: none; }
 :focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--focus);
   outline-offset: 2px;
   border-radius: var(--r-sm);
 }
@@ -86,7 +93,7 @@ kbd {
 }
 
 /* Thin, theme-aware scrollbars. */
-* { scrollbar-width: thin; scrollbar-color: var(--border-strong) transparent; }
+* { scrollbar-width: thin; scrollbar-color: var(--border) transparent; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {

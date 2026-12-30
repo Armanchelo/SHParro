@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="description" content="SHParro: herramientas web geoespaciales y utilidades de campo.">
   <meta name="theme-color" content="#f3efe8" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#141519" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#050a10" media="(prefers-color-scheme: dark)">
   <title>SHParro — Herramientas geoespaciales</title>
   <link rel="icon" href="./assets/favicon.svg" type="image/svg+xml">
   <script src="./assets/js/boot.js"></script>
@@ -81,6 +81,7 @@
 
       <main id="main" class="shell-content" tabindex="-1">
         <section class="shell-home" id="homeView" aria-labelledby="homeTitle">
+          <canvas class="shell-relief" id="homeRelief" aria-hidden="true"></canvas>
           <div class="shell-home__inner">
             <header class="shell-hero">
               <span class="sp-eyebrow">Área personal</span>
@@ -99,6 +100,7 @@
             </section>
 
             <div id="catalog" class="shell-catalog" aria-live="polite"></div>
+            <canvas class="shell-figure" id="homeFigure" aria-hidden="true"></canvas>
           </div>
         </section>
 

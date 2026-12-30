@@ -224,7 +224,7 @@ function syncCheckboxes(id, checked) {
 
 /* ---------- Archivos del usuario (KMZ/KML) ---------- */
 
-const accentColor = () => getComputedStyle(document.documentElement).getPropertyValue("--accent").trim() || "#3f4aa0";
+const accentColor = () => getComputedStyle(document.documentElement).getPropertyValue("--accent").trim() || "#4dbdff";
 let fileSeq = 0;
 
 function featureStyle(feature) {
@@ -742,7 +742,7 @@ $("#locate").addEventListener("click", () => {
     button.classList.add("is-active");
     button.removeAttribute("aria-busy");
     const latLng = [position.coords.latitude, position.coords.longitude];
-    const color = getComputedStyle(document.documentElement).getPropertyValue("--accent").trim() || "#3f4aa0";
+    const color = getComputedStyle(document.documentElement).getPropertyValue("--accent").trim() || "#4dbdff";
     locationLayers.forEach(layer => map.removeLayer(layer));
     locationLayers = [
       L.circle(latLng, { radius: position.coords.accuracy, color, fillColor: color, fillOpacity: 0.12, weight: 1 }).addTo(map),

@@ -25,7 +25,8 @@ SHParro es el motor: los cálculos, mapas y dibujos de topografía se hacen aqu�
 - `#tool=<id>` abre una herramienta; sin hash, la portada. El botón Atrás funciona.
 - Cada herramienta abierta conserva su iframe oculto y su estado al cambiar entre herramientas. "Recargar" reinicia solo la activa.
 - `Ctrl K` / `⌘K` abre la paleta también con el foco dentro de una herramienta: la shell escucha el teclado del iframe, que es del mismo origen.
-- Preferencias en `localStorage`: `shparro.theme` (`auto`, `light`, `dark`), `shparro.sidebar`, `shparro.recentTools`.
+- La portada dibuja la herramienta señalada como nube de puntos (`assets/js/home-cloud.js`, adaptado de JARVIS) solo mientras está a la vista. Una herramienta nueva necesita ahí su figura en `FORMAS`, con su mismo id.
+- Preferencias en `localStorage`: `shparro.theme` (`dark` si no hay nada guardado, `light`, `auto`), `shparro.sidebar`, `shparro.recentTools`.
 - En el iframe, las herramientas ocultan su encabezado y usan el mismo espaciado superior.
 
 ## Herramientas

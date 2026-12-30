@@ -11,8 +11,8 @@
   } catch (error) {
     root.setAttribute("data-embedded", "");
   }
-  var preference = "auto";
-  try { preference = localStorage.getItem("shparro.theme") || "auto"; } catch (error) { /* storage blocked */ }
+  var preference = "dark";
+  try { preference = localStorage.getItem("shparro.theme") || "dark"; } catch (error) { /* storage blocked */ }
   var dark = preference === "dark" ||
     (preference !== "light" && window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches);
   root.setAttribute("data-theme", dark ? "dark" : "light");
