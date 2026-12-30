@@ -15,8 +15,8 @@
   .cem-page .cem-viewer[hidden] { display: flex !important; }
   .cem-page #tabViewer { display: none; }
   .cem-page .cem-viewer > .cem-viewer__map { flex: 1 1 0; height: auto; min-height: 240px; }
-  /* Siempre ocupa su renglón: si se quitara al vaciarse, el mapa cambiaría de alto y volvería a pedir el relieve, sin fin. */
-  .cem-page #viewerStatus { display: flex; min-height: 24px; }
+  /* Siempre ocupa dos renglones, los del aviso más largo: si se quitara al vaciarse, el mapa cambiaría de alto y volvería a pedir el relieve, sin fin. */
+  .cem-page #viewerStatus { display: flex; min-height: 40px; }
   .cem-page .cem-form { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .cem-page .cem-form .sp-btn { grid-column: 1 / -1; justify-self: start; }
 }
