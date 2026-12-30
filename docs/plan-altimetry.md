@@ -99,7 +99,7 @@ El levantamiento real no trae un cruce confirmado y es de una sola forma de leva
 - **Datum:** no se pide. Entre ITRF y WGS84 la diferencia no se nota junto al corrimiento de la imagen. En NAD27 saldría unos 200 m corrido y la conversión solo existe en línea, punto por punto, así que el diálogo dice que no sirve.
 - **Sin imagen de cerca** (zonas rurales): se amplía la de menor acercamiento. Avisa solo si no hay nada que mostrar.
 - **Privacidad:** el proveedor recibe qué lugar se está viendo, no los puntos. El diálogo lo dice. Para probar se usan lugares públicos, nunca un levantamiento real.
-- **Comprobado** con el Ángel (zona 14), la Minerva (13) y el centro de Hermosillo (12): cae en su lugar, sin giro ni separación.
+- **Comprobado:** en las zonas 12, 13 y 14 coincide a menos de 1 mm con otra fórmula de conversión (serie de Krüger). A la vista, puntos en el Ángel (zona 14) y la Minerva (13) caen a unos metros del centro del monumento, y no hay giro ni separación entre teselas. En la zona 12 falta verlo sobre un punto conocido.
 
 ## Fase 5: vista 3D como sólido
 

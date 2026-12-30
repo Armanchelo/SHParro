@@ -312,7 +312,7 @@ function renderNotices() {
   // En el plano, solo lo que espera una decisión; así se ve aunque el panel esté cerrado.
   render($("#alerts"), html`${crossings.length ? html`<button class="sp-btn sp-btn--sm" type="button" data-alert data-tone="danger">${icon("x-circle")}${plural(crossings.length, "cruce", "cruces")}: sin superficie</button>` : ""}
     ${outliers.length ? html`<button class="sp-btn sp-btn--sm" type="button" data-alert>${icon("alert")}${plural(outliers.length, "elevación rara", "elevaciones raras")}</button>` : ""}
-    ${suggestions.length ? html`<button class="sp-btn sp-btn--sm" type="button" data-alert data-tone="info">${icon("line")}${plural(suggestions.length, "línea sugerida", "líneas sugeridas")}</button>` : ""}`);
+    ${suggestions.length ? html`<button class="sp-btn sp-btn--sm" type="button" data-alert="suggested" data-tone="info">${icon("line")}${plural(suggestions.length, "línea sugerida", "líneas sugeridas")}</button>` : ""}`);
   render($("#notices"), outliers.length ? html`<div class="sp-stack">
     ${notice("warning", outliers.map(id => `${nameOf(id)}: ${meters(findPoint(id).z)}`).join(" · "), plural(outliers.length, "elevación se aparta mucho de sus vecinos", "elevaciones se apartan mucho de sus vecinos"))}
     <div class="sp-cluster">${button("outliers-exclude", "No usarlas en la superficie")}${button("outliers-keep", "Son correctas")}</div></div>` : "");
@@ -551,10 +551,12 @@ function showPanel(open) {
 const showTab = initTabs($("#sideTabs"));
 $("#togglePanel").addEventListener("click", () => showPanel($("#panel").hidden));
 $("#closePanel").addEventListener("click", () => { showPanel(false); $("#togglePanel").focus(); });
-on($("#alerts"), "click", "[data-alert]", () => {
+on($("#alerts"), "click", "[data-alert]", (_, { dataset }) => {
   showPanel(true);
   showTab("surface");
-  $("#surfacePanel").scrollTop = 0;
+  const body = $("#surfacePanel");
+  body.scrollTop = 0;
+  if (dataset.alert) body.scrollTop = $(`#${dataset.alert}`).getBoundingClientRect().top - body.getBoundingClientRect().top;
 });
 
 // En el teléfono siempre empieza cerrado: abierto le quita la mitad al plano.
