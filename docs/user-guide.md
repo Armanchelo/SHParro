@@ -66,6 +66,7 @@ La lee el chat de JARVIS para contestar qué hace cada herramienta y dónde est�
 - «Abrir puntos» lee TXT, CSV o texto pegado con punto, este, norte y elevación; las columnas se pueden corregir. No necesita códigos de campo.
 - Reconoce solo los pares arriba/abajo (a 30 cm o menos, con 5 cm o más de desnivel). Se pueden separar o formar desde la ficha del punto.
 - «Línea»: clic en los puntos de arriba de cada guarnición, y la de abajo se hace sola. «Terminar» o Esc terminan la línea; clic en el primer punto la cierra.
+- Sugiere guarniciones con líneas punteadas, que no cambian la superficie. Al tocar una se elige «Aceptar» o «Descartar»; también están en «Datos». Puede fallar en cruces y retornos, y solo usa pares arriba/abajo.
 - «Invertir lado» cambia hacia dónde queda la parte baja. Si dos líneas se cruzan, marca dónde y no triangula hasta corregirlo.
 - «Límite» y «Lado máximo en la orilla» quitan triángulos de terreno que no se midió.
 - Señala elevaciones que se apartan mucho de sus vecinas y deja sacarlas de la superficie. Nunca cambia los puntos medidos.

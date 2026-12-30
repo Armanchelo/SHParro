@@ -21,6 +21,7 @@ body { overflow: hidden; }
 .alt-alerts:empty, #notices:empty, #surface:empty { display: none; }
 .alt-alerts .sp-btn { border-color: currentColor; background: var(--warning-soft); color: var(--warning); box-shadow: var(--shadow-md); }
 .alt-alerts .sp-btn[data-tone="danger"] { background: var(--danger-soft); color: var(--danger); }
+.alt-alerts .sp-btn[data-tone="info"] { background: var(--accent-soft); color: var(--accent-text); }
 .alt-zoom { position: absolute; right: var(--sp-3); bottom: calc(var(--sp-3) + env(safe-area-inset-bottom)); flex-direction: column; }
 .alt-empty > .sp-btn { justify-self: center; margin-top: var(--sp-2); pointer-events: auto; }
 
@@ -44,6 +45,8 @@ body { overflow: hidden; }
 .alt-break { fill: none; stroke: var(--accent); stroke-width: 1; }
 .alt-line { fill: none; stroke: var(--accent); stroke-width: 2.5; stroke-linejoin: round; }
 .alt-line.is-selected { stroke-width: 5; }
+.alt-suggestion { fill: none; stroke: var(--accent); stroke-width: 2; stroke-dasharray: 7 6; }
+.alt-suggestion.is-selected { stroke-width: 4; }
 .alt-mark { fill: var(--surface); stroke: var(--text); stroke-width: 1.5; }
 .alt-mark--top { fill: var(--accent); stroke: var(--accent); }
 .alt-mark--bottom { stroke: var(--accent); }

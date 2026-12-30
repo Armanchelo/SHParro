@@ -7,6 +7,7 @@ import { createPlan } from "../../assets/js/core/plan.js";
 import { confirmDialog, initTabs, notice, toast } from "../../assets/js/core/ui.js";
 import { createJob, distance, jobFrom, pendingOutliers, topOf } from "./survey.js";
 import { buildSurface } from "./surface.js";
+import { linkKey, suggestLines } from "./suggest.js";
 import { INDEX_EVERY, MAX_LEVELS, traceContours } from "./contours.js";
 import { toDxf } from "./dxf.js";
 import { drawScene } from "./scene.js";
@@ -37,6 +38,8 @@ function loadDraft() {
 let job = loadDraft();
 let surface = null;
 let contours = []; // null: el intervalo daría demasiadas
+let suggestions = []; // listas de ids, punteadas en el plano; no cuentan para la superficie hasta aceptarlas
+let stale = true; // el trabajo cambió: hay que volver a calcular superficie, curvas y sugerencias
 let undoStack = [], redoStack = [];
 let saveFailed = false;
 // start: primer punto de una línea que aún no existe. line: id de la línea que se está alargando.
@@ -44,6 +47,8 @@ const ui = { tool: "select", selection: null, start: null, line: null, drawingLi
 
 const findPoint = id => job.points.find(point => point.id === id) ?? null;
 const findLine = id => job.lines.find(line => line.id === id) ?? null;
+const keyOf = ids => ids.join("-");
+const findSuggestion = key => suggestions.find(ids => keyOf(ids) === key) ?? null;
 const nameOf = id => findPoint(id).name;
 const span = ids => ids.map(nameOf).join("–");
 
@@ -64,6 +69,7 @@ function change(edit) {
   if (JSON.stringify(job) !== before) {
     undoStack = [...undoStack.slice(-99), before];
     redoStack = [];
+    stale = true;
     save();
   }
   update();
@@ -72,7 +78,8 @@ function change(edit) {
 function travel(from, to) {
   if (!from.length) return;
   to.push(JSON.stringify(job));
-  job = JSON.parse(from.pop());
+  job = { ...createJob(), ...JSON.parse(from.pop()) };
+  stale = true;
   save();
   update();
 }
@@ -95,15 +102,17 @@ function nearestPoint(cursor, tolerance) {
   return best && ui.tool !== "select" ? findPoint(topOf(job, best.id)) : best;
 }
 
+/** Selección de la línea más cercana, dibujada o sugerida, o null. */
 function nearestLine(cursor, tolerance) {
   let best = null, gap = tolerance;
-  for (const line of job.lines) {
-    line.points.slice(1).forEach((id, i) => {
-      const a = findPoint(line.points[i]), b = findPoint(id);
+  const lines = [...job.lines.map(({ id, points }) => ({ points, selection: { line: id } })), ...suggestions.map(points => ({ points, selection: { suggestion: keyOf(points) } }))];
+  for (const { points, selection } of lines) {
+    points.slice(1).forEach((id, i) => {
+      const a = findPoint(points[i]), b = findPoint(id);
       const e = b.e - a.e, n = b.n - a.n;
       const t = Math.max(0, Math.min(1, ((cursor.e - a.e) * e + (cursor.n - a.n) * n) / (e * e + n * n || 1)));
       const d = distance(cursor, { e: a.e + t * e, n: a.n + t * n });
-      if (d <= gap) { best = line; gap = d; }
+      if (d < gap) { best = selection; gap = d; }
     });
   }
   return best;
@@ -116,7 +125,7 @@ function anchor() {
 
 const plan = createPlan($("#plan"), {
   getState: () => ({ points: job.points, tool: ui.tool, anchor: anchor() }),
-  drawScene: viewport => drawScene({ job, surface, contours: ui.contours ? contours ?? [] : [], selection: ui.selection, current: ui.line, showTriangles: ui.triangles, ...viewport }),
+  drawScene: viewport => drawScene({ job, surface, suggestions, contours: ui.contours ? contours ?? [] : [], selection: ui.selection, current: ui.line, showTriangles: ui.triangles, ...viewport }),
   snapTo: (cursor, tolerance) => {
     const point = nearestPoint(cursor, tolerance);
     return point ? { kind: "point", id: point.id, n: point.n, e: point.e } : { kind: "free", ...cursor };
@@ -146,7 +155,7 @@ function handleTap(target, ground, tolerance) {
   if (ui.tool === "select") {
     const line = id === null ? nearestLine(ground, tolerance) : null;
     if (id === null && !line) select(null);
-    else pick(line ? { line: line.id } : { point: id }, line ? ground : findPoint(id));
+    else pick(line ?? { point: id }, line ? ground : findPoint(id));
   } else if (id === null) {
     toast("Las líneas van de punto a punto: haz clic sobre un punto.");
   } else if (ui.tool === "limit") {
@@ -274,18 +283,25 @@ function lineCard(line) {
       ${isCurb ? button("flip", "Invertir lado", "swap") : ""}${button("delete-line", "Borrar", "trash", "sp-btn--danger")}</div>`;
 }
 
+function suggestionCard(ids) {
+  return html`${cardHead("Línea sugerida")}
+    <p class="sp-muted">${ids.map(nameOf).join(", ")}</p>
+    <div class="sp-cluster">${button("accept", "Aceptar", "check", "sp-btn--primary")}${button("dismiss", "Descartar", "x")}</div>`;
+}
+
 function renderSelection() {
-  const point = findPoint(ui.selection?.point), line = findLine(ui.selection?.line);
-  if (!point && !line) ui.selection = null;
+  const point = findPoint(ui.selection?.point), line = findLine(ui.selection?.line), suggestion = findSuggestion(ui.selection?.suggestion);
+  if (!point && !line && !suggestion) ui.selection = null;
   $("#selection").hidden = !ui.selection || isDrawing();
-  render($("#selection"), point ? pointCard(point) : line ? lineCard(line) : "");
+  render($("#selection"), point ? pointCard(point) : line ? lineCard(line) : suggestion ? suggestionCard(suggestion) : "");
 }
 
 function renderNotices() {
   const outliers = pendingOutliers(job), { crossings } = surface;
   // En el plano, solo lo que espera una decisión; así se ve aunque el panel esté cerrado.
   render($("#alerts"), html`${crossings.length ? html`<button class="sp-btn sp-btn--sm" type="button" data-alert data-tone="danger">${icon("x-circle")}${plural(crossings.length, "cruce", "cruces")}: sin superficie</button>` : ""}
-    ${outliers.length ? html`<button class="sp-btn sp-btn--sm" type="button" data-alert>${icon("alert")}${plural(outliers.length, "elevación rara", "elevaciones raras")}</button>` : ""}`);
+    ${outliers.length ? html`<button class="sp-btn sp-btn--sm" type="button" data-alert>${icon("alert")}${plural(outliers.length, "elevación rara", "elevaciones raras")}</button>` : ""}
+    ${suggestions.length ? html`<button class="sp-btn sp-btn--sm" type="button" data-alert data-tone="info">${icon("line")}${plural(suggestions.length, "línea sugerida", "líneas sugeridas")}</button>` : ""}`);
   render($("#notices"), outliers.length ? html`<div class="sp-stack">
     ${notice("warning", outliers.map(id => `${nameOf(id)}: ${meters(findPoint(id).z)}`).join(" · "), plural(outliers.length, "elevación se aparta mucho de sus vecinos", "elevaciones se apartan mucho de sus vecinos"))}
     <div class="sp-cluster">${button("outliers-exclude", "No usarlas en la superficie")}${button("outliers-keep", "Son correctas")}</div></div>` : "");
@@ -304,6 +320,8 @@ function renderSurface() {
   $("#movedText").textContent = `${moved.map(({ id, meters: gap }) => `${nameOf(id)} (${centimeters(gap)})`).join(", ")}. Quedaron en planta del otro lado de la guarnición. Solo cambia su lugar en la superficie, no su elevación ni la tabla. En el DXF los puntos van donde se midieron: usa sus triángulos o curvas en vez de volver a triangular.`;
   render($("#lines"), job.lines.length ? job.lines.map(({ id, points }) => html`<li><button class="sp-btn sp-btn--sm sp-btn--block" type="button" data-line="${id}" aria-pressed="${ui.selection?.line === id}">Línea ${id}: ${nameOf(points[0])} a ${nameOf(points.at(-1))}, ${plural(points.length, "punto", "puntos")}</button></li>`)
     : html`<li class="sp-muted">Elige «Línea» y haz clic en los puntos de arriba de cada guarnición. La de abajo se hace sola.</li>`);
+  $("#suggested").hidden = !suggestions.length;
+  render($("#suggestions"), suggestions.map(ids => html`<li><button class="sp-btn sp-btn--sm sp-btn--block" type="button" data-suggestion="${keyOf(ids)}" aria-pressed="${ui.selection?.suggestion === keyOf(ids)}">${nameOf(ids[0])} a ${nameOf(ids.at(-1))}, ${plural(ids.length, "punto", "puntos")}</button></li>`));
   $("#clearLimit").hidden = !job.boundary.length;
   $("#maxSide").value = job.maxSide ?? "";
   renderContours();
@@ -334,8 +352,12 @@ function renderPoints() {
 function update() {
   if (!findLine(ui.line)) ui.line = null; // al deshacer pudo desaparecer
   if (!job.boundary.length) ui.drawingLimit = false;
-  surface = buildSurface(job);
-  contours = traceContours(surface, job.interval);
+  if (stale) {
+    surface = buildSurface(job);
+    contours = traceContours(surface, job.interval);
+    suggestions = suggestLines(job);
+    stale = false;
+  }
   $("#jobName").value = job.name;
   $("#planEmpty").hidden = job.points.length > 0;
   $("#undo").disabled = !undoStack.length;
@@ -369,6 +391,20 @@ on(document, "click", "[data-open]", async () => {
 
 const toggle = (list, id, inside) => (inside ? [...list.filter(other => other !== id), id] : list.filter(other => other !== id));
 
+/** La sugerencia pasa a ser línea; si sigue a una ya dibujada, la alarga. */
+function acceptSuggestion(ids) {
+  const closed = ids[0] === ids.at(-1);
+  const line = closed ? null : job.lines.find(({ points }) => points[0] !== points.at(-1) && [points[0], points.at(-1)].some(end => end === ids[0] || end === ids.at(-1)));
+  if (!line) { job.lines.push({ id: Math.max(0, ...job.lines.map(({ id }) => id)) + 1, points: [...ids], flip: false }); return; }
+  const start = line.points.at(-1) === ids[0] || line.points.at(-1) === ids.at(-1) ? line.points.at(-1) : line.points[0];
+  const added = (ids[0] === start ? ids : [...ids].reverse()).slice(1);
+  if (start === line.points.at(-1)) line.points.push(...added); else line.points.unshift(...added.reverse());
+}
+
+function dismissSuggestions(lines) {
+  for (const ids of lines) ids.slice(1).forEach((id, i) => job.dismissed.push(linkKey(ids[i], id)));
+}
+
 const ACTIONS = {
   exclude: () => { const id = ui.selection.point; job.excluded = toggle(job.excluded, id, !job.excluded.includes(id)); },
   unpair: () => { job.pairs = job.pairs.filter(pair => !pair.includes(ui.selection.point)); },
@@ -382,6 +418,9 @@ const ACTIONS = {
     job.boundary = raise(job.boundary);
   },
   flip: () => { const line = findLine(ui.selection.line); line.flip = !line.flip; },
+  accept: () => acceptSuggestion(findSuggestion(ui.selection.suggestion)),
+  dismiss: () => dismissSuggestions([findSuggestion(ui.selection.suggestion)]),
+  "dismiss-all": () => dismissSuggestions(suggestions),
   "outliers-exclude": () => { job.excluded.push(...pendingOutliers(job)); },
   "outliers-keep": () => { job.reviewed.push(...pendingOutliers(job)); }
 };
@@ -396,6 +435,7 @@ on(document, "click", "[data-action]", (_, { dataset: { action } }) => {
   } else change(ACTIONS[action]);
 });
 on($("#lines"), "click", "[data-line]", (_, { dataset }) => { const line = findLine(Number(dataset.line)); pick({ line: line.id }, findPoint(line.points[0])); });
+on($("#suggestions"), "click", "[data-suggestion]", (_, { dataset: { suggestion } }) => pick({ suggestion }, findPoint(findSuggestion(suggestion)[0])));
 on($("#points"), "click", "[data-point]", (_, { dataset }) => { const point = findPoint(Number(dataset.point)); pick({ point: point.id }, point); });
 on($("#points"), "change", "[data-use]", (_, input) => change(() => { job.excluded = toggle(job.excluded, Number(input.dataset.use), !input.checked); }));
 

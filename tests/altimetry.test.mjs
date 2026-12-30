@@ -5,6 +5,7 @@ import { splitTable } from "../assets/js/core/io.js";
 import { findPairs, guessColumns, jobFrom, pendingOutliers, readSurvey, topOf } from "../tools/altimetry/survey.js";
 import { traceContours } from "../tools/altimetry/contours.js";
 import { toDxf } from "../tools/altimetry/dxf.js";
+import { suggestLines } from "../tools/altimetry/suggest.js";
 import { MIN_FACE, buildSurface } from "../tools/altimetry/surface.js";
 
 const read = text => readSurvey(splitTable(text));
@@ -134,6 +135,40 @@ test("calle: el punto de abajo del lado contrario se corrige, se informa y no ca
     assert.equal(a.z, data.points[id - 1].z);
   });
   assert.ok(worstError(surface) < 0.002, `error ${worstError(surface)}`);
+});
+
+/* ---------- Sugerencias ---------- */
+
+const NORMAL = lines => lines.map(ids => (ids[0] < ids.at(-1) ? ids : [...ids].reverse()).join()).sort();
+
+test("sugerir: en la calle propone las cuatro guarniciones, en cualquier orden y con un punto del lado contrario", () => {
+  const { points, curbs } = street(["1-2"]);
+  assert.deepEqual(NORMAL(suggestLines(jobFrom(points))), NORMAL(curbs));
+  const mixed = [...points].sort((a, b) => (a.id * 37) % 101 - (b.id * 37) % 101).map((point, i) => ({ ...point, id: i + 1, was: point.id }));
+  const was = new Map(mixed.map(({ id, was: old }) => [id, old]));
+  assert.deepEqual(NORMAL(suggestLines(jobFrom(mixed)).map(ids => ids.map(id => was.get(id)))), NORMAL(curbs));
+});
+
+test("sugerir: respeta lo dibujado, lo descartado y lo excluido, y no toca la superficie", () => {
+  const { points, curbs } = street();
+  const job = jobFrom(points);
+  const [first, second] = curbs;
+  job.lines = [{ id: 1, points: first.slice(0, 3), flip: false }];
+  assert.deepEqual(NORMAL(suggestLines(job)), NORMAL([first.slice(2), ...curbs.slice(1)]), "sigue desde donde quedó");
+  job.dismissed = second.slice(1).map((id, i) => `${Math.min(id, second[i])}-${Math.max(id, second[i])}`);
+  assert.deepEqual(NORMAL(suggestLines(job)), NORMAL([first.slice(2), ...curbs.slice(2)]), "lo descartado no regresa por otro camino");
+  job.excluded = [curbs[2][4]];
+  assert.ok(suggestLines(job).flat().every(id => id !== curbs[2][4]));
+});
+
+test("sugerir: no salta un hueco mucho mayor que los demás tramos ni inventa con pocos pares", () => {
+  const { points } = street();
+  const far = points.map(point => ({ ...point, id: point.id + points.length, e: point.e + 900 * Math.cos(ANGLE), n: point.n + 900 * Math.sin(ANGLE) }));
+  const lines = suggestLines(jobFrom([...points, ...far]));
+  assert.equal(lines.length, 8);
+  assert.ok(lines.every(ids => ids.every(id => (id > points.length) === (ids[0] > points.length))));
+  assert.deepEqual(suggestLines(jobFrom([])), []);
+  assert.deepEqual(suggestLines(jobFrom(points.slice(1, 3))), []);
 });
 
 test("invertir el lado de una línea mueve todos sus puntos de abajo", () => {

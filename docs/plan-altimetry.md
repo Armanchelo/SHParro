@@ -2,7 +2,7 @@
 
 Herramienta nueva para triangular un levantamiento respetando guarniciones y otros quiebres casi verticales, y sacar curvas de nivel que no brinquen de la banqueta al arroyo.
 
-**Estado:** aprobado y en curso, en la rama `altimetry` con un commit por fase. Fases 1 y 2 terminadas; faltan la 3, la 4 y la 5, que no dependen entre sí. Solo toca SHParro.
+**Estado:** aprobado y en curso, en la rama `altimetry` con un commit por fase. Fases 1, 2 y 3 terminadas; faltan la 4 y la 5, que no dependen entre sí. Solo toca SHParro.
 
 | Fase | Resultado | Tamaño |
 |---|---|---|
@@ -72,12 +72,23 @@ Propuestas; corrige las que no te sirvan.
 
 Falta generar curvas en CivilCAD con esta triangulación y comparar, y rotular las curvas en el DXF.
 
-## Fase 3: sugerir líneas
+## Fase 3: sugerir líneas (lista, falta otro levantamiento real)
 
-- **Sin suponer cómo se levantó:** debe servir por secciones, siguiendo cada guarnición o en desorden. Usa la posición de los pares, su desnivel y hacia qué lado cae el de abajo; el orden de los puntos es, cuando mucho, una pista.
-- **Siempre como sugerencia:** se dibujan punteadas y se aceptan o borran una por una. En cruces, retornos y puntas de camellón es donde más puede fallar.
+`suggest.js` une los pares arriba/abajo sin usar el orden de los puntos.
 
-**Lista cuando:** en el levantamiento real propone las líneas del tramo recto y no une a través de los cruces, y da lo mismo con los puntos en otro orden. Hace falta otro levantamiento real, tomado de otra forma.
+- **Dirección:** sale de hacia dónde caen los puntos de abajo, promediado con los pares cercanos porque uno solo engaña, y se afina con la dirección que más se repite alrededor.
+- **Unión:** cada par elige su mejor vecino hacia cada lado y solo se unen si se eligen mutuamente. Pesan el desvío lateral y que ambos caigan al mismo lado. No une huecos de más del doble de lo usual ni donde dos uniones se cruzan.
+- **Ante la duda, corta:** una línea corta se continúa a mano; una mal unida habría que borrarla.
+- **En pantalla:** van punteadas y no cambian la superficie. Se aceptan o descartan una por una; lo descartado se guarda en `dismissed` y no regresa. Si sigue a una línea ya dibujada, la alarga.
+
+| Prueba | Resultado |
+|---|---|
+| Levantamiento real, 100 órdenes al azar | Las mismas 4 guarniciones dibujadas a mano, sin tramos de más ni de menos |
+| Calles rectas inventadas, 400 casos | Todos los tramos y ninguna unión mala |
+| Cruce con la vuelta de las esquinas medida, 200 casos | 73 % de los tramos; 3 uniones malas en total |
+| Cruce sin medir las esquinas, 200 casos | 96 % de los tramos; 57 uniones de un lado al otro del cruce |
+
+El levantamiento real no trae un cruce confirmado y es de una sola forma de levantar: hace falta otro.
 
 ## Fase 4: mapa base
 

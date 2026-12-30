@@ -24,6 +24,7 @@ Propuestas; corrige las que no te sirvan.
 | Alturas | Solo planimétrico |
 | Pasar datos a la estación | A mano, como hoy con el reporte de CivilCAD. No se generan archivos para la estación |
 | Teléfono | Guía rápida para orientarse más o menos; el marcaje siempre lo guía la estación total |
+| Pantalla (pendiente) | Pasar a una distribución como la de Altimetría, con la mayor vista posible: el plano llena la ventana, los controles flotan encima y los datos van en un panel que se abre y cierra. Patrón «Plano a ventana completa» en `docs/design-guide.md` |
 
 ## Fase 1: puntos y radiación
 

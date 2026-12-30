@@ -120,6 +120,7 @@ Inventario de lo que cada herramienta debe seguir haciendo después de cualquier
 - [ ] Reconoce los pares arriba/abajo; se pueden separar y formar desde la ficha del punto.
 - [ ] Elevaciones raras: se pueden sacar de la superficie o dar por buenas.
 - [ ] Línea: encadenar, terminar con «Terminar» o Esc, cerrar en el primer punto, continuar, invertir lado y borrar; deshacer y rehacer recuperan cada paso.
+- [ ] Líneas sugeridas: punteadas, sin efecto en la superficie ni el DXF; aceptar, alargar una ya dibujada, descartar (no regresa al recargar) y deshacer.
 - [ ] Dos líneas cruzadas se marcan en el plano y no hay triángulos hasta corregirlas.
 - [ ] Informa los puntos de abajo que acomodó y cuánto; la tabla conserva lo medido.
 - [ ] Límite y lado máximo recortan la orilla.

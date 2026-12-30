@@ -23,8 +23,8 @@ function labelContours(contours, visible) {
   return labels;
 }
 
-/** selection: { point } | { line } | null. current: id de la línea en curso. */
-export function drawScene({ job, surface, contours, selection, current, showTriangles, view, width, height }) {
+/** selection: { point } | { line } | { suggestion } | null. current: id de la línea en curso. */
+export function drawScene({ job, surface, suggestions, contours, selection, current, showTriangles, view, width, height }) {
   const at = point => toScreen(view, width, height, point);
   const visible = ([x, y]) => x > -20 && y > -20 && x < width + 20 && y < height + 20;
   const byId = new Map(job.points.map(point => [point.id, point]));
@@ -44,6 +44,7 @@ export function drawScene({ job, surface, contours, selection, current, showTria
     const state = selection?.line === id || current === id ? " is-selected" : "";
     return html`<path class="alt-line${state}" d="${path(points.map(point => spot.get(point)))}"/>`;
   });
+  const dashed = suggestions.map(ids => html`<path class="alt-suggestion${selection?.suggestion === ids.join("-") ? " is-selected" : ""}" d="${path(ids.map(id => spot.get(id)))}"/>`);
   const limit = job.boundary.length ? `${path(job.boundary.map(id => spot.get(id)))}${job.boundary.length > 2 ? "Z" : ""}` : "";
 
   const tops = new Map(job.pairs), bottoms = new Map(job.pairs.map(([top, bottom]) => [bottom, top]));
@@ -72,5 +73,5 @@ export function drawScene({ job, surface, contours, selection, current, showTria
   const { grid, legend } = drawFrame(view, width, height, [28, height - 62]); // el norte, sobre la escala: arriba van los controles
   return html`${grid}<path class="alt-triangles" d="${triangles}"/><path class="alt-limit" d="${limit}"/>
     <path class="alt-contour" d="${thin.map(({ path: points }) => path(points)).join("")}"/><path class="alt-contour alt-contour--index" d="${thick.map(({ path: points }) => path(points)).join("")}"/>
-    <path class="alt-break" d="${breaks}"/>${lines}${marks}${levels.map(({ x, y, angle, text }) => html`<text class="alt-contour-label" transform="translate(${x} ${y}) rotate(${angle})" dy="3">${text}</text>`)}${labels}${crossings}${legend}`;
+    <path class="alt-break" d="${breaks}"/>${dashed}${lines}${marks}${levels.map(({ x, y, angle, text }) => html`<text class="alt-contour-label" transform="translate(${x} ${y}) rotate(${angle})" dy="3">${text}</text>`)}${labels}${crossings}${legend}`;
 }
