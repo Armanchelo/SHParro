@@ -58,7 +58,7 @@ Herramienta nueva `tools/stakeout/`: subes o dibujas puntos, eliges una línea b
 
 **Pendiente de decidir:** que la hoja cierre con "volver a ver la referencia: debe dar 0°00'00"".
 
-**Comparación con CivilCAD:** un reporte real de 11 puntos ya se comprobó con la fórmula prevista (ángulo a la derecha desde la referencia, distancia de plano): coincide a 1" y 0.5 mm, que es su redondeo. CivilCAD no corrige las distancias a terreno. El reporte real está en `References/`, fuera de git; como el repo es público, la prueba usa `tests/fixtures/civilcad-radiation-example.txt`, con las coordenadas trasladadas y sin el nombre de la obra.
+**Comparación con CivilCAD:** un reporte real de 11 puntos ya se comprobó con la fórmula prevista (ángulo a la derecha desde la referencia, distancia de plano): coincide a 1" y 0.5 mm, que es su redondeo. CivilCAD no corrige las distancias a terreno. El reporte real está en `docs/private/`, fuera de git; como el repo es público, la prueba usa `tests/fixtures/civilcad-radiation-example.txt`, con las coordenadas trasladadas y sin el nombre de la obra.
 
 **Lista cuando:** la herramienta abre y reproduce ese reporte, un trabajo ya abierto se reabre y se marca sin conexión, los cuatro cuadrantes coinciden con un cálculo aparte, un punto dibujado por ángulo y distancia cae donde debe, y la hoja impresa se lee completa.
 
