@@ -95,7 +95,7 @@ body { overflow: hidden; }
 
 .am-active { display: grid; gap: var(--sp-2); padding-bottom: var(--sp-4); border-bottom: 1px solid var(--border); }
 .am-active__head { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-2); }
-.am-active__head h3 { color: var(--text-3); font-size: var(--fs-xs); letter-spacing: .06em; text-transform: uppercase; }
+.am-active__head h3 { color: var(--text-3); font-size: var(--fs-xs); }
 .am-opacity { display: flex; align-items: center; gap: var(--sp-2); color: var(--text-3); font-size: var(--fs-xs); }
 .am-opacity input { width: 110px; }
 .am-active__list { display: grid; gap: 4px; list-style: none; }
@@ -149,7 +149,7 @@ body { overflow: hidden; }
 /* ---------- RGNA station results (layer search) ---------- */
 
 .am-stations { display: grid; gap: var(--sp-2); padding-bottom: var(--sp-4); border-bottom: 1px solid var(--border); }
-.am-stations h3 { color: var(--text-3); font-size: var(--fs-xs); letter-spacing: .06em; text-transform: uppercase; }
+.am-stations h3 { color: var(--text-3); font-size: var(--fs-xs); }
 .am-station-result { grid-template-columns: 18px auto minmax(0, 1fr); align-items: center; column-gap: var(--sp-2); }
 .am-station-result span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
