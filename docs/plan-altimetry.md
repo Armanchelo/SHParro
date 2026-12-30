@@ -2,7 +2,7 @@
 
 Herramienta nueva para triangular un levantamiento respetando guarniciones y otros quiebres casi verticales, y sacar curvas de nivel que no brinquen de la banqueta al arroyo.
 
-**Estado:** aprobado y en curso, en la rama `altimetry` con un commit por fase. Fases 1, 2 y 3 terminadas; faltan la 4 y la 5, que no dependen entre sí. Solo toca SHParro.
+**Estado:** aprobado y en curso, en la rama `altimetry` con un commit por fase. Fases 1 a 4 terminadas; falta la 5. Solo toca SHParro.
 
 | Fase | Resultado | Tamaño |
 |---|---|---|
@@ -90,18 +90,16 @@ Falta generar curvas en CivilCAD con esta triangulación y comparar, y rotular l
 
 El levantamiento real no trae un cruce confirmado y es de una sola forma de levantar: hace falta otro.
 
-## Fase 4: mapa base
+## Fase 4: mapa base (lista)
 
-Un mapa o imagen satelital detrás del plano, para ubicarse y reconocer guarniciones, camellones y cruces al dibujar las líneas.
+`basemap.js` dibuja las teselas en un canvas detrás del plano. Los mapas son los de ArMAPS, ahora en `core/basemaps.js`.
 
-- **Botón «Mapa»** en la barra del plano, junto a Triángulos y Curvas. Apagado al inicio; mientras está apagado no descarga nada.
-- **Zona y datum:** Altimetría hoy no los pide. Se preguntan al encender el mapa por primera vez y se guardan en el trabajo. Con coordenadas locales no hay mapa, y el botón lo dice.
-- **Encaje:** las teselas vienen en Web Mercator y el plano está en UTM, así que cada una se transforma con sus esquinas (`core/geodesy.js`). Solo encimarlas las dejaría giradas y fuera de escala.
-- **Legibilidad:** opacidad ajustable, y triángulos, líneas y nombres con contraste suficiente sobre la imagen.
-- **Solo referencia:** la imagen puede estar corrida varios metros. No se dibuja pegado a ella, no cambia elevaciones y no va en el DXF.
-- **Servicio:** los mapas base que ya usa ArMAPS, con su atribución. Sin internet, el plano sigue funcionando y el botón avisa.
-
-**Lista cuando:** puntos de coordenadas conocidas caen en su lugar en las zonas 12, 13 y 14, sin giro ni separación al acercar; y apagado no hace ninguna petición.
+- **Apagado al abrir:** no pide nada hasta encender «Mapa». La zona se pregunta la primera vez, se guarda en el trabajo y se corrige en «Datos», igual que la imagen y la opacidad.
+- **Encaje:** cada tesela se acomoda por tres de sus esquinas pasadas a UTM; el error es menor a 5 mm.
+- **Datum:** no se pide. Entre ITRF y WGS84 la diferencia no se nota junto al corrimiento de la imagen. En NAD27 saldría unos 200 m corrido y la conversión solo existe en línea, punto por punto, así que el diálogo dice que no sirve.
+- **Sin imagen de cerca** (zonas rurales): se amplía la de menor acercamiento. Avisa solo si no hay nada que mostrar.
+- **Privacidad:** el proveedor recibe qué lugar se está viendo, no los puntos. El diálogo lo dice. Para probar se usan lugares públicos, nunca un levantamiento real.
+- **Comprobado** con el Ángel (zona 14), la Minerva (13) y el centro de Hermosillo (12): cae en su lugar, sin giro ni separación.
 
 ## Fase 5: vista 3D como sólido
 

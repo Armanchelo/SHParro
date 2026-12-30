@@ -9,6 +9,15 @@ body { overflow: hidden; }
 .alt-shell[data-panel="open"] { grid-template-columns: minmax(0, 1fr) 320px; }
 .alt-stage { container-type: inline-size; min-width: 0; overflow: hidden; }
 
+.alt-basemap { position: absolute; inset: 0; width: 100%; height: 100%; }
+.alt-stage > svg { position: relative; }
+.alt-stage[data-map] { --border-strong: var(--text-2); }
+.alt-stage[data-map] .sp-plan-grid { display: none; }
+.alt-stage[data-map] :is(.sp-plan-scale, .sp-plan-north) { --text-2: var(--text); filter: drop-shadow(0 0 1px var(--surface)) drop-shadow(0 0 2px var(--surface)) drop-shadow(0 0 2px var(--surface)); }
+.alt-credit { position: absolute; right: 0; bottom: 0; z-index: 1; margin: 0; padding: 0 4px; background: var(--surface); color: var(--text-2); font-size: 10px; line-height: 12px; }
+.alt-credit[hidden] { display: none; }
+.alt-range { width: 100%; }
+
 .alt-float { display: flex; align-items: center; gap: 2px; padding: 4px; border: 1px solid var(--border); border-radius: var(--r-lg); background: var(--surface); box-shadow: var(--shadow-md); pointer-events: auto; }
 .alt-float[hidden] { display: none; }
 .alt-top { position: absolute; top: var(--sp-3); right: var(--sp-3); left: var(--sp-3); display: grid; gap: var(--sp-2); justify-items: start; pointer-events: none; }
@@ -83,6 +92,8 @@ body { overflow: hidden; }
   .alt-top { inset: var(--sp-2); bottom: calc(var(--sp-2) + env(safe-area-inset-bottom)); display: flex; flex-direction: column; align-items: flex-start; }
   .alt-top > * { flex-shrink: 0; }
   .alt-bar { gap: 6px; }
+  #shows .sp-btn { padding-inline: 8px; font-size: var(--fs-xs); }
+  .alt-files .sp-btn { padding-inline: 8px; }
   .alt-tools .sp-tab { flex-direction: column; gap: 2px; min-width: 52px; height: 44px; padding: 4px 6px; font-size: var(--fs-2xs); }
   .alt-shell .alt-stage .sp-btn { min-width: 40px; min-height: 40px; }
   /* La ficha va abajo, junto a los botones de vista: arriba taparía lo elegido. */

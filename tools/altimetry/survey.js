@@ -16,7 +16,7 @@ const HEADERS = {
 };
 
 export const distance = (a, b) => Math.hypot(a.e - b.e, a.n - b.n);
-const looksUtm = (e, n) => e >= 100000 && e <= 900000 && n > 900000 && n < 10000000;
+export const looksUtm = (e, n) => e >= 100000 && e <= 900000 && n > 900000 && n < 10000000;
 
 /** Propone columnas por encabezado; sin él, punto, este, norte, elevación, o norte antes si las UTM lo muestran. */
 export function guessColumns(rows) {
@@ -91,7 +91,7 @@ export function findOutliers(points) {
   }).map(({ id }) => id).sort((a, b) => a - b);
 }
 
-export const createJob = () => ({ version: 1, name: "", points: [], pairs: [], excluded: [], reviewed: [], lines: [], dismissed: [], boundary: [], maxSide: null, interval: 0.25 });
+export const createJob = () => ({ version: 1, name: "", points: [], pairs: [], excluded: [], reviewed: [], lines: [], dismissed: [], boundary: [], maxSide: null, interval: 0.25, zone: null });
 
 /** Trabajo nuevo con estos puntos y sus pares reconocidos. */
 export const jobFrom = (points, name = "") => ({ ...createJob(), name, points, pairs: findPairs(points) });

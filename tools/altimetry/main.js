@@ -3,13 +3,15 @@ import { formatNumber, parseNumber } from "../../assets/js/core/format.js";
 import { initTheme } from "../../assets/js/core/theme.js";
 import { icon } from "../../assets/js/core/icons.js";
 import { downloadBlob } from "../../assets/js/core/io.js";
+import { BASEMAPS } from "../../assets/js/core/basemaps.js";
 import { createPlan } from "../../assets/js/core/plan.js";
 import { confirmDialog, initTabs, notice, toast } from "../../assets/js/core/ui.js";
-import { createJob, distance, jobFrom, pendingOutliers, topOf } from "./survey.js";
+import { createJob, distance, jobFrom, looksUtm, pendingOutliers, topOf } from "./survey.js";
 import { buildSurface } from "./surface.js";
 import { linkKey, suggestLines } from "./suggest.js";
 import { INDEX_EVERY, MAX_LEVELS, traceContours } from "./contours.js";
 import { toDxf } from "./dxf.js";
+import { createBasemap } from "./basemap.js";
 import { drawScene } from "./scene.js";
 import { openImport } from "./import-dialog.js";
 
@@ -43,7 +45,7 @@ let stale = true; // el trabajo cambió: hay que volver a calcular superficie, c
 let undoStack = [], redoStack = [];
 let saveFailed = false;
 // start: primer punto de una línea que aún no existe. line: id de la línea que se está alargando.
-const ui = { tool: "select", selection: null, start: null, line: null, drawingLimit: false, triangles: true, contours: true };
+const ui = { tool: "select", selection: null, start: null, line: null, drawingLimit: false, triangles: true, contours: true, map: false };
 
 const findPoint = id => job.points.find(point => point.id === id) ?? null;
 const findLine = id => job.lines.find(line => line.id === id) ?? null;
@@ -123,9 +125,18 @@ function anchor() {
   return ui.tool === "line" ? findPoint(findLine(ui.line)?.points.at(-1) ?? ui.start) : null;
 }
 
+const MAP_KEY = "shparro.altimetry.map"; // imagen y opacidad; la zona va en el trabajo
+let mapStyle = { id: "satellite", opacity: 0.6 };
+try { mapStyle = { ...mapStyle, ...JSON.parse(localStorage.getItem(MAP_KEY)) }; } catch { /* las de fábrica */ }
+const mapKind = () => BASEMAPS.find(({ id }) => id === mapStyle.id) ?? BASEMAPS[0];
+const basemap = createBasemap($("#basemap"), { onFail: () => toast("No se pudo descargar el mapa. Revisa la conexión.", { tone: "danger" }) });
+
 const plan = createPlan($("#plan"), {
   getState: () => ({ points: job.points, tool: ui.tool, anchor: anchor() }),
-  drawScene: viewport => drawScene({ job, surface, suggestions, contours: ui.contours ? contours ?? [] : [], selection: ui.selection, current: ui.line, showTriangles: ui.triangles, ...viewport }),
+  drawScene: viewport => {
+    basemap.draw(ui.map ? { ...viewport, zone: job.zone, basemap: mapKind(), maxZoom: mapKind().options.maxZoom } : null);
+    return drawScene({ job, surface, suggestions, contours: ui.contours ? contours ?? [] : [], selection: ui.selection, current: ui.line, showTriangles: ui.triangles, ...viewport });
+  },
   snapTo: (cursor, tolerance) => {
     const point = nearestPoint(cursor, tolerance);
     return point ? { kind: "point", id: point.id, n: point.n, e: point.e } : { kind: "free", ...cursor };
@@ -337,6 +348,20 @@ function renderContours() {
         : html`<p class="sp-muted">${plural(levels.length, "nivel", "niveles")}, de ${meters(levels[0])} a ${meters(levels.at(-1))}. Maestras cada ${formatNumber(job.interval * INDEX_EVERY, 3)} m.</p>`);
 }
 
+function renderMap() {
+  if (!job.zone) ui.map = false; // otro levantamiento, o se deshizo la zona
+  $("#toggleMap").disabled = !job.points.length;
+  $("#toggleMap").setAttribute("aria-pressed", String(ui.map));
+  $("#stage").toggleAttribute("data-map", ui.map);
+  $("#mapSettings").hidden = !job.zone;
+  $("#mapZone").value = job.zone ?? "";
+  $("#mapKind").value = mapKind().id;
+  $("#mapOpacity").value = mapStyle.opacity;
+  $("#basemap").style.opacity = mapStyle.opacity;
+  $("#mapCredit").hidden = !ui.map;
+  render($("#mapCredit"), raw(mapKind().options.attribution));
+}
+
 function renderPoints() {
   const body = $("#points");
   const focused = body.contains(document.activeElement) ? document.activeElement.dataset : null;
@@ -366,6 +391,7 @@ function update() {
   renderSelection();
   renderSurface();
   renderPoints();
+  renderMap();
   renderHint();
   plan.redraw();
 }
@@ -457,6 +483,35 @@ on($("#shows"), "click", "[data-show]", (_, toggleButton) => {
   toggleButton.setAttribute("aria-pressed", String(ui[layer]));
   plan.redraw();
 });
+/* ---------- Mapa base ---------- */
+
+function setMap(on) {
+  ui.map = on;
+  renderMap();
+  plan.redraw();
+}
+function setMapStyle(style) {
+  mapStyle = { ...mapStyle, ...style };
+  try { localStorage.setItem(MAP_KEY, JSON.stringify(mapStyle)); } catch { /* solo se pierde la preferencia */ }
+  setMap(ui.map);
+}
+render($("#mapKind"), BASEMAPS.map(({ id, label }) => html`<option value="${id}">${label}</option>`));
+$("#toggleMap").addEventListener("click", () => {
+  if (ui.map || job.zone) { setMap(!ui.map); return; }
+  if (!job.points.some(({ e, n }) => looksUtm(e, n))) { toast("El mapa necesita coordenadas UTM, y estas no lo parecen."); return; }
+  $("#mapDialog").returnValue = "";
+  $("#mapDialogZone").value = "";
+  $("#mapDialog").showModal();
+});
+$("#mapDialog").addEventListener("close", () => {
+  if ($("#mapDialog").returnValue !== "confirm") return;
+  change(() => { job.zone = Number($("#mapDialogZone").value); });
+  setMap(true);
+});
+$("#mapZone").addEventListener("change", ({ target }) => change(() => { job.zone = Number(target.value); }));
+$("#mapKind").addEventListener("change", ({ target }) => setMapStyle({ id: target.value }));
+$("#mapOpacity").addEventListener("input", ({ target }) => setMapStyle({ opacity: Number(target.value) }));
+
 $("#exportDxf").addEventListener("click", () => {
   const points = job.points.filter(({ id }) => !job.excluded.includes(id));
   const name = (job.name || "altimetria").replace(/[\\/:*?"<>|]+/g, "-");

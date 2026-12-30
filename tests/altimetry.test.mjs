@@ -6,6 +6,8 @@ import { findPairs, guessColumns, jobFrom, pendingOutliers, readSurvey, topOf } 
 import { traceContours } from "../tools/altimetry/contours.js";
 import { toDxf } from "../tools/altimetry/dxf.js";
 import { suggestLines } from "../tools/altimetry/suggest.js";
+import { tileCorner, toTile, visibleTiles } from "../tools/altimetry/basemap.js";
+import { geographicToUtm } from "../assets/js/core/geodesy.js";
 import { MIN_FACE, buildSurface } from "../tools/altimetry/surface.js";
 
 const read = text => readSurvey(splitTable(text));
@@ -302,4 +304,30 @@ test("DXF: capas, conteos y elevaciones; los puntos van donde se midieron", () =
   assert.deepEqual(points.map(entity => entity[10]), job.points.map(({ e }) => e.toFixed(4)));
   assert.deepEqual(points.map(entity => entity[30]), job.points.map(({ z }) => z.toFixed(4)));
   assert.equal(on("TEXT", "ALT_NOMBRES")[0][1], "Se\\U+00F1al 1");
+});
+
+/* ---------- Mapa base ---------- */
+
+test("mapa: en las zonas 12, 13 y 14 cada punto cae en su lugar dentro de la tesela, sin giro ni separación", () => {
+  for (const [zone, latitude, longitude] of [[12, 29.0729, -110.9559], [13, 20.6767, -103.3475], [14, 19.4326, -99.1332]]) {
+    const { easting, northing } = geographicToUtm(latitude, longitude, zone);
+    const view = { e: easting, n: northing, scale: 3 }, z = 19;
+    const tiles = visibleTiles({ view, width: 1280, height: 800, zone, maxZoom: z });
+    const [x, y] = toTile({ latitude, longitude }, z), [column, row] = [Math.floor(x), Math.floor(y)];
+    assert.ok(tiles.length < 60 && tiles.some(tile => tile.join() === [z, column, row].join()));
+    // Con tres esquinas, que es como se dibuja, el punto debe quedar en sus coordenadas.
+    const [a, b, c] = [tileCorner(z, column, row, zone), tileCorner(z, column + 1, row, zone), tileCorner(z, column, row + 1, zone)];
+    const place = key => a[key] + (x - column) * (b[key] - a[key]) + (y - row) * (c[key] - a[key]);
+    assert.ok(Math.hypot(place("e") - easting, place("n") - northing) < 0.005);
+    // La cuarta esquina, calculada con las otras tres, coincide con la de la tesela siguiente.
+    const d = tileCorner(z, column + 1, row + 1, zone);
+    assert.ok(Math.hypot(b.e + c.e - a.e - d.e, b.n + c.n - a.n - d.n) < 0.01);
+  }
+});
+
+test("mapa: respeta el acercamiento máximo y no pide nada con la vista demasiado alejada", () => {
+  const view = { e: 485000, n: 2148000, scale: 200 };
+  const near = visibleTiles({ view, width: 1280, height: 800, zone: 14, maxZoom: 19 });
+  assert.ok(near.length <= 4 && near.every(([z]) => z === 19));
+  assert.deepEqual(visibleTiles({ view: { ...view, scale: 1e-4 }, width: 1280, height: 800, zone: 14, maxZoom: 19 }), []);
 });

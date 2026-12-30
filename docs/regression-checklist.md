@@ -121,6 +121,7 @@ Inventario de lo que cada herramienta debe seguir haciendo después de cualquier
 - [ ] Elevaciones raras: se pueden sacar de la superficie o dar por buenas.
 - [ ] Línea: encadenar, terminar con «Terminar» o Esc, cerrar en el primer punto, continuar, invertir lado y borrar; deshacer y rehacer recuperan cada paso.
 - [ ] Líneas sugeridas: punteadas, sin efecto en la superficie ni el DXF; aceptar, alargar una ya dibujada, descartar (no regresa al recargar) y deshacer.
+- [ ] «Mapa»: apagado no hace peticiones; pide la zona la primera vez; los puntos caen en su lugar al acercar y mover; muestra la atribución; avisa sin internet y con coordenadas locales. Abrir otro levantamiento lo apaga.
 - [ ] Dos líneas cruzadas se marcan en el plano y no hay triángulos hasta corregirlas.
 - [ ] Informa los puntos de abajo que acomodó y cuánto; la tabla conserva lo medido.
 - [ ] Límite y lado máximo recortan la orilla.

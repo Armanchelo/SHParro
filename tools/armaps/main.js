@@ -1,13 +1,14 @@
 /*
  * ArMAPS: Leaflet map with basemaps, WMS/WMTS overlays, layer search, place search and GPS.
- * Layer and basemap definitions live in layers.js.
+ * Layer definitions live in layers.js; basemaps, in core/basemaps.js.
  */
 import { $, $$, html, raw, render, on } from "../../assets/js/core/dom.js";
 import { icon } from "../../assets/js/core/icons.js";
 import { initTheme } from "../../assets/js/core/theme.js";
 import { setStatus, toast } from "../../assets/js/core/ui.js";
 import { matchesQuery } from "../../assets/js/core/format.js";
-import { CATALOG, BASEMAPS, INEGI_WMS, INEGI_MDM61_WMS } from "./layers.js";
+import { BASEMAPS } from "../../assets/js/core/basemaps.js";
+import { CATALOG, INEGI_WMS, INEGI_MDM61_WMS } from "./layers.js";
 import { hubAvailable, hubUrl, hubJson } from "../../assets/js/core/hub.js";
 import { loadStations, RGNA_FRAME_LABEL } from "./rgna.js";
 import { createStationPanel } from "./station-panel.js";

@@ -70,12 +70,13 @@ La lee el chat de JARVIS para contestar qué hace cada herramienta y dónde est�
 - «Invertir lado» cambia hacia dónde queda la parte baja. Si dos líneas se cruzan, marca dónde y no triangula hasta corregirlo.
 - «Límite» y «Lado máximo en la orilla» quitan triángulos de terreno que no se midió.
 - Señala elevaciones que se apartan mucho de sus vecinas y deja sacarlas de la superficie. Nunca cambia los puntos medidos.
+- «Mapa» pone una imagen satelital u otro mapa detrás del plano. Pide la zona UTM la primera vez; la imagen, la zona y la opacidad se cambian en «Datos». Necesita internet y coordenadas en ITRF o WGS84, no NAD27 ni locales. Es solo referencia: puede estar corrido varios metros y no va en el DXF.
 - «Datos» abre y cierra el panel con las líneas, el intervalo de curvas, la orilla y la tabla de puntos; cerrado, el plano ocupa toda la ventana.
 - Funciona sin internet y conserva un trabajo al recargar.
 - «Curvas de nivel»: se elige el intervalo y sale una maestra cada cinco. Los botones «Curvas» y «Triángulos» las muestran u ocultan. No se suavizan.
 - «DXF» descarga puntos, nombres, líneas de quiebre, triángulos (3DFACE) y curvas con su elevación, en capas separadas. Triángulos, puntos y curvas usan las capas de fábrica de CivilCAD (CVL_TRI, CVL_PUNTO, CVL_CURV_D y CVL_CURV_G), así que CivilCAD puede usar la triangulación directamente; si se cambió su variable CAPTRIT, hay que mover los triángulos a esa capa. Los puntos excluidos no van.
 - En CAD conviene usar los triángulos o las curvas del DXF: volver a triangular solo con los puntos repite el problema de la guarnición.
-- No calcula volúmenes ni perfiles, no tiene mapa de fondo ni vista 3D, y no rotula las curvas en el DXF.
+- No calcula volúmenes ni perfiles, no tiene vista 3D, y no rotula las curvas en el DXF.
 
 ## field-notes
 

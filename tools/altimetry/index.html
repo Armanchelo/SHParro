@@ -17,6 +17,7 @@
     <h1 class="visually-hidden">Altimetría</h1>
 
     <section class="alt-stage sp-plan__canvas" id="stage" aria-label="Plano">
+      <canvas class="alt-basemap" id="basemap" aria-hidden="true" hidden></canvas>
       <svg id="plan" role="img" aria-label="Plano del levantamiento. El panel de datos contiene los mismos datos."></svg>
 
       <div class="alt-top" id="top">
@@ -33,6 +34,7 @@
           <div class="alt-float" id="shows" role="group" aria-label="Mostrar">
             <button class="sp-btn sp-btn--ghost" data-show="triangles" type="button" aria-pressed="true">Triángulos</button>
             <button class="sp-btn sp-btn--ghost" data-show="contours" type="button" aria-pressed="true">Curvas</button>
+            <button class="sp-btn sp-btn--ghost" id="toggleMap" type="button" aria-pressed="false" disabled>Mapa</button>
           </div>
           <div class="alt-float alt-files">
             <button class="sp-btn sp-btn--ghost" type="button" data-open aria-label="Abrir puntos" title="Abrir puntos"><svg class="sp-icon" aria-hidden="true"><use href="../../assets/icons.svg#i-upload"/></svg><span>Abrir</span></button>
@@ -51,6 +53,7 @@
       <div class="sp-empty sp-plan__empty alt-empty" id="planEmpty"><svg class="sp-icon" aria-hidden="true"><use href="../../assets/icons.svg#i-layers"/></svg><strong>Todavía no hay puntos</strong><span>Abre un TXT o CSV con punto, este, norte y elevación.</span>
         <button class="sp-btn sp-btn--primary" type="button" data-open><svg class="sp-icon" aria-hidden="true"><use href="../../assets/icons.svg#i-upload"/></svg>Abrir puntos</button></div>
 
+      <p class="alt-credit" id="mapCredit" hidden></p>
       <div class="alt-float alt-zoom" role="group" aria-label="Vista">
         <button class="sp-btn sp-btn--ghost sp-btn--icon" id="zoomIn" type="button" aria-label="Acercar" title="Acercar"><svg class="sp-icon" aria-hidden="true"><use href="../../assets/icons.svg#i-zoom-in"/></svg></button>
         <button class="sp-btn sp-btn--ghost sp-btn--icon" id="zoomOut" type="button" aria-label="Alejar" title="Alejar"><svg class="sp-icon" aria-hidden="true"><use href="../../assets/icons.svg#i-zoom-out"/></svg></button>
@@ -102,6 +105,13 @@
           </label>
           <button class="sp-btn" id="clearLimit" type="button" hidden><svg class="sp-icon" aria-hidden="true"><use href="../../assets/icons.svg#i-trash"/></svg>Quitar el límite dibujado</button>
         </div>
+        <div class="sp-stack alt-block" id="mapSettings" hidden>
+          <h3>Mapa base</h3>
+          <label class="sp-field">Imagen<select class="sp-select" id="mapKind"></select></label>
+          <label class="sp-field">Zona<select class="sp-select" id="mapZone"><option value="11">UTM zona 11</option><option value="12">UTM zona 12</option><option value="13">UTM zona 13</option><option value="14">UTM zona 14</option><option value="15">UTM zona 15</option><option value="16">UTM zona 16</option></select></label>
+          <label class="sp-field">Opacidad<input class="alt-range" id="mapOpacity" type="range" min="0.2" max="1" step="0.05"></label>
+          <p class="sp-muted">Solo es referencia: puede estar corrido varios metros. No cambia la superficie ni va en el DXF.</p>
+        </div>
       </div>
 
       <div class="alt-panel__body alt-panel__body--table" id="pointsPanel" role="tabpanel" aria-labelledby="pointsTab" hidden>
@@ -132,6 +142,21 @@
       <div class="sp-dialog__actions">
         <button class="sp-btn" value="cancel">Cancelar</button>
         <button class="sp-btn sp-btn--primary" value="confirm" id="importConfirm" disabled>Abrir</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog class="sp-dialog" id="mapDialog" aria-labelledby="mapTitle">
+    <form method="dialog" class="sp-dialog__body">
+      <h2 class="sp-dialog__title" id="mapTitle">Mapa base</h2>
+      <label class="sp-field">Zona de las coordenadas
+        <select class="sp-select" id="mapDialogZone" required><option value="">Elige…</option><option value="11">UTM zona 11</option><option value="12">UTM zona 12</option><option value="13">UTM zona 13</option><option value="14">UTM zona 14</option><option value="15">UTM zona 15</option><option value="16">UTM zona 16</option></select>
+      </label>
+      <p class="sp-dialog__text">Sirve con coordenadas UTM en ITRF o WGS84. En NAD27 saldría corrido unos 200 m, y con coordenadas locales no hay mapa.</p>
+      <p class="sp-dialog__text">Las imágenes se piden por internet a su proveedor, que así conoce el lugar que estás viendo. Tus puntos no se envían.</p>
+      <div class="sp-dialog__actions">
+        <button class="sp-btn" value="cancel" formnovalidate>Cancelar</button>
+        <button class="sp-btn sp-btn--primary" value="confirm">Ver el mapa</button>
       </div>
     </form>
   </dialog>
