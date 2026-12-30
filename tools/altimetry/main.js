@@ -125,7 +125,7 @@ const plan = createPlan($("#plan"), {
   onTap: handleTap,
   onMove: () => {},
   onHover: showHover,
-  covered: () => [$("#top .alt-bar").offsetHeight, PHONE.matches ? $("#selection").offsetHeight : 0]
+  covered: () => ({ top: $("#top .alt-bar").offsetHeight, card: ui.selection ? $("#selection").getBoundingClientRect() : null })
 });
 
 function showHover(spot) {
@@ -145,7 +145,8 @@ function handleTap(target, ground, tolerance) {
   const id = target.kind === "point" ? target.id : null;
   if (ui.tool === "select") {
     const line = id === null ? nearestLine(ground, tolerance) : null;
-    select(id !== null ? { point: id } : line ? { line: line.id } : null);
+    if (id === null && !line) select(null);
+    else pick(line ? { line: line.id } : { point: id }, line ? ground : findPoint(id));
   } else if (id === null) {
     toast("Las líneas van de punto a punto: haz clic sobre un punto.");
   } else if (ui.tool === "limit") {
@@ -213,8 +214,8 @@ function setTool(tool) {
   plan.redraw();
 }
 
-/** Elegir desde una lista: se muestra en el plano, sin la hoja encima en el teléfono. */
-function selectFromList(selection, point) {
+/** Elegir en el plano o en una lista: lo elegido queda a la vista, sin la hoja en el teléfono ni la ficha encima. */
+function pick(selection, point) {
   if (PHONE.matches) showPanel(false);
   select(selection);
   plan.reveal(point);
@@ -394,8 +395,8 @@ on(document, "click", "[data-action]", (_, { dataset: { action } }) => {
     update();
   } else change(ACTIONS[action]);
 });
-on($("#lines"), "click", "[data-line]", (_, { dataset }) => { const line = findLine(Number(dataset.line)); selectFromList({ line: line.id }, findPoint(line.points[0])); });
-on($("#points"), "click", "[data-point]", (_, { dataset }) => { const point = findPoint(Number(dataset.point)); selectFromList({ point: point.id }, point); });
+on($("#lines"), "click", "[data-line]", (_, { dataset }) => { const line = findLine(Number(dataset.line)); pick({ line: line.id }, findPoint(line.points[0])); });
+on($("#points"), "click", "[data-point]", (_, { dataset }) => { const point = findPoint(Number(dataset.point)); pick({ point: point.id }, point); });
 on($("#points"), "change", "[data-use]", (_, input) => change(() => { job.excluded = toggle(job.excluded, Number(input.dataset.use), !input.checked); }));
 
 for (const key of ["maxSide", "interval"]) {

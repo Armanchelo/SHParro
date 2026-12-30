@@ -125,7 +125,7 @@ Inventario de lo que cada herramienta debe seguir haciendo después de cualquier
 - [ ] Límite y lado máximo recortan la orilla.
 - [ ] El plano llena la ventana; «Datos» abre y cierra el panel sin taparlo ni cortar la línea en curso, y en computadora recuerda cómo quedó.
 - [ ] Con el panel cerrado, los cruces y las elevaciones raras se avisan sobre el plano.
-- [ ] Teléfono: la ficha sale abajo, y elegir una línea o un punto en «Datos» cierra el panel y lo deja a la vista.
+- [ ] Al elegir un punto, en el plano o en «Datos», la ficha no lo tapa. En el teléfono la ficha sale abajo y el panel se cierra.
 - [ ] Curvas: cambiar el intervalo las recalcula; una maestra rotulada cada cinco; avisa si el intervalo es inválido, demasiado chico o no da curvas.
 - [ ] «Triángulos» y «Curvas» se muestran y ocultan por separado.
 - [ ] «DXF» se desactiva sin superficie; el archivo abre en AutoCAD con sus capas (`CVL_` de CivilCAD, y `ALT_NOMBRES` y `ALT_QUIEBRES`) y elevaciones.

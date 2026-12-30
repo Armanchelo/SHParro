@@ -63,11 +63,11 @@ export function drawFrame(view, width, height, north = [width - 24, 30]) {
 /**
  * getState() → { points, tool, anchor }. anchor: punto de donde sale la línea en curso.
  * drawScene({ view, width, height }) → html``.
- * covered() → [arriba, abajo]: px que tapan los controles flotantes, para no dejar el dibujo debajo.
+ * covered() → { top, card }: px de arriba que tapan los controles y rectángulo de la ficha abierta (o null).
  * snapTo(ground, tolerance, { square, moving }) → { kind, id?, n, e }. grab(ground, tolerance) → punto a arrastrar.
  * onTap(target, ground, tolerance), onMove(id, target), onHover(target | null).
  */
-export function createPlan(svg, { getState, drawScene, snapTo, grab, onTap, onMove, onHover, covered = () => [0, 0] }) {
+export function createPlan(svg, { getState, drawScene, snapTo, grab, onTap, onMove, onHover, covered = () => ({ top: 0, card: null }) }) {
   svg.innerHTML = "<g></g><g></g>";
   const [scene, overlay] = svg.children;
   const pointers = new Map();
@@ -107,18 +107,29 @@ export function createPlan(svg, { getState, drawScene, snapTo, grab, onTap, onMo
 
   function fit() {
     if (!width) return;
-    view = fitView(getState().points, width, height, 48, covered()[0]);
+    view = fitView(getState().points, width, height, 48, covered().top);
     redraw();
   }
 
-  /** Centra la vista en el punto si no se ve. */
+  /** Mueve la vista lo mínimo para que el punto se vea y no quede bajo los controles. */
   function reveal(point) {
     if (!view) return;
-    ({ width, height } = svg.getBoundingClientRect()); // el panel pudo cerrarse en este mismo instante
+    const gap = 24;
+    const box = svg.getBoundingClientRect(); // el panel pudo cerrarse en este mismo instante
+    ({ width, height } = box);
     const [x, y] = toScreen(view, width, height, point);
-    const [top, bottom] = covered();
-    if (x > 24 && x < width - 24 && y > top + 24 && y < height - bottom - 24) return;
-    view = { ...view, n: point.n, e: point.e };
+    const { top, card } = covered();
+    let x1 = Math.max(gap, Math.min(width - gap, x));
+    let y1 = Math.max(top + gap, Math.min(height - gap, y));
+    if (card) {
+      const left = card.left - box.left - gap, right = card.right - box.left + gap;
+      const above = card.top - box.top - gap, below = card.bottom - box.top + gap;
+      if (x1 > left && x1 < right && y1 > above && y1 < below) {
+        if (above > top + gap) y1 = above; else x1 = right;
+      }
+    }
+    if (x1 === x && y1 === y) return;
+    view = { ...view, e: view.e - (x1 - x) / view.scale, n: view.n + (y1 - y) / view.scale };
     redraw();
   }
 
