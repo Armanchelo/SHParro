@@ -49,3 +49,18 @@ test("datos del punto: zona vecina solo cerca del borde y cartas solo en México
   assert.equal(facts["Carta 1:50,000"], "E14A39");
   assert.ok(!("Carta 1:50,000" in Object.fromEntries(pointFacts(40.5, -73.5, 18))));
 });
+
+test("Cielo GNSS: el cono de visión pasa por los puntos que se ven a la elevación de la máscara", async () => {
+  const { pointInView } = await import("../tools/gnss-sky/globe.js");
+  const xyz = (lat, lng, radius) => [Math.cos(lat) * Math.cos(lng), Math.cos(lat) * Math.sin(lng), Math.sin(lat)].map(v => v * radius);
+  const D = Math.PI / 180, R = 6371, here = { lat: 28.64, lon: -106.08 };
+  const up = xyz(here.lat * D, here.lon * D, 1), base = up.map(v => v * R);
+  for (const mask of [10, 15, 20]) for (const azimuth of [0, 90, 215]) for (const altitude of [500, 20200]) {
+    const [lat, lng] = pointInView(here, azimuth, mask, altitude);
+    const ray = xyz(lat * D, lng * D, R + altitude).map((v, i) => v - base[i]);
+    const elevation = Math.asin(ray.reduce((sum, v, i) => sum + v * up[i], 0) / Math.hypot(...ray)) / D;
+    assert.ok(Math.abs(elevation - mask) < 1e-6, `${mask}° ${azimuth}° ${altitude} km → ${elevation}`);
+  }
+  assert.ok(pointInView(here, 0, 15, 20200)[0] > here.lat); // azimut 0: hacia el norte
+  assert.ok(pointInView(here, 90, 15, 500)[1] > here.lon); // azimut 90: hacia el este
+});

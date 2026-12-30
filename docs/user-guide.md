@@ -24,6 +24,7 @@ La lee el chat de JARVIS para contestar qué hace cada herramienta y dónde est�
 ## gnss-sky
 
 - Satélites GPS, GLONASS, Galileo y BeiDou en un globo 3D y en la vista del cielo, con DOP y pronóstico de 24 horas para la ubicación del dispositivo o un punto tocado en el globo.
+- El cono del globo abarca el cielo sobre la máscara desde tu punto. Las órbitas se dibujan al 40 % de su altura real para que la Tierra se vea más grande; la ficha del satélite da la altura verdadera.
 - Filtros por sistema y máscara de elevación de 10°, 15° o 20°. Un deslizador cambia la hora y «Ahora» vuelve al tiempo real.
 - Al tocar un satélite salen su ficha y su órbita.
 - Avisos GPS con los satélites fuera de servicio, y clima espacial con el índice Kp y el riesgo para RTK.

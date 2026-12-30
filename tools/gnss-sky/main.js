@@ -73,6 +73,7 @@ async function loadSpaceWeather() {
 function setObserver(observer) {
   state.observer = observer;
   globe?.setObserver(observer);
+  globe?.setCone(observer, state.mask);
   renderLocationLabel();
   update();
   requestForecast();
@@ -97,7 +98,7 @@ function locateDevice({ announce = false } = {}) {
   navigator.geolocation.getCurrentPosition(position => {
     const { latitude, longitude, altitude, accuracy } = position.coords;
     setObserver({ lat: latitude, lon: longitude, height: altitude ?? 0, label: `Mi ubicación (±${Math.round(accuracy)} m)`, source: "gps" });
-    globe?.focus(latitude, longitude, 4.6);
+    globe?.focus(latitude, longitude);
     if (announce) toast("Ubicación del dispositivo actualizada.", { tone: "success" });
   }, () => {
     setObserver({ ...FALLBACK });
@@ -361,6 +362,7 @@ $("#systemToggles").addEventListener("click", event => {
 $$("[data-mask]").forEach(button => button.addEventListener("click", () => {
   state.mask = Number(button.dataset.mask);
   $$("[data-mask]").forEach(b => b.setAttribute("aria-pressed", String(b === button)));
+  globe?.setCone(state.observer, state.mask);
   renderLocationLabel();
   update();
   requestForecast();
@@ -383,7 +385,7 @@ menu.addEventListener("click", event => {
   else if (option === "server") {
     if (!state.server) { toast("La ubicación del servidor solo está disponible dentro de JARVIS.", { tone: "danger" }); return; }
     setObserver({ ...state.server, source: "server" });
-    globe?.focus(state.server.lat, state.server.lon, 4.6);
+    globe?.focus(state.server.lat, state.server.lon);
   } else {
     state.picking = true;
     toast("Toca un punto del globo para calcular desde ahí.");

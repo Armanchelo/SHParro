@@ -159,6 +159,7 @@ Inventario de lo que cada herramienta debe seguir haciendo después de cualquier
 - [ ] Los 4 sistemas se distinguen por forma, color y prefijo (● G, ▲ R, ◆ E, ■ C) en el globo, el cielo, los chips y las gráficas.
 - [ ] Dentro de JARVIS, las imágenes de la Tierra llegan por `/api/espacio/tierra/...` y no se descargan al reabrir; fuera de JARVIS llegan directo de la NASA.
 - [ ] Los filtros de sistema cambian el globo, el cielo, el DOP y el pronóstico.
+- [ ] El cono sale al abrir, cambia con la máscara y la ubicación, los satélites con etiqueta quedan dentro, y no estorba para elegir un punto del globo.
 - [ ] La máscara (10°, 15° o 20°) cambia los visibles, el DOP y el pronóstico.
 - [ ] El deslizador mueve el globo, el cielo, el DOP y el cursor de las gráficas; "Ahora" vuelve al tiempo real.
 - [ ] Tocar un satélite abre su ficha y dibuja su órbita; Esc la cierra.
