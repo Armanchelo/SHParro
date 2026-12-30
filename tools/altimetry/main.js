@@ -11,6 +11,7 @@ import { buildSurface } from "./surface.js";
 import { linkKey, suggestLines } from "./suggest.js";
 import { INDEX_EVERY, MAX_LEVELS, traceContours } from "./contours.js";
 import { toDxf } from "./dxf.js";
+import { EXAGGERATIONS, createSolidView, startingExaggeration } from "./solid.js";
 import { createBasemap } from "./basemap.js";
 import { drawScene } from "./scene.js";
 import { openImport } from "./import-dialog.js";
@@ -45,7 +46,7 @@ let stale = true; // el trabajo cambió: hay que volver a calcular superficie, c
 let undoStack = [], redoStack = [];
 let saveFailed = false;
 // start: primer punto de una línea que aún no existe. line: id de la línea que se está alargando.
-const ui = { tool: "select", selection: null, start: null, line: null, drawingLimit: false, triangles: true, contours: true, map: false };
+const ui = { tool: "select", selection: null, start: null, line: null, drawingLimit: false, triangles: true, contours: true, breaks: true, map: false, solid: false };
 
 const findPoint = id => job.points.find(point => point.id === id) ?? null;
 const findLine = id => job.lines.find(line => line.id === id) ?? null;
@@ -148,7 +149,55 @@ const plan = createPlan($("#plan"), {
   covered: () => ({ top: $("#top .alt-bar").offsetHeight, card: ui.selection ? $("#selection").getBoundingClientRect() : null })
 });
 
+/* ---------- Vista 3D ---------- */
+
+let solid = null; // se crea la primera vez que se pide
+let solidOf = null; // superficie y curvas que tiene cargadas
+let turned = 0, solidHinted = false;
+const coveredTop = () => $("#top .alt-bar").offsetHeight;
+
+/** Pone al día lo que se esté viendo, plano o sólido. */
+function redraw() {
+  if (ui.solid && !surface.triangles.length) showSolid(false); // se deshizo la superficie, o hay cruces
+  $("#toggleSolid").disabled = !surface.triangles.length;
+  if (!ui.solid) { plan.redraw(); return; }
+  if (solidOf?.surface !== surface || solidOf.contours !== contours) {
+    solid.load(surface, contours);
+    solidOf = { surface, contours };
+  }
+  solid.show({ triangles: ui.triangles, contours: ui.contours, breaks: ui.breaks });
+}
+
+function setLift(index) {
+  $("#liftRange").value = index;
+  $("#liftValue").textContent = `V ${EXAGGERATIONS[index]}×`;
+  solid.setLift(EXAGGERATIONS[index]);
+}
+
+function resetSolid() {
+  setLift(EXAGGERATIONS.indexOf(startingExaggeration(solid.size)));
+  solid.fit(undefined, coveredTop());
+}
+
+function showSolid(on) {
+  if (on && !solid) {
+    solid = createSolidView($("#solid"), { onTurn: heading => { if (heading !== turned) { turned = heading; $("#solidNorth").style.transform = `rotate(${-heading}rad)`; } } });
+    if (!solid) { toast("Este navegador no puede mostrar 3D (falta WebGL 2).", { tone: "danger" }); return; }
+    $("#liftRange").max = EXAGGERATIONS.length - 1;
+  }
+  if (on) setTool("select"); // termina la línea en curso: se dibuja en planta
+  ui.solid = on;
+  if (on) select(null);
+  $("#stage").toggleAttribute("data-solid", on);
+  $("#toggleSolid").setAttribute("aria-pressed", String(on));
+  for (const id of ["solid", "lift", "fromAbove", "showBreaks"]) $(`#${id}`).hidden = !on;
+  renderHint();
+  redraw();
+  if (on) resetSolid();
+}
+
 function showHover(spot) {
+  if (ui.solid) return; // ahí va la ayuda del 3D
   const point = spot?.kind === "point" ? findPoint(spot.id) : null;
   $("#planStatus").textContent = point ? `${point.name} · E ${meters(point.e)}  N ${meters(point.n)}  Z ${meters(point.z)}` : HINTS[ui.tool] ?? "";
 }
@@ -157,7 +206,8 @@ const isDrawing = () => ui.start !== null || ui.line !== null || ui.drawingLimit
 
 /** Ayuda de la herramienta y, a media línea, el botón para terminarla: en el teléfono no hay Esc. */
 function renderHint() {
-  $("#hint").hidden = ui.tool === "select";
+  $("#hint").hidden = ui.solid ? solidHinted : ui.tool === "select";
+  if (ui.solid) $("#planStatus").textContent = "Arrastra para girar. Para mover, usa dos dedos, el botón derecho o Mayús.";
   $("#finish").hidden = !isDrawing();
 }
 
@@ -231,11 +281,12 @@ function setTool(tool) {
   $$("[data-tool]", $("#tools")).forEach(button => button.setAttribute("aria-pressed", String(button.dataset.tool === tool)));
   showHover(null);
   renderHint();
-  plan.redraw();
+  redraw();
 }
 
 /** Elegir en el plano o en una lista: lo elegido queda a la vista, sin la hoja en el teléfono ni la ficha encima. */
 function pick(selection, point) {
+  if (ui.solid) showSolid(false); // la ficha y lo elegido se ven en planta
   if (PHONE.matches) showPanel(false);
   select(selection);
   plan.reveal(point);
@@ -393,7 +444,7 @@ function update() {
   renderPoints();
   renderMap();
   renderHint();
-  plan.redraw();
+  redraw();
 }
 
 /* ---------- Eventos ---------- */
@@ -410,6 +461,7 @@ on(document, "click", "[data-open]", async () => {
   })) return;
   finish();
   ui.selection = null;
+  if (ui.solid) showSolid(false);
   change(() => { job = jobFrom(data.points, data.name); });
   plan.fit();
   toast(`${plural(job.points.length, "punto", "puntos")} y ${plural(job.pairs.length, "par", "pares")} arriba/abajo.`, { tone: "success" });
@@ -481,7 +533,7 @@ on($("#shows"), "click", "[data-show]", (_, toggleButton) => {
   const layer = toggleButton.dataset.show;
   ui[layer] = !ui[layer];
   toggleButton.setAttribute("aria-pressed", String(ui[layer]));
-  plan.redraw();
+  redraw();
 });
 /* ---------- Mapa base ---------- */
 
@@ -523,9 +575,13 @@ $("#finish").addEventListener("click", finish);
 on($("#selection"), "click", "[data-deselect]", () => select(null));
 $("#undo").addEventListener("click", () => travel(undoStack, redoStack));
 $("#redo").addEventListener("click", () => travel(redoStack, undoStack));
-$("#zoomIn").addEventListener("click", () => plan.zoom(1.5));
-$("#zoomOut").addEventListener("click", () => plan.zoom(1 / 1.5));
-$("#fit").addEventListener("click", () => plan.fit());
+$("#zoomIn").addEventListener("click", () => (ui.solid ? solid : plan).zoom(1.5));
+$("#zoomOut").addEventListener("click", () => (ui.solid ? solid : plan).zoom(1 / 1.5));
+$("#fit").addEventListener("click", () => { if (ui.solid) resetSolid(); else plan.fit(); });
+$("#toggleSolid").addEventListener("click", () => showSolid(!ui.solid));
+for (const type of ["pointerdown", "keydown"]) $("#solid").addEventListener(type, () => { solidHinted = true; renderHint(); });
+$("#fromAbove").addEventListener("click", () => solid.fit({ heading: 0, pitch: Math.PI / 2 }, coveredTop()));
+$("#liftRange").addEventListener("input", ({ target }) => setLift(Number(target.value)));
 
 document.addEventListener("keydown", event => {
   if (event.target.closest?.("input:not([type=checkbox]), textarea, select, dialog")) return;

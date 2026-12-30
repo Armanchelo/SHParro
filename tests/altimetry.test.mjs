@@ -7,6 +7,7 @@ import { traceContours } from "../tools/altimetry/contours.js";
 import { toDxf } from "../tools/altimetry/dxf.js";
 import { suggestLines } from "../tools/altimetry/suggest.js";
 import { tileCorner, toTile, visibleTiles } from "../tools/altimetry/basemap.js";
+import { firstHit, solidMesh, startingExaggeration } from "../tools/altimetry/solid.js";
 import { geographicToUtm } from "../assets/js/core/geodesy.js";
 import { MIN_FACE, buildSurface } from "../tools/altimetry/surface.js";
 
@@ -330,4 +331,58 @@ test("mapa: respeta el acercamiento máximo y no pide nada con la vista demasiad
   const near = visibleTiles({ view, width: 1280, height: 800, zone: 14, maxZoom: 19 });
   assert.ok(near.length <= 4 && near.every(([z]) => z === 19));
   assert.deepEqual(visibleTiles({ view: { ...view, scale: 1e-4 }, width: 1280, height: 800, zone: 14, maxZoom: 19 }), []);
+});
+
+/* ---------- Sólido 3D ---------- */
+
+/** Un sólido cierra si cada lado de cada cara lo recorre otra cara en sentido contrario. */
+function openEdges({ positions }) {
+  const count = new Map();
+  const corner = i => positions.slice(3 * i, 3 * i + 3).map(value => value.toFixed(6)).join();
+  for (let i = 0; i < positions.length / 3; i += 3) {
+    for (const [a, b] of [[i, i + 1], [i + 1, i + 2], [i + 2, i]]) {
+      const [p, q] = [corner(a), corner(b)];
+      count.set(`${p}|${q}`, (count.get(`${p}|${q}`) ?? 0) + 1);
+    }
+  }
+  return [...count].filter(([key, times]) => count.get(key.split("|").reverse().join("|")) !== times).length;
+}
+const volume = ({ positions: p }) => {
+  let sum = 0;
+  for (let i = 0; i < p.length; i += 9) sum += p[i] * (p[i + 4] * p[i + 8] - p[i + 5] * p[i + 7]) + p[i + 1] * (p[i + 5] * p[i + 6] - p[i + 3] * p[i + 8]) + p[i + 2] * (p[i + 3] * p[i + 7] - p[i + 4] * p[i + 6]);
+  return sum / 6;
+};
+
+test("3D: el sólido de la calle cierra sin huecos y sus caras miran hacia afuera, también con la orilla recortada", () => {
+  const job = withLines(street(["1-2"]));
+  for (const surface of [buildSurface(job), buildSurface({ ...job, maxSide: 30 })]) {
+    const mesh = solidMesh(surface);
+    assert.equal(openEdges(mesh), 0);
+    assert.equal(mesh.topCount, surface.triangles.length * 3);
+    // Volumen por las caras contra la suma de prismas hasta la base: solo coincide si está cerrado y bien orientado.
+    const floor = mesh.positions.at(-1);
+    const prisms = surface.triangles.reduce((sum, t) => {
+      const [a, b, c] = t.map(i => surface.vertices[i]);
+      return sum + Math.abs((b.e - a.e) * (c.n - a.n) - (b.n - a.n) * (c.e - a.e)) / 2 * ((a.z + b.z + c.z) / 3 - mesh.center.z - floor);
+    }, 0);
+    assert.ok(Math.abs(volume(mesh) - prisms) < 1e-3 * prisms);
+  }
+});
+
+test("3D: el terreno bajo el cursor es la primera cara que toca la vista, con la exageración aplicada", () => {
+  const { positions, normals } = solidMesh({ vertices: [{ e: 0, n: 0, z: 0 }, { e: 10, n: 0, z: 0 }, { e: 0, n: 10, z: 0 }, { e: 10, n: 10, z: 2 }], triangles: [[0, 1, 2], [1, 3, 2]] });
+  const faces = positions.flatMap((_, i) => (i % 3 ? [] : [...positions.slice(i, i + 3), ...normals.slice(i, i + 3)]));
+  // El centro está a media altura: la esquina baja queda a -1 y la alta a +1.
+  assert.ok(Math.abs(firstHit(faces, 1, [-4, -4, 50], [0, 0, -1]) - 51) < 1e-9);
+  assert.ok(Math.abs(firstHit(faces, 10, [4.999, 4.999, 50], [0, 0, -1]) - 40) < 0.02);
+  assert.equal(firstHit(faces, 1, [20, 20, 50], [0, 0, -1]), null);
+});
+
+test("3D: sin triángulos no hay sólido; plano y con mucho desnivel también se ven bien", () => {
+  assert.equal(solidMesh({ vertices: [], triangles: [] }), null);
+  const flat = solidMesh({ vertices: [{ e: 0, n: 0, z: 5 }, { e: 10, n: 0, z: 5 }, { e: 0, n: 10, z: 5 }], triangles: [[0, 1, 2]] });
+  assert.ok(volume(flat) > 0 && openEdges(flat) === 0);
+  assert.equal(startingExaggeration(flat.size), 1);
+  assert.equal(startingExaggeration({ across: 500, relief: 2 }), 30);
+  assert.equal(startingExaggeration({ across: 500, relief: 200 }), 1);
 });

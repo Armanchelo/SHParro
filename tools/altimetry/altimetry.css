@@ -17,6 +17,13 @@ body { overflow: hidden; }
 .alt-credit { position: absolute; right: 0; bottom: 0; z-index: 1; margin: 0; padding: 0 4px; background: var(--surface); color: var(--text-2); font-size: 10px; line-height: 12px; }
 .alt-credit[hidden] { display: none; }
 .alt-range { width: 100%; }
+.alt-solid { position: absolute; inset: 0; width: 100%; height: 100%; cursor: grab; touch-action: none; }
+.alt-solid:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.alt-lift { position: absolute; left: var(--sp-3); bottom: calc(var(--sp-3) + env(safe-area-inset-bottom)); gap: var(--sp-2); width: min(250px, calc(100% - 90px)); padding: var(--sp-2) var(--sp-3); font-size: var(--fs-xs); }
+.alt-lift label { flex: 1; }
+.alt-lift output { font-weight: 700; }
+.alt-lift svg { flex: none; width: 34px; height: 36px; fill: var(--text-2); font: 600 10px var(--font-sans); }
+.alt-stage[data-solid] > :is(svg, .alt-basemap, .alt-credit), .alt-stage[data-solid] :is(#tools, #toggleMap) { display: none; }
 
 .alt-float { display: flex; align-items: center; gap: 2px; padding: 4px; border: 1px solid var(--border); border-radius: var(--r-lg); background: var(--surface); box-shadow: var(--shadow-md); pointer-events: auto; }
 .alt-float[hidden] { display: none; }

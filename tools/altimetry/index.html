@@ -20,6 +20,8 @@
       <canvas class="alt-basemap" id="basemap" aria-hidden="true" hidden></canvas>
       <svg id="plan" role="img" aria-label="Plano del levantamiento. El panel de datos contiene los mismos datos."></svg>
 
+      <canvas class="alt-solid" id="solid" role="img" tabindex="0" aria-label="Superficie en 3D. Flechas para girar, Mayús y flechas para mover, más y menos para acercar." hidden></canvas>
+
       <div class="alt-top" id="top">
         <div class="alt-bar">
           <div class="alt-float alt-tools" id="tools" role="group" aria-label="Herramienta">
@@ -34,6 +36,7 @@
           <div class="alt-float" id="shows" role="group" aria-label="Mostrar">
             <button class="sp-btn sp-btn--ghost" data-show="triangles" type="button" aria-pressed="true">Triángulos</button>
             <button class="sp-btn sp-btn--ghost" data-show="contours" type="button" aria-pressed="true">Curvas</button>
+            <button class="sp-btn sp-btn--ghost" id="showBreaks" data-show="breaks" type="button" aria-pressed="true" hidden>Quiebres</button>
             <button class="sp-btn sp-btn--ghost" id="toggleMap" type="button" aria-pressed="false" disabled>Mapa</button>
           </div>
           <div class="alt-float alt-files">
@@ -53,8 +56,14 @@
       <div class="sp-empty sp-plan__empty alt-empty" id="planEmpty"><svg class="sp-icon" aria-hidden="true"><use href="../../assets/icons.svg#i-layers"/></svg><strong>Todavía no hay puntos</strong><span>Abre un TXT o CSV con punto, este, norte y elevación.</span>
         <button class="sp-btn sp-btn--primary" type="button" data-open><svg class="sp-icon" aria-hidden="true"><use href="../../assets/icons.svg#i-upload"/></svg>Abrir puntos</button></div>
 
+      <div class="alt-float alt-lift" id="lift" hidden>
+        <svg id="solidNorth" viewBox="-14 -18 28 30" aria-hidden="true"><path d="M0 -8L6 10L0 6L-6 10Z"/><text y="-10" text-anchor="middle">N</text></svg>
+        <label>Exageración vertical <output id="liftValue" for="liftRange"></output><input class="alt-range" id="liftRange" type="range" min="0" step="1"></label>
+      </div>
       <p class="alt-credit" id="mapCredit" hidden></p>
       <div class="alt-float alt-zoom" role="group" aria-label="Vista">
+        <button class="sp-btn sp-btn--ghost sp-btn--icon" id="toggleSolid" type="button" aria-pressed="false" title="Ver como sólido en 3D" disabled><strong>3D</strong></button>
+        <button class="sp-btn sp-btn--ghost sp-btn--icon" id="fromAbove" type="button" aria-label="Ver desde arriba" title="Ver desde arriba" hidden><svg class="sp-icon" aria-hidden="true"><use href="../../assets/icons.svg#i-top-view"/></svg></button>
         <button class="sp-btn sp-btn--ghost sp-btn--icon" id="zoomIn" type="button" aria-label="Acercar" title="Acercar"><svg class="sp-icon" aria-hidden="true"><use href="../../assets/icons.svg#i-zoom-in"/></svg></button>
         <button class="sp-btn sp-btn--ghost sp-btn--icon" id="zoomOut" type="button" aria-label="Alejar" title="Alejar"><svg class="sp-icon" aria-hidden="true"><use href="../../assets/icons.svg#i-zoom-out"/></svg></button>
         <button class="sp-btn sp-btn--ghost sp-btn--icon" id="fit" type="button" aria-label="Ver todo" title="Ver todo"><svg class="sp-icon" aria-hidden="true"><use href="../../assets/icons.svg#i-fit"/></svg></button>
