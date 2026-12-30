@@ -413,6 +413,7 @@ button.am-control:not(.am-glass) { border: 0; background: transparent; }
   .am-control { width: 44px; height: 44px; }
   .am-popover { width: min(240px, calc(100vw - 80px)); grid-template-columns: repeat(2, 1fr); }
   .am-panel {
+    z-index: calc(var(--z-map-ui) + 1); /* sobre los controles, que tapaban Cerrar */
     top: auto;
     right: 0;
     bottom: 0;

@@ -59,6 +59,7 @@
 @page { size: letter portrait; margin: 12mm; }
 
 @media print {
+  :root[data-theme] { color-scheme: light; } /* si no, el papel sale negro en oscuro */
   body { min-height: 0; background: none; }
   .rep-page, .sp-toast-region, .sp-dialog { display: none !important; }
   /* El papel es blanco con cualquier tema. Cambiar data-theme en beforeprint no sirve: Chromium ya calculó los tokens. */
