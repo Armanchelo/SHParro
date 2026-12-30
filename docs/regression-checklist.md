@@ -122,7 +122,7 @@ Inventario de lo que cada herramienta debe seguir haciendo después de cualquier
 - [ ] Línea: encadenar, terminar con «Terminar» o Esc, cerrar en el primer punto, continuar, invertir lado y borrar; deshacer y rehacer recuperan cada paso.
 - [ ] Líneas sugeridas: punteadas, sin efecto en la superficie ni el DXF; aceptar, alargar una ya dibujada, descartar (no regresa al recargar) y deshacer.
 - [ ] «Mapa»: apagado no hace peticiones; pide la zona la primera vez; los puntos caen en su lugar al acercar y mover; muestra la atribución; avisa sin internet y con coordenadas locales. Abrir otro levantamiento lo apaga.
-- [ ] «3D»: se desactiva sin superficie; girar, mover y acercar con mouse, dedos y teclado; desde arriba y «Ver todo»; la exageración siempre rotulada y el norte gira; tema claro y oscuro; al volver, el plano conserva su encuadre.
+- [ ] «3D»: se desactiva sin superficie; girar, mover y acercar con mouse, dedos y teclado (el giro vertical va al revés con el dedo que con el mouse); desde arriba y «Ver todo»; la exageración siempre rotulada y el norte gira; tema claro y oscuro; al volver, el plano conserva su encuadre.
 - [ ] Dos líneas cruzadas se marcan en el plano y no hay triángulos hasta corregirlas.
 - [ ] Informa los puntos de abajo que acomodó y cuánto; la tabla conserva lo medido.
 - [ ] Límite y lado máximo recortan la orilla.

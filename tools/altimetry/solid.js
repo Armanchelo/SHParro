@@ -260,7 +260,7 @@ export function createSolidView(canvas, { onTurn }) {
 
   function turn(dx, dy) {
     framed = null;
-    camera.heading -= dx * 0.008;
+    camera.heading += dx * 0.008; // lo cercano sigue al cursor
     camera.pitch = Math.max(0.03, Math.min(TOP, camera.pitch + dy * 0.008));
     redraw();
   }
@@ -296,7 +296,8 @@ export function createSolidView(canvas, { onTurn }) {
       move(after.x - before.x, after.y - before.y);
       if (before.gap && after.gap) zoom(after.gap / before.gap, after.x, after.y);
     } else if (pointers.size === 1) {
-      if (event.shiftKey || event.buttons & 6) move(dx, dy); else turn(dx, dy);
+      if (event.shiftKey || event.buttons & 6) move(dx, dy);
+      else turn(dx, event.pointerType === "touch" ? -dy : dy); // con el dedo, subir muestra más desde arriba
     }
   });
   for (const type of ["pointerup", "pointercancel"]) canvas.addEventListener(type, event => pointers.delete(event.pointerId));

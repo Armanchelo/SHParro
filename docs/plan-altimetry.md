@@ -2,7 +2,7 @@
 
 Herramienta nueva para triangular un levantamiento respetando guarniciones y otros quiebres casi verticales, y sacar curvas de nivel que no brinquen de la banqueta al arroyo.
 
-**Estado:** las cinco fases están hechas, en la rama `altimetry` con un commit por fase. Falta comparar con CivilCAD, probar las sugerencias con otro levantamiento real y la vista 3D en un teléfono. Solo toca SHParro.
+**Estado:** las cinco fases están hechas, en la rama `altimetry` con un commit por fase. Falta comparar con CivilCAD y probar las sugerencias con otro levantamiento real. Solo toca SHParro.
 
 | Fase | Resultado | Tamaño |
 |---|---|---|
@@ -101,15 +101,15 @@ El levantamiento real no trae un cruce confirmado y es de una sola forma de leva
 - **Privacidad:** el proveedor recibe qué lugar se está viendo, no los puntos. El diálogo lo dice. Para probar se usan lugares públicos, nunca un levantamiento real.
 - **Comprobado:** en las zonas 12, 13 y 14 coincide a menos de 1 mm con otra fórmula de conversión (serie de Krüger). A la vista, puntos en el Ángel (zona 14) y la Minerva (13) caen a unos metros del centro del monumento, y no hay giro ni separación entre teselas. En la zona 12 falta verlo sobre un punto conocido.
 
-## Fase 5: vista 3D como sólido (lista, falta probarla en un teléfono real)
+## Fase 5: vista 3D como sólido (lista)
 
 `solid.js` cierra la superficie con costados y base, y la dibuja en WebGL 2.
 
 - **Sin three.js:** es una sola malla con líneas y no justifica una librería. `plan-3d-view.md` sí la necesita, por su lector de GLB.
 - **Botón «3D»** junto a los de vista. Las herramientas de dibujo se esconden; elegir algo en «Datos» regresa a la planta.
 - **Exageración vertical:** empieza en la que hace ver el desnivel como un 12 % del ancho (30× en el levantamiento de prueba), va de 1× a 100× y siempre está rotulada. Los datos conservan sus metros.
-- **Movimiento:** gira y acerca respecto al terreno bajo el cursor; así de cerca no se pierde de vista.
-- **Comprobado:** el sólido de la calle sintética cierra sin huecos y su volumen coincide con la suma de prismas; un pico de 1.5 m salta a la vista; con 3,000 puntos carga en 0.1 s y se mueve a unos 60 cuadros por segundo en computadora. En pantalla de teléfono solo se simuló el tamaño y el tacto.
+- **Movimiento:** gira y acerca respecto al terreno bajo el cursor; así de cerca no se pierde de vista. En horizontal, lo cercano sigue al cursor o al dedo. En vertical, bajar el mouse muestra más desde arriba y con el dedo es al revés: así lo prefiere el dueño.
+- **Comprobado:** el sólido de la calle sintética cierra sin huecos y su volumen coincide con la suma de prismas; un pico de 1.5 m salta a la vista; con 3,000 puntos carga en 0.1 s y se mueve a unos 60 cuadros por segundo en computadora. El dueño la probó en su teléfono y gira bien.
 - **Límite conocido:** muy de cerca, alguna línea pegada al costado exterior se desvanece a medio tramo. Es solo del dibujo.
 
 **Independencia:** el mapa base y la vista 3D no se combinan ni se necesitan. Cada uno tiene su botón, y el mapa no se pega sobre el sólido.
