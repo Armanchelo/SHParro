@@ -13,7 +13,7 @@
   <script type="module" src="./main.js"></script>
 </head>
 <body>
-  <main class="sp-page notes-page">
+  <main class="sp-page sp-page--fill notes-page">
     <header class="sp-page-header">
       <div class="sp-page-header__text">
         <span class="sp-eyebrow">Campo / Registro</span>
@@ -43,8 +43,8 @@
       <div id="syncNotice"></div>
     </section>
 
-    <div class="notes-layout">
-      <section class="sp-card notes-editor" aria-labelledby="editorTitle">
+    <div class="notes-layout sp-fill">
+      <section class="sp-card notes-editor sp-fill--scroll" aria-labelledby="editorTitle">
         <div class="sp-card__header">
           <div class="sp-card__heading">
             <span class="sp-eyebrow" id="editorMode">Nueva nota</span>
@@ -101,7 +101,7 @@
         </div>
       </section>
 
-      <aside class="sp-card notes-list" aria-labelledby="notesTitle">
+      <aside class="sp-card notes-list sp-fill--scroll" aria-labelledby="notesTitle">
         <div class="sp-card__heading">
           <span class="sp-eyebrow">Proyecto actual</span>
           <h2 class="sp-card__title" id="notesTitle">Notas guardadas <span class="sp-count" id="notesCount">0</span></h2>

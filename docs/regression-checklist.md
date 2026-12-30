@@ -12,6 +12,14 @@ Inventario de lo que cada herramienta debe seguir haciendo después de cualquier
 - [ ] Dentro de JARVIS aparece "Volver a JARVIS" en la barra lateral; fuera de JARVIS, no.
 - [ ] El monitor del cuarto de JARVIS lista todas las herramientas con su icono SVG.
 
+## Uso de la pantalla (todas menos ArMAPS, Altimetría y Cielo GNSS)
+
+- [ ] A 1920 × 1080 dentro de la shell la herramienta llena la ventana y la página no se desplaza; con 200 filas se desplaza la tabla.
+- [ ] A 1280 × 720 y a 390 px vuelve al orden vertical, sin desbordamiento horizontal. A 390 px no aparece el mapa de puntos ni se piden sus teselas.
+- [ ] Conversor UTM sin internet: el mapa muestra zonas y puntos sin fondo.
+- [ ] Al copiar o bajar CSV, las columnas nuevas van al final (Conversor UTM, TRAN-ALL, CEM); el reporte de TRAN-ALL conserva sus nueve columnas.
+- [ ] CEM: al pasar la ventana de grande a chica y al revés, las pestañas y el visor siguen funcionando.
+
 ## Transformación INEGI (`tran-all`)
 
 - [ ] Configuración obligatoria: marco origen, marco destino, zona UTM (11–16) y tipo de Z.

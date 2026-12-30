@@ -3,6 +3,18 @@
  */
 
 .rpp-page { display: grid; gap: var(--sp-4); }
+.rpp-login { width: 100%; max-width: 760px; }
+.rpp-workspace:not([hidden]), .rpp-side { display: grid; align-content: start; gap: var(--sp-4); }
+.rpp-placeholder { display: none; }
+
+@media screen and (min-width: 1200px) and (min-height: 760px) {
+  .rpp-workspace:not([hidden]) { grid-template-columns: 520px minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); gap: var(--sp-6); align-content: stretch; }
+  .rpp-placeholder { display: grid; align-content: center; }
+  .rpp-placeholder:has(+ .rpp-viewer:not([hidden])) { display: none; }
+  .rpp-page .rpp-viewer:not([hidden]) { grid-template-rows: auto minmax(0, 1fr); min-height: 0; }
+  .rpp-page .rpp-viewer__stage { max-height: none; min-height: 0; }
+  .rpp-page .rpp-raw .rpp-kv { max-height: none; }
+}
 
 /* Formularios */
 .rpp-form { display: grid; gap: var(--sp-3); align-items: end; }
@@ -19,7 +31,7 @@
 .rpp-raw .rpp-kv { margin-top: var(--sp-2); max-height: 320px; overflow: auto; }
 
 /* Visor de PDF */
-.rpp-viewer { display: grid; }
+.rpp-viewer { display: grid; gap: 0; }
 .rpp-viewer__bar {
   display: flex;
   flex-wrap: wrap;

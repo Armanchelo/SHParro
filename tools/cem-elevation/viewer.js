@@ -21,11 +21,11 @@ const MAX_PX = 900; // tope del raster pedido, para no cargar imágenes enormes
 const CDMX = [19.4326, -99.1332];
 const INEGI_WMS = "https://gaia.inegi.org.mx/geoserver/wms";
 
-/** onFindSheet(clave): busca las descargas de una carta en la otra pestaña. */
-export function initViewer({ onFindSheet }) {
+/** onFindSheet(clave): busca las descargas de una carta en la otra pestaña. onPick(lat, lon): clic en el mapa. */
+export function initViewer({ onFindSheet, onPick }) {
   if (!window.L) {
     setStatus($("#viewerStatus"), "No se pudo cargar el mapa (Leaflet). Revisa la conexión.", "danger");
-    return { invalidate() {}, deactivate() {}, loadCartaFromHub() {} };
+    return { invalidate() {}, deactivate() {}, loadCartaFromHub() {}, mark() {}, showPoints() {}, frameSheet() {} };
   }
 
   const map = L.map("demMap", { center: CDMX, zoom: 11, minZoom: 5, maxZoom: 16, zoomControl: false, attributionControl: true });
@@ -102,7 +102,30 @@ export function initViewer({ onFindSheet }) {
   $("#findPinSheet").addEventListener("click", () => onFindSheet($("#pinSheet").dataset.clave));
 
   map.on("mousemove", event => { if (matchMedia("(hover: hover)").matches) showReadout(event.latlng.lat, event.latlng.lng); });
-  map.on("click", event => dropPin(event.latlng));
+  map.on("click", event => { dropPin(event.latlng); onPick(event.latlng.lat, event.latlng.lng); });
+
+  /* ---------- Lo que se consulta en las otras pestañas ---------- */
+
+  const queried = L.featureGroup().addTo(map);
+  const outline = () => ({ color: "#021523", weight: 2, fill: false, interactive: false });
+
+  /** Punto consultado: se marca y se acerca la vista. */
+  function mark(lat, lon) {
+    map.setView([lat, lon], Math.max(map.getZoom(), 13));
+    dropPin(L.latLng(lat, lon));
+  }
+  /** Puntos de la hoja: [{ lat, lon, label }]. */
+  function showPoints(points) {
+    queried.clearLayers();
+    points.forEach(({ lat, lon, label }) => L.circleMarker([lat, lon], { radius: 5, color: "#021523", weight: 1.5, fillColor: "#4dbdff", fillOpacity: 1 }).bindTooltip(label).addTo(queried));
+    if (points.length) map.fitBounds(queried.getBounds(), { padding: [40, 40], maxZoom: 14 });
+  }
+  function frameSheet({ south, west, north, east }) {
+    queried.clearLayers();
+    L.rectangle([[south, west], [north, east]], outline()).addTo(queried);
+    map.fitBounds(queried.getBounds(), { padding: [30, 30] });
+  }
+  new ResizeObserver(() => map.invalidateSize()).observe(map.getContainer());
 
   /* ---------- Carga del DEM para la vista ---------- */
 
@@ -385,5 +408,5 @@ export function initViewer({ onFindSheet }) {
     window.setTimeout(() => { map.invalidateSize(); refresh(); }, 60);
   }
 
-  return { invalidate, deactivate() { active = false; }, loadCartaFromHub };
+  return { invalidate, deactivate() { active = false; }, loadCartaFromHub, mark, showPoints, frameSheet };
 }

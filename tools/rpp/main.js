@@ -227,6 +227,8 @@ $("#downloadPdf").addEventListener("click", () => {
   if (state.bytes) downloadBlob(new Blob([state.bytes], { type: "application/pdf" }), state.filename);
 });
 
+if (matchMedia("(min-width: 1200px) and (min-height: 760px)").matches) $("#rawDetails").open = true;
+
 (async () => {
   if (await hubAvailable()) {
     $("#loginCard").hidden = false;

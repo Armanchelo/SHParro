@@ -8,6 +8,7 @@ La lee el chat de JARVIS para contestar qué hace cada herramienta y dónde est�
 - Se elige marco de origen, marco de destino, zona y tipo de Z, y se llena una tabla con ID, Este, Norte y Z. Se puede pegar desde Excel e intercambiar Este y Norte.
 - Entre ITRF92 e ITRF2008, y entre NAD27 e ITRF2008, la Z debe ser altura elipsoidal.
 - Los resultados se copian para Excel o salen en un reporte para imprimir o guardar como PDF.
+- Muestra cuánto se movió cada punto (ΔE, ΔN y desplazamiento, con mínimo, promedio y máximo del lote), la latitud y longitud de destino, los elipsoides de los dos marcos y, en la computadora, un mapa. El reporte impreso no lleva esas columnas.
 - No recibe coordenadas geográficas: para eso está el Conversor UTM.
 
 ## utm-converter
@@ -15,6 +16,9 @@ La lee el chat de JARVIS para contestar qué hace cada herramienta y dónde est�
 - Convierte de UTM a geográficas y de geográficas a UTM, un punto a la vez o una hoja completa pegada desde Excel.
 - Datums: WGS84, NAD27, ITRF92, ITRF2008 e ITRF2014. Formatos: grados decimales, grados-minutos-segundos y grados-minutos.
 - Los resultados se copian o se descargan en CSV. Funciona sin internet.
+- De cada punto da también los tres formatos de ángulo, UTM, factor de escala k, convergencia, claves de las cartas 1:250,000, 1:50,000 y 1:10,000 y ondulación del geoide. Cerca del borde de la zona agrega las coordenadas en la zona vecina. En la hoja, al entrar a una fila convertida se ven sus datos.
+- Convergencia: azimut geodésico = azimut de cuadrícula + convergencia.
+- En la computadora, un mapa muestra la zona UTM y los puntos; sin internet quedan los puntos y los límites de zona, sin fondo. Con NAD27 las cartas son aproximadas y no se da la ondulación.
 - No cambia de un datum a otro: para eso está TRAN-ALL.
 
 ## gnss-sky
@@ -46,8 +50,11 @@ La lee el chat de JARVIS para contestar qué hace cada herramienta y dónde est�
 - En el visor, al tocar un punto o usar «Mi ubicación» sale la clave de su carta 1:10,000, con «Ver relieve 5 m» y «Descargas». «Mandar a ArMAPS» pasa el relieve al otro mapa.
 - «Carta 5 m» abre un archivo BIL de INEGI (el ZIP que termina en `_b.zip`). Las cartas ya descargadas se guardan en el dispositivo.
 - Cartas 1:10,000: busca una carta por su clave de 8 caracteres y descarga el modelo de superficie (MDS) o de terreno (MDT) en BIL, ASCII o GRID.
+  Con la clave da también sus límites, las cartas 1:50,000 y 1:250,000 que la contienen y sus ocho vecinas, aunque no haya conexión con JARVIS.
 - Consulta puntual: elevación de una coordenada en grados decimales, ondulación del geoide GGM10 y altura elipsoidal del terreno. Con una altura GNSS da la elevación de ese punto y su diferencia con el terreno.
+  Agrega el mínimo, el máximo y el desnivel del terreno alrededor, UTM, factor de escala, convergencia y claves de carta.
 - Consulta masiva: lo mismo para una lista pegada desde Excel; se copia o se descarga en CSV.
+- En una pantalla grande el visor queda siempre al lado de las otras pestañas: un clic en el mapa llena la coordenada y las consultas se marcan en él.
 - El geoide tiene un error estimado de unos 20 cm y pide la altura en ITRF2008 época 2010.0. Para nivelación hay que ligarse a un banco de nivel; la herramienta no hace ese ajuste.
 
 ## stakeout
@@ -58,6 +65,7 @@ La lee el chat de JARVIS para contestar qué hace cada herramienta y dónde est�
 - «Corregir a terreno» convierte las distancias de cuadrícula UTM a terreno; necesita coordenadas UTM y altura.
 - Un punto medido en campo se agrega con su ángulo y distancia.
 - «Hoja de campo» imprime el croquis y la tabla de una base, y «Todas las bases» las imprime juntas. Funciona sin internet y conserva el trabajo al recargar.
+- La tabla de radiación da ángulo, distancia, cinta, azimut, norte y este de cada punto.
 - Solo trabaja en planta. No abre ni exporta DXF, no genera archivos para la estación y no guía al usuario caminando hacia el punto.
 
 ## altimetry
@@ -82,12 +90,14 @@ La lee el chat de JARVIS para contestar qué hace cada herramienta y dónde est�
 ## field-notes
 
 - Notas de campo por proyecto, cada una con título, categoría, descripción y al menos una foto con la ubicación del dispositivo.
+- Cada nota guardada muestra la latitud, longitud, precisión y UTM de su primera foto con ubicación.
 - Dentro de JARVIS se guardan en el servidor y se ven desde cualquier dispositivo. Sin señal quedan pendientes y se suben solas al volver.
 - Se pueden editar y borrar notas, ordenar fotos y crear, renombrar o eliminar proyectos.
 
 ## table-extract
 
 - Abre PDFs o carpetas, muestra sus páginas y permite asignar una plantilla JSON a cada página. Los PDFs no salen del navegador.
+- De cada página dice el tamaño, cuántas palabras trae o si parece escaneada; del archivo, su título, autor, programa y fecha.
 - Todavía no extrae datos, no exporta a Excel y no lee PDFs escaneados: solo está hecha la primera fase.
 
 ## rpp

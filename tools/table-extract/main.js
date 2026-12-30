@@ -99,6 +99,47 @@ function renderTemplates() {
   }));
 }
 
+/** Escala con la que la página llena el ancho del visor. */
+async function fitZoom(documentItem, page) {
+  const { width } = (await documentItem.pdf.getPage(page.number)).getViewport({ scale: 1 });
+  const wrap = $("#canvasWrap"), style = getComputedStyle(wrap);
+  const free = wrap.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+  return Math.min(ZOOM.max, Math.max(ZOOM.min, Math.floor(free / width * 100) / 100));
+}
+
+const PDF_DATE = /^D:(\d{4})(\d{2})(\d{2})/;
+
+/** Tamaño, si trae texto o es escaneada (sin texto no hay tablas que leer sin OCR) y origen del PDF. */
+async function renderFacts() {
+  const documentItem = selectedDocument();
+  const page = selectedPage();
+  if (!page) {
+    render($("#pageFacts"), html`<p class="sp-muted">Al abrir un PDF verás el tamaño de la página, si trae texto o es escaneada, y el origen del archivo.</p>`);
+    return;
+  }
+  try {
+    const pdfPage = await documentItem.pdf.getPage(page.number);
+    const { width, height } = pdfPage.getViewport({ scale: 1 });
+    const [{ items }, { info }] = await Promise.all([pdfPage.getTextContent(), documentItem.pdf.getMetadata()]);
+    if (page !== selectedPage()) return;
+    const words = items.reduce((sum, { str }) => sum + str.split(/\s+/).filter(Boolean).length, 0);
+    const date = PDF_DATE.exec(info.CreationDate ?? "");
+    const mm = points => Math.round(points * 25.4 / 72);
+    render($("#pageFacts"), html`<dl class="sp-kv">
+      <dt>Contenido</dt><dd>${words ? plural(words, "palabra", "palabras") : "Sin texto: parece escaneada"}</dd>
+      <dt>Tamaño</dt><dd>${mm(width)} × ${mm(height)} mm</dd>
+      <dt>Orientación</dt><dd>${width > height ? "Horizontal" : "Vertical"}</dd>
+      <dt>Páginas con plantilla</dt><dd>${documentItem.pages.filter(item => item.templateId).length} de ${documentItem.pageCount}</dd>
+      <dt>Archivo</dt><dd>${(documentItem.file.size / 1048576).toFixed(2)} MB</dd>
+      ${[["Título", info.Title], ["Autor", info.Author], ["Creado con", info.Creator || info.Producer], ["Fecha", date && `${date[3]}/${date[2]}/${date[1]}`]]
+        .filter(([, value]) => value).map(([label, value]) => html`<dt>${label}</dt><dd>${value}</dd>`)}
+    </dl>`);
+  } catch (error) {
+    render($("#pageFacts"), html`<p class="sp-muted">No se pudieron leer los datos de esta página.</p>`);
+    console.warn(error);
+  }
+}
+
 function updateViewerControls() {
   const documentItem = selectedDocument();
   const page = selectedPage();
@@ -107,7 +148,7 @@ function updateViewerControls() {
   $("#zoomOut").disabled = !page || state.zoom <= ZOOM.min + 1e-9;
   $("#zoomIn").disabled = !page || state.zoom >= ZOOM.max - 1e-9;
   $("#pageIndicator").textContent = page ? `${page.number} / ${documentItem.pageCount}` : "— / —";
-  $("#zoomIndicator").textContent = `${Math.round(state.zoom * 100)}%`;
+  $("#zoomIndicator").textContent = `${Math.round((state.zoom ?? 1) * 100)}%`;
 }
 
 async function renderCurrentPage() {
@@ -119,8 +160,10 @@ async function renderCurrentPage() {
     try { await state.renderTask.promise; } catch { /* cancelled on purpose */ }
     state.renderTask = null;
   }
+  if (page) state.zoom ??= await fitZoom(documentItem, page).catch(() => 1);
   updateViewerControls();
   renderTemplates();
+  renderFacts();
   $("#viewerDrop").hidden = Boolean(page);
   if (!documentItem || !page) {
     canvas.hidden = true;
@@ -155,7 +198,7 @@ async function renderCurrentPage() {
 function selectDocument(id) {
   state.selectedDocumentId = id;
   state.selectedPageNumber = selectedDocument()?.pages[0]?.number || null;
-  state.zoom = 1;
+  state.zoom = null; // se ajusta al ancho
   renderDocuments();
   renderPages();
   renderCurrentPage();

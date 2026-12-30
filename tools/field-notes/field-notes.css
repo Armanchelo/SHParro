@@ -46,7 +46,7 @@
 .notes-image__actions { display: flex; gap: 2px; }
 
 .notes-list { position: sticky; top: var(--sp-5); max-height: calc(100dvh - 2 * var(--sp-5)); overflow: auto; }
-.notes-saved { display: grid; gap: var(--sp-3); }
+.notes-saved { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); align-items: start; gap: var(--sp-3); }
 .notes-card {
   display: grid;
   gap: var(--sp-3);
@@ -74,8 +74,14 @@
 .notes-card__body { display: grid; gap: 4px; min-width: 0; }
 .notes-card__title { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-2); min-width: 0; }
 .notes-card__title h3 { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.notes-card__desc { display: -webkit-box; overflow: hidden; color: var(--text-2); font-size: var(--fs-sm); -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+.notes-card__desc { display: -webkit-box; overflow: hidden; color: var(--text-2); font-size: var(--fs-sm); -webkit-box-orient: vertical; -webkit-line-clamp: 6; white-space: pre-line; }
+.notes-card__place { color: var(--text-2); font-family: var(--font-mono); font-size: var(--fs-xs); }
 .notes-card__actions { display: flex; gap: var(--sp-2); }
+
+@media screen and (min-width: 1200px) and (min-height: 760px) {
+  .notes-layout { grid-template-columns: 500px minmax(0, 1fr); gap: var(--sp-6); align-items: stretch; }
+  .notes-page .notes-list { position: static; max-height: none; }
+}
 
 @media (max-width: 960px) {
   .notes-layout { grid-template-columns: minmax(0, 1fr); }

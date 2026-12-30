@@ -1,11 +1,33 @@
 /* TRAN-ALL: layout only. Components come from assets/css/components.css. */
 
+.tran-layout { display: grid; gap: 0 var(--sp-6); grid-template-columns: minmax(0, 1fr); }
 .tran-page #resultsTable { min-width: 980px; }
+.tran-page #resultsTable :is(th, td.is-num) { white-space: nowrap; }
+.tran-summary { gap: var(--sp-4) var(--sp-6); }
+.tran-facts { display: grid; align-content: start; gap: var(--sp-5); }
+.tran-facts .sp-table { font-size: var(--fs-sm); }
 .tran-page #resultsTable td.is-wrap { min-width: 240px; color: var(--text-2); font-size: var(--fs-xs); }
 .tran-page #pointsSheet { min-width: 520px; }
 .tran-page #pointsSheet .sp-sheet-input { min-width: 12ch; }
 .tran-page #pointsSheet td:nth-child(2) .sp-sheet-input { min-width: 8ch; }
 #resultsCard { scroll-margin-top: var(--sp-4); }
+
+@media (min-width: 961px) {
+  .tran-page .tran-summary { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+}
+@media (min-width: 1200px) {
+  .tran-layout { grid-template-columns: 460px minmax(0, 1fr); grid-template-rows: auto auto minmax(0, 1fr); }
+  .tran-config { grid-row: 1; }
+  .tran-config .sp-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .tran-points { grid-row: 2 / 4; }
+  #resultsCard { grid-area: 1 / 2 / 3 / 3; }
+  .tran-summary { grid-area: 3 / 2; }
+}
+@media screen and (min-width: 1200px) and (min-height: 760px) {
+  .tran-layout { grid-template-rows: auto minmax(0, 1fr) minmax(0, 340px); }
+  .tran-page .tran-summary.sp-fill { display: grid; grid-template-rows: minmax(0, 1fr); }
+  .tran-page .tran-summary .sp-map { height: auto; min-height: 0; }
+}
 
 @media (max-width: 760px) {
   .tran-page .sp-card__footer .sp-btn--lg { width: 100%; }

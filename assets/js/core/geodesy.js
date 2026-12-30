@@ -99,6 +99,22 @@ export function geographicToUtm(latitude, longitude, zone, { ellipsoid = ELLIPSO
   return { easting, northing, south };
 }
 
+/**
+ * Point scale factor k and grid convergence (degrees) of a geographic position (Snyder 1987; Redfearn).
+ * Convergence is positive when grid north lies east of true north: geodetic azimuth = grid azimuth + convergence.
+ */
+export function gridFactors(latitude, longitude, zone, { ellipsoid = ELLIPSOIDS.grs80 } = {}) {
+  const { ep2 } = constants(ellipsoid);
+  const lat = latitude * DEG;
+  const dLon = (longitude - centralMeridian(zone)) * DEG;
+  const cos = Math.cos(lat), T = Math.tan(lat) ** 2, C = ep2 * cos * cos, A = cos * dLon;
+  const k = K0 * (1 + (1 + C) * A ** 2 / 2
+    + (5 - 4 * T + 42 * C + 13 * C ** 2 - 28 * ep2) * A ** 4 / 24
+    + (61 - 148 * T + 16 * T ** 2) * A ** 6 / 720);
+  const convergence = dLon * Math.sin(lat) * (1 + A ** 2 * (1 + 3 * C + 2 * C ** 2) / 3 + A ** 4 * (2 - T) / 15);
+  return { k, convergence: convergence / DEG };
+}
+
 /** Decimal degrees → { degrees, minutes, seconds } of the absolute value. */
 export function decimalToDms(value) {
   const absolute = Math.abs(value);
@@ -108,10 +124,18 @@ export function decimalToDms(value) {
   return { degrees, minutes, seconds: (minutesFloat - minutes) * 60 };
 }
 
-/** −19.5 → −19° 30' 0.000000" */
+/** −19.5 → −19° 30' 0.000000". Rounds before splitting, so it never prints 60". */
 export function formatDms(value, digits = 6) {
-  const { degrees, minutes, seconds } = decimalToDms(value);
-  return `${value < 0 ? "-" : ""}${degrees}° ${minutes}' ${seconds.toFixed(digits)}"`;
+  const scale = 10 ** digits;
+  const units = Math.round(Math.abs(value) * 3600 * scale);
+  const minutes = Math.floor(units / (60 * scale));
+  return `${value < 0 && units ? "-" : ""}${Math.floor(minutes / 60)}° ${minutes % 60}' ${(units % (60 * scale) / scale).toFixed(digits)}"`;
+}
+
+/** −19.5 → −19° 30.000000' */
+export function formatDmm(value, digits = 6) {
+  const units = Math.round(Math.abs(value) * 60 * 10 ** digits) / 10 ** digits;
+  return `${value < 0 && units ? "-" : ""}${Math.floor(units / 60)}° ${(units % 60).toFixed(digits)}'`;
 }
 
 /**

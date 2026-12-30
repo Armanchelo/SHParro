@@ -9,8 +9,11 @@ import { copyText, toTsv, downloadCsv } from "../../assets/js/core/io.js";
 import { createSheet } from "../../assets/js/core/sheet.js";
 import {
   ELLIPSOIDS, utmToGeographic, geographicToUtm, assertGeographicInZone,
-  validateZone, zoneForLongitude, formatDms, parseAngle
+  validateZone, zoneForLongitude, centralMeridian, gridFactors, formatDms, parseAngle
 } from "../../assets/js/core/geodesy.js";
+import { loadGeoid } from "../../assets/js/core/geoid.js";
+import { pointFacts, sheetKeys } from "../../assets/js/core/point-info.js";
+import { createPointsMap } from "../../assets/js/core/points-map.js";
 
 const PRECISION = 6;
 const DATUMS = {
@@ -36,6 +39,7 @@ const MODES = {
 let mode = "utm-geographic";
 const toNumber = value => parseNumber(value, { decimalComma: true }) ?? NaN;
 const datum = () => DATUMS[$("#sourceDatum").value];
+const isNad27 = () => datum() === DATUMS.nad27;
 
 /* ---------- Conversion ---------- */
 
@@ -48,7 +52,7 @@ function resolveZone(longitude) {
   return validateZone(value);
 }
 
-/** Converts one pair of raw inputs according to the current mode. */
+/** Converts one pair of raw inputs; the result always carries latitude and longitude. */
 function convert(a, b) {
   const { ellipsoid } = datum();
   if (mode === "utm-geographic") {
@@ -62,14 +66,58 @@ function convert(a, b) {
   if (!Number.isFinite(latitude) || !Number.isFinite(longitude)) throw new Error("Revisa el formato de latitud y longitud.");
   const zone = resolveZone(longitude);
   assertGeographicInZone(latitude, longitude, zone);
-  return { ...geographicToUtm(latitude, longitude, zone, { ellipsoid }), zone };
+  return { ...geographicToUtm(latitude, longitude, zone, { ellipsoid }), zone, latitude, longitude };
 }
 
 const outputValues = result => mode === "utm-geographic"
   ? [fixed(result.latitude, PRECISION), fixed(result.longitude, PRECISION)]
   : [fixed(result.easting, PRECISION), fixed(result.northing, PRECISION), `${result.zone}${result.south ? "S" : "N"}`];
 
+/** Columnas de consulta: van al final para no mover las que ya se pegaban en Excel. */
+const EXTRA_HEADERS = ["Factor k", "Convergencia", "Carta 1:50,000"];
+function extraValues({ latitude, longitude, zone }) {
+  const { k, convergence } = gridFactors(latitude, longitude, zone, datum());
+  return [fixed(k, 8), formatDms(convergence, 1), sheetKeys(latitude, longitude)["50k"] ?? ""];
+}
+
 /* ---------- Single point ---------- */
+
+let shown = null; // resultado en pantalla; la ondulación llega después y puede ser de otro
+
+/** Todo lo que se sabe del punto. title dice de qué fila salió. */
+function renderPoint(result, title = "") {
+  shown = result;
+  const values = outputValues(result);
+  const { latitude, longitude, zone } = result;
+  const metrics = mode === "utm-geographic"
+    ? [metric("Latitud", values[0]), metric("Longitud", values[1])]
+    : [metric("Este (m)", values[0]), metric("Norte (m)", values[1]), metric("Zona", values[2])];
+  render($("#singleResult"), html`
+    ${title ? html`<strong>${title}</strong>` : ""}
+    <div class="sp-result__grid">${metrics}</div>
+    <dl class="sp-kv sp-kv--lines utm-facts">
+      ${pointFacts(latitude, longitude, zone, { ellipsoid: datum().ellipsoid, approximate: isNad27() }).map(([label, value]) => html`<dt>${label}</dt><dd>${value}</dd>`)}
+      ${isNad27() ? "" : html`<dt>Ondulación del geoide N</dt><dd id="undulation">…</dd>`}
+    </dl>
+    <div class="sp-cluster">
+      <span class="sp-muted">Datum de origen: ${datum().name}</span>
+      <button class="sp-btn sp-btn--sm sp-spacer" type="button" id="copySingle">${icon("copy")}Copiar</button>
+    </div>`);
+  $("#singleResult").hidden = false;
+  $("#copySingle").addEventListener("click", async event => {
+    if (await copyText(values.join("\t"))) flashLabel(event.currentTarget, "Copiado");
+  });
+  if (!isNad27()) {
+    loadGeoid().then(geoid => geoid(latitude, longitude), () => null).then(n => {
+      if (shown === result) $("#undulation").textContent = n === null ? "—" : `${fixed(n, 2)} m`;
+    });
+  }
+}
+
+function hidePoint() {
+  shown = null;
+  $("#singleResult").hidden = true;
+}
 
 function metric(label, value) {
   return html`<div class="sp-metric"><span class="sp-metric__label">${label}</span><span class="sp-metric__value">${value}</span></div>`;
@@ -78,29 +126,17 @@ function metric(label, value) {
 $("#singleForm").addEventListener("submit", event => {
   event.preventDefault();
   const status = $("#singleStatus");
-  const resultBox = $("#singleResult");
   try {
     const [a, b] = mode === "utm-geographic"
       ? [$("#singleEasting").value, $("#singleNorthing").value]
       : [$("#latitude").value, $("#longitude").value];
-    const result = convert(a, b);
-    const values = outputValues(result);
-    const metrics = mode === "utm-geographic"
-      ? [metric("Latitud", values[0]), metric("Longitud", values[1]), metric("Latitud DMS", formatDms(result.latitude)), metric("Longitud DMS", formatDms(result.longitude))]
-      : [metric("Este (m)", values[0]), metric("Norte (m)", values[1]), metric("Zona", values[2])];
-    render(resultBox, html`
-      <div class="sp-result__grid">${metrics}</div>
-      <div class="sp-cluster">
-        <span class="sp-muted">Datum de origen: ${datum().name}</span>
-        <button class="sp-btn sp-btn--sm sp-spacer" type="button" id="copySingle">${icon("copy")}Copiar</button>
-      </div>`);
-    resultBox.hidden = false;
-    $("#copySingle").addEventListener("click", async event => {
-      if (await copyText(values.join("\t"))) flashLabel(event.currentTarget, "Copiado");
-    });
+    single = convert(a, b);
+    renderPoint(single);
+    renderDatum();
+    showMap();
     setStatus(status, "");
   } catch (error) {
-    resultBox.hidden = true;
+    hidePoint();
     setStatus(status, error.message, "danger");
   }
 });
@@ -115,15 +151,21 @@ const sheet = createSheet($("#sheet"), {
   parse: value => parseNumber(value, { decimalComma: true }),
   onChange: () => {
     if (!batchDone) return;
-    batchDone = false;
-    sheet.getRows().forEach(row => { delete row.out; delete row.error; });
+    clearBatch();
+    if (shown !== single) hidePoint();
     sheet.refresh();
     setBatchOutputs(false);
+    showMap();
   }
 });
 
+function clearBatch() {
+  batchDone = false;
+  sheet.getRows().forEach(row => { delete row.out; delete row.error; delete row.result; });
+}
+
 function resultColumns() {
-  return MODES[mode].outputs.map((label, index) => ({
+  return [...MODES[mode].outputs, ...EXTRA_HEADERS].map((label, index) => ({
     key: `out${index}`,
     label,
     numeric: true,
@@ -145,10 +187,11 @@ function convertBatch() {
     return;
   }
   let errors = 0;
-  sheet.getRows().forEach(row => { delete row.out; delete row.error; });
+  clearBatch();
   filled.forEach(({ row }) => {
     try {
-      row.out = outputValues(convert(row.a, row.b));
+      row.result = convert(row.a, row.b);
+      row.out = [...outputValues(row.result), ...extraValues(row.result)];
     } catch (error) {
       row.error = error.message;
       errors += 1;
@@ -157,6 +200,7 @@ function convertBatch() {
   sheet.refresh();
   batchDone = true;
   setBatchOutputs(filled.length > errors);
+  showMap();
   const converted = filled.length - errors;
   setStatus($("#batchStatus"),
     errors
@@ -166,8 +210,11 @@ function convertBatch() {
 }
 
 function batchTable() {
-  const header = [...MODES[mode].inputs.map(column => column.label), ...MODES[mode].outputs, "Datum"];
-  const rows = sheet.getFilledRows().filter(({ row }) => row.out).map(({ row }) => [row.a, row.b, ...row.out, datum().name]);
+  const header = [...MODES[mode].inputs.map(column => column.label), ...MODES[mode].outputs, "Datum", ...EXTRA_HEADERS];
+  const rows = sheet.getFilledRows().filter(({ row }) => row.out).map(({ row }) => {
+    const main = MODES[mode].outputs.length;
+    return [row.a, row.b, ...row.out.slice(0, main), datum().name, ...row.out.slice(main)];
+  });
   return [header, ...rows];
 }
 
@@ -182,10 +229,38 @@ $("#copyResults").addEventListener("click", async event => {
 });
 $("#downloadCsv").addEventListener("click", () => downloadCsv(batchTable(), "coordenadas_convertidas.csv"));
 
+/* ---------- Map ---------- */
+
+const map = createPointsMap($("#map"), { onPick: index => pick(mapped()[index]) });
+let single = null; // punto suelto, cuando no salió de la hoja
+
+const mapped = () => sheet.getFilledRows().filter(({ row }) => row.result);
+const zoneChosen = () => shown?.zone ?? (Number($("#zone").value) || null);
+
+function showMap(focus) {
+  const points = mapped().map(({ row, index }) => ({ ...row.result, label: `Fila ${index + 1}` }));
+  if (single) points.push({ ...single, label: "Coordenada individual" });
+  map.show(points, { zone: zoneChosen(), focus });
+}
+
+/** Muestra una fila convertida en el panel del punto y la resalta en el mapa. */
+function pick(entry) {
+  if (!entry || shown === entry.row.result) return;
+  renderPoint(entry.row.result, `Fila ${entry.index + 1}`);
+  setStatus($("#singleStatus"), "");
+  renderDatum();
+  showMap(mapped().findIndex(({ index }) => index === entry.index));
+}
+$("#sheet").addEventListener("focusin", event => {
+  const index = Number(event.target.dataset.row ?? NaN);
+  pick(mapped().find(entry => entry.index === index));
+});
+
 /* ---------- Mode and datum ---------- */
 
 function setMode(next) {
   mode = next;
+  $("#sheet").dataset.mode = mode;
   $$("[data-mode]").forEach(button => button.setAttribute("aria-pressed", String(button.dataset.mode === mode)));
   $$("[data-mode-only]").forEach(element => { element.hidden = element.dataset.modeOnly !== mode; });
   const autoOption = $("#zone option[data-geo-only]");
@@ -193,34 +268,45 @@ function setMode(next) {
   autoOption.disabled = mode !== "geographic-utm";
   if (mode !== "geographic-utm" && $("#zone").value === "auto") $("#zone").value = "14";
   $("#batchHelp").textContent = MODES[mode].help;
-  $("#singleResult").hidden = true;
+  single = null;
+  hidePoint();
   setStatus($("#singleStatus"), "");
   setStatus($("#batchStatus"), "");
-  batchDone = false;
-  sheet.getRows().forEach(row => { delete row.out; delete row.error; });
+  clearBatch();
   sheet.setColumns(MODES[mode].inputs, resultColumns());
+  renderDatum();
+  showMap();
 }
 
 function renderDatum() {
   const current = datum();
+  const zone = zoneChosen();
+  const meridian = zone && centralMeridian(zone);
   render($("#datumSummary"), html`
-    <strong>${current.name}</strong>
-    <p>${current.note}</p>
     <dl class="sp-kv">
+      ${zone ? html`<dt>Zona ${zone}</dt><dd>${meridian - 3}° a ${meridian + 3}°</dd>
+      <dt>Meridiano central</dt><dd>${meridian}°</dd>` : ""}
+      <dt>Falso este</dt><dd>500 000 m</dd>
+      <dt>Escala en el meridiano</dt><dd>0.9996</dd>
+      <dt>Datum</dt><dd>${current.name}</dd>
       <dt>Elipsoide</dt><dd>${current.ellipsoid.name}</dd>
       <dt>Semieje mayor</dt><dd>${current.axis}</dd>
       <dt>Aplanamiento</dt><dd>${current.flattening}</dd>
       <dt>Época</dt><dd>${current.epoch}</dd>
-    </dl>`);
+    </dl>
+    <p>${current.note}</p>
+    <p>Azimut geodésico = azimut de cuadrícula + convergencia.</p>`);
 }
 
 $$("[data-mode]").forEach(button => button.addEventListener("click", () => setMode(button.dataset.mode)));
-$("#sourceDatum").addEventListener("change", () => {
-  renderDatum();
+["#sourceDatum", "#zone", "#hemisphere", "#geoFormat"].forEach(id => $(id).addEventListener("change", () => {
+  single = null;
+  hidePoint(); // salió con los parámetros anteriores
   if (batchDone) convertBatch();
-});
+  else showMap();
+  renderDatum();
+}));
 
 if (window.matchMedia("(max-width: 760px)").matches) $("#datumDetails").open = false;
 initTabs($(".utm-sections"));
-renderDatum();
 setMode(mode);

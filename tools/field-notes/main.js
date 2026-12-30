@@ -2,6 +2,8 @@
  * Field notes: projects, notes with geotagged images.
  * Storage (store.js): in JARVIS on the server, otherwise in this browser's IndexedDB (db.js).
  */
+import { geographicToUtm, zoneForLongitude } from "../../assets/js/core/geodesy.js";
+import { formatNumber } from "../../assets/js/core/format.js";
 import { $, html, render, on, createId, plural } from "../../assets/js/core/dom.js";
 import { icon } from "../../assets/js/core/icons.js";
 import { setStatus, setBusy, toast, confirmDialog, promptDialog } from "../../assets/js/core/ui.js";
@@ -305,6 +307,13 @@ async function deleteNote(id) {
 
 const dateFormat = new Intl.DateTimeFormat("es-MX", { dateStyle: "medium", timeStyle: "short" });
 
+/** El GPS del teléfono da metros: sin decimales. */
+function utmLine({ latitude, longitude }) {
+  const zone = zoneForLongitude(Number(longitude));
+  const { easting, northing, south } = geographicToUtm(Number(latitude), Number(longitude), zone);
+  return `UTM ${zone}${south ? "S" : "N"}  E ${formatNumber(easting, 0)}  N ${formatNumber(northing, 0)}`;
+}
+
 function renderSavedNotes() {
   $("#notesCount").textContent = state.notes.length;
   if (!state.notes.length) {
@@ -314,6 +323,7 @@ function renderSavedNotes() {
   render($("#savedNotes"), state.notes.map(note => {
     const located = note.images.filter(image => image.location).length;
     const extra = note.images.length - 3;
+    const place = note.images.find(image => image.location)?.location;
     return html`<article class="notes-card${note.id === state.editingNoteId ? " is-editing" : ""}">
       <div class="notes-card__thumbs">
         ${note.images.slice(0, 3).map(image => photoLink(image, "notes-card__thumb", ""))}
@@ -323,6 +333,7 @@ function renderSavedNotes() {
         <div class="notes-card__title"><h3 title="${note.title}">${note.title}</h3><span class="sp-badge sp-badge--accent">${note.category}</span></div>
         ${note.pending ? html`<span class="sp-badge sp-badge--warning sp-badge--dot">Pendiente de subir a JARVIS</span>` : ""}
         ${note.description ? html`<p class="notes-card__desc">${note.description}</p>` : ""}
+        ${place ? html`<span class="notes-card__place">${place.latitude}, ${place.longitude} · ±${place.accuracy} m<br>${utmLine(place)}</span>` : ""}
         <span class="sp-muted">${dateFormat.format(new Date(note.createdAt))} · ${plural(note.images.length, "imagen", "imágenes")} · ${located} con ubicación</span>
       </div>
       <div class="notes-card__actions">

@@ -1,6 +1,6 @@
 # Plan: SHParro con la estética de JARVIS y Mary
 
-**Estado:** aprobado el 30 dic 2026. Fases 1 y 2 hechas en la rama `visual-identity`.
+**Estado:** aprobado el 30 dic 2026. Fases 1, 2 y 2b hechas en la rama `visual-identity`.
 
 JARVIS y Mary ya comparten estilo: cian sobre casi negro, líneas finas y aire de instrumento de medición. SHParro sigue con morado, tarjetas redondeadas y tema claro. La meta es que se sienta de la misma familia sin perder comodidad para trabajar horas con tablas y mapas.
 
@@ -33,6 +33,7 @@ Rama nueva, un commit por fase.
 
 1. **Muestra (hecha).** Tokens oscuros, letra, componentes sin tarjeta, portada con curvas y figuras (`assets/js/home-cloud.js`), Conversor UTM y ArMAPS. El oscuro ya es el predeterminado; el claro sigue disponible con su paleta vieja. Las líneas de medición llevan borde oscuro para verse sobre mapas claros. Contraste en `tests/contrast.test.mjs`. **Aquí se detiene para que el dueño la vea y decida.**
 2. **Quitar el tema claro (hecha).** Una sola paleta en `:root` de `tokens.css`; se borraron `core/theme.js`, los botones y lo que observaba `data-theme`.
+   **2b. Aprovechar la pantalla (hecha).** Pedida por el dueño el 30 dic 2026; adelanta parte de las fases 3 y 4. Conversor UTM, TRAN-ALL, CEM, Replanteo, Extractor, RPP y Notas ocupan toda la ventana desde 1200 × 760 px y muestran datos que antes no daban (`core/point-info.js`, `core/points-map.js`). ArMAPS, Altimetría y Cielo GNSS no cambian. RPP solo se probó con datos inventados.
 3. **Topografía:** Altimetría (con su 3D) y Replanteo.
 4. **Resto:** Cielo GNSS, CEM, TRAN-ALL, Extractor, RPP y Notas de campo.
 5. **Cierre:** guía de diseño, catálogo, checklist y revisión completa.

@@ -8,7 +8,7 @@ SHParro es el motor: los cálculos, mapas y dibujos de topografía se hacen aqu�
 
 - `docs/design-guide.md`: tokens, componentes y la sección "Gráficas". Cualquier interfaz nueva la sigue.
 - `docs/plan-*.md`: planes en curso o terminados, con el detalle de cada cambio grande.
-- Código compartido en `assets/js/core/`: `dom.js` (`html```, `render`, `on`), `format.js`, `io.js` (CSV/descargas), `geodesy.js`, `dem.js`, `bil.js`, `alignment.js`, `zip.js`, `kml.js`, `map-sheets.js`, `sheet-grid.js`, `map-sheet-cache.js`, `geoid.js`, `sheet.js` (`createSheet()`), `basemaps.js` (mapas base por teselas), `plan.js` (plano de puntos interactivo: Replanteo y Altimetría), `ui.js`, `icons.js`. Revísalo antes de escribir un helper nuevo.
+- Código compartido en `assets/js/core/`: `dom.js` (`html```, `render`, `on`), `format.js`, `io.js` (CSV/descargas), `geodesy.js`, `dem.js`, `bil.js`, `alignment.js`, `zip.js`, `kml.js`, `map-sheets.js`, `sheet-grid.js`, `map-sheet-cache.js`, `geoid.js`, `sheet.js` (`createSheet()`), `basemaps.js` (mapas base por teselas), `plan.js` (plano de puntos interactivo: Replanteo y Altimetría), `point-info.js` (datos de una posición), `points-map.js` (mapa de puntos, solo en pantallas anchas), `ui.js`, `icons.js`. Revísalo antes de escribir un helper nuevo.
 
 ## Proyecto
 
@@ -103,7 +103,7 @@ El dueño consulta desde el teléfono, así que se cuida lo que se descarga. Lo 
 
 ## Agregar una herramienta
 
-- Carpeta `tools/<id>/` con `index.html`, `<id>.css` (solo layout, con prefijo propio, p. ej. `.mh-`) y `main.js` (módulo ES; los servicios van en módulos aparte). Copia el `index.html` de una herramienta existente.
+- Carpeta `tools/<id>/` con `index.html`, `<id>.css` (solo layout, con prefijo propio, p. ej. `.mh-`) y `main.js` (módulo ES; los servicios van en módulos aparte). Copia el `index.html` de una herramienta existente. Usa `sp-page--fill` para ocupar toda la ventana en escritorio.
 - El `<head>` carga, en este orden: `../../assets/js/boot.js`, `tokens.css`, `base.css`, `components.css`, el CSS propio y `main.js`. El `<body>` es un `main.sp-page` con un `header.sp-page-header` (eyebrow, `h1`, `sp-lead`), que se oculta solo dentro de la shell.
 - Solo hay tema oscuro; no agregues reglas por tema.
 - Si un servicio bloquea CORS o hay que guardar datos en el servidor, agrega un endpoint en la API de JARVIS y úsalo con `core/hub.js`.

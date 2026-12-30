@@ -45,6 +45,17 @@
 .rep-file { justify-self: start; }
 .rep-columns { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--sp-3); }
 
+/* ---------- Escritorio: plano, puntos y radiación a la vez ---------- */
+
+.rep-radiation .sp-table { font-size: var(--fs-sm); }
+.rep-radiation .sp-table :is(th, td) { padding-inline: 8px; white-space: nowrap; }
+@media screen and (min-width: 1200px) and (min-height: 760px) {
+  .rep-work { display: grid; grid-template-columns: minmax(0, 1fr) 330px minmax(0, 1.7fr); gap: var(--sp-4); }
+  .rep-page .sp-plan-layout { display: contents; }
+  .rep-page .sp-plan { position: static; height: auto; min-height: 0; }
+  .rep-page .rep-radiation .sp-table-wrap, .rep-page .rep-side .sp-table-wrap { max-height: none; }
+}
+
 /* ---------- Pantallas chicas ---------- */
 
 @media (max-width: 760px) {

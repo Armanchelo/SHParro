@@ -13,7 +13,7 @@
   <script type="module" src="./main.js"></script>
 </head>
 <body>
-  <main class="sp-page tran-page">
+  <main class="sp-page sp-page--fill tran-page">
     <header class="sp-page-header">
       <div class="sp-page-header__text">
         <span class="sp-eyebrow">Geodesia / INEGI</span>
@@ -28,7 +28,8 @@
       <li class="sp-step" data-step="results"><span class="sp-step__num">3</span>Resultados</li>
     </ol>
 
-    <section class="sp-card" aria-labelledby="configTitle">
+    <div class="tran-layout sp-fill">
+    <section class="sp-card tran-config" aria-labelledby="configTitle">
       <div class="sp-card__heading">
         <span class="sp-eyebrow">Paso 1</span>
         <h2 class="sp-card__title" id="configTitle">Configuración</h2>
@@ -63,7 +64,7 @@
       <div id="routeNotice" aria-live="polite"></div>
     </section>
 
-    <section class="sp-card" aria-labelledby="pointsTitle">
+    <section class="sp-card sp-fill tran-points" aria-labelledby="pointsTitle">
       <div class="sp-card__header">
         <div class="sp-card__heading">
           <span class="sp-eyebrow">Paso 2</span>
@@ -91,7 +92,7 @@
       </div>
     </section>
 
-    <section class="sp-card" aria-labelledby="resultsTitle" id="resultsCard">
+    <section class="sp-card sp-fill" aria-labelledby="resultsTitle" id="resultsCard">
       <div class="sp-card__header">
         <div class="sp-card__heading">
           <span class="sp-eyebrow">Paso 3</span>
@@ -109,20 +110,18 @@
       <div class="sp-status" id="progress" role="status" aria-live="polite"></div>
       <div class="sp-table-wrap">
         <table class="sp-table" id="resultsTable">
-          <thead>
-            <tr>
-              <th>ID</th><th class="is-num">Este origen</th><th class="is-num">Norte origen</th><th class="is-num">Z original</th>
-              <th class="is-num">Este destino</th><th class="is-num">Norte destino</th><th class="is-num">Altura destino</th>
-              <th>Estado</th><th>Observaciones</th>
-            </tr>
-          </thead>
-          <tbody id="resultRows">
-            <tr class="sp-table__empty"><td colspan="9">Los resultados aparecerán aquí después de transformar.</td></tr>
-          </tbody>
+          <thead id="resultHead"></thead>
+          <tbody id="resultRows"></tbody>
         </table>
       </div>
       <div class="sp-stack" style="--sp-gap: 8px" id="messages" aria-live="polite"></div>
     </section>
+
+    <section class="sp-card tran-summary sp-fill" aria-label="Resumen">
+      <div class="tran-facts sp-fill--scroll" id="summary" aria-live="polite"></div>
+      <div class="sp-map" id="map" role="region" aria-label="Mapa de los puntos transformados"></div>
+    </section>
+    </div>
   </main>
 </body>
 </html>

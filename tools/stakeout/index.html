@@ -13,7 +13,7 @@
   <script type="module" src="./main.js"></script>
 </head>
 <body>
-  <main class="sp-page sp-page--wide rep-page">
+  <main class="sp-page sp-page--fill rep-page">
     <header class="sp-page-header">
       <div class="sp-page-header__text">
         <span class="sp-eyebrow">Campo / Estación total</span>
@@ -41,6 +41,7 @@
       <div id="jobWarnings" role="status"></div>
     </section>
 
+    <div class="rep-work sp-fill">
     <div class="sp-plan-layout">
       <section class="sp-card sp-card--flush sp-plan" aria-label="Plano">
         <div class="sp-toolbar sp-plan__bar">
@@ -67,7 +68,7 @@
         <div class="sp-plan__status" id="planStatus"></div>
       </section>
 
-      <section class="sp-card rep-side" aria-label="Puntos y base">
+      <section class="sp-card rep-side sp-fill--scroll" aria-label="Puntos y base">
         <div class="sp-tabs sp-tabs--fill" role="tablist" aria-label="Panel" id="sideTabs">
           <button class="sp-tab" type="button" role="tab" id="pointsTab" aria-controls="pointsPanel" aria-selected="true">Puntos</button>
           <button class="sp-tab" type="button" role="tab" id="baseTab" aria-controls="basePanel" aria-selected="false">Base</button>
@@ -151,7 +152,7 @@
       </section>
     </div>
 
-    <section class="sp-card" aria-labelledby="tableTitle">
+    <section class="sp-card rep-radiation sp-fill--scroll" aria-labelledby="tableTitle">
       <div class="sp-card__header">
         <div class="sp-card__heading">
           <h2 class="sp-card__title" id="tableTitle">Radiación</h2>
@@ -168,6 +169,7 @@
       </div>
       <div id="radiation"></div>
     </section>
+    </div>
   </main>
 
   <div class="rep-print" id="printArea"></div>

@@ -11,7 +11,9 @@ import { parseNumber, formatNumber, fixed } from "../../assets/js/core/format.js
 import { copyText, toTsv, downloadCsv } from "../../assets/js/core/io.js";
 import { createSheet } from "../../assets/js/core/sheet.js";
 import { hubAvailable, hubJson } from "../../assets/js/core/hub.js";
-import { SHEET_HANDOFF_KEY, SHEET_CHANNEL } from "../../assets/js/core/map-sheets.js";
+import { SHEET_HANDOFF_KEY, SHEET_CHANNEL, sheetAt, sheetBounds } from "../../assets/js/core/map-sheets.js";
+import { zoneForLongitude } from "../../assets/js/core/geodesy.js";
+import { pointFacts, sheetKeys } from "../../assets/js/core/point-info.js";
 import { loadGeoid } from "../../assets/js/core/geoid.js";
 import { initViewer } from "./viewer.js";
 
@@ -38,6 +40,7 @@ function wcsUrl(lat, lon, resolution) {
 const insideMexico = (lat, lon) => Number.isFinite(lat) && Number.isFinite(lon)
   && lat >= BOUNDS.south && lat <= BOUNDS.north && lon >= BOUNDS.west && lon <= BOUNDS.east;
 
+/** Elevación del punto, y mínimo y máximo de la ventana que llega con él. */
 async function queryElevation(lat, lon, resolution) {
   if (!window.GeoTIFF) throw new Error("No se pudo cargar la librería GeoTIFF; revisa la conexión.");
   const response = await fetch(wcsUrl(lat, lon, resolution));
@@ -50,12 +53,12 @@ async function queryElevation(lat, lon, resolution) {
   const height = image.getHeight();
   const col = Math.max(0, Math.min(width - 1, Math.floor((lon - minX) / (maxX - minX) * width)));
   const row = Math.max(0, Math.min(height - 1, Math.floor((maxY - lat) / (maxY - minY) * height)));
-  const elevation = Number(raster[0][row * width + col]);
   const nodata = Number(image.getGDALNoData?.()); // nodata real del CEM = 32767 (no -32768)
-  if (!Number.isFinite(elevation) || elevation === 32767 || elevation === nodata || elevation <= -32768) {
-    throw new Error("El punto no contiene una elevación válida.");
-  }
-  return elevation;
+  const valid = value => Number.isFinite(value) && value !== 32767 && value !== nodata && value > -32768;
+  const elevation = Number(raster[0][row * width + col]);
+  if (!valid(elevation)) throw new Error("El punto no contiene una elevación válida.");
+  const around = Array.from(raster[0], Number).filter(valid);
+  return { elevation, min: Math.min(...around), max: Math.max(...around), side: (maxY - minY) * 111.2 };
 }
 
 /* ---------- Chart downloads ---------- */
@@ -91,6 +94,32 @@ async function fetchCharts(params) {
   });
 }
 
+/** Límites de la carta y sus ocho vecinas: salen de la clave, sin consultar a INEGI. */
+function renderCoverage(key) {
+  const bounds = key.length === 8 ? sheetBounds(key) : null;
+  const box = $("#chartCoverage");
+  box.hidden = !bounds;
+  if (!bounds) return;
+  const { south, west, north, east } = bounds;
+  const lat = (south + north) / 2, lon = (west + east) / 2;
+  const neighbors = [1, 0, -1].flatMap(row => [-1, 0, 1].map(col => sheetAt(lat + row * (north - south), lon + col * (east - west))));
+  render(box, html`
+    <dl class="sp-kv">
+      <dt>Latitud</dt><dd>${fixed(south, 6)} a ${fixed(north, 6)}</dd>
+      <dt>Longitud</dt><dd>${fixed(west, 6)} a ${fixed(east, 6)}</dd>
+      <dt>Carta 1:50,000</dt><dd>${sheetAt(lat, lon, "50k")}</dd>
+      <dt>Carta 1:250,000</dt><dd>${sheetAt(lat, lon, "250k")}</dd>
+      <dt>Zona UTM</dt><dd>${zoneForLongitude(lon)}</dd>
+    </dl>
+    <h3>Cartas vecinas</h3>
+    <div class="cem-neighbors">${neighbors.map(item => html`<button class="sp-btn sp-btn--sm" type="button" data-sheet="${item}" aria-pressed="${item === key}">${item}</button>`)}</div>`);
+  if (wide.matches) viewer.frameSheet(bounds);
+}
+$("#chartCoverage").addEventListener("click", event => {
+  const button = event.target.closest("[data-sheet]");
+  if (button) findSheet(button.dataset.sheet);
+});
+
 $("#chartForm").addEventListener("submit", async event => {
   event.preventDefault();
   const code = $("#chartCode").value.trim().toUpperCase();
@@ -105,6 +134,7 @@ $("#chartForm").addEventListener("submit", async event => {
     $("#chartCode").focus();
     return;
   }
+  renderCoverage(code);
   setBusy($("#findChart"), true, "Buscando…");
   setStatus(status, "Consultando el catálogo oficial de cartas…", "busy");
   try {
@@ -170,14 +200,15 @@ $("#pointForm").addEventListener("submit", async event => {
     // The geoid does not need INEGI: a measured height gets its elevation even if the CEM fails.
     const [cem, geoid] = await Promise.allSettled([queryElevation(lat, lon, resolution), geoidUndulation(lat, lon)]);
     const n = geoid.status === "fulfilled" ? geoid.value : null;
-    const elevation = cem.status === "fulfilled" ? cem.value : null;
+    const { elevation = null, min, max, side } = cem.status === "fulfilled" ? cem.value : {};
     const meters = value => value === null ? "—" : `${formatNumber(value, 2, 2)} m`;
     const own = n === null || measured === null ? null : measured - n;
     if (elevation === null && own === null) throw cem.reason;
     render(result, html`
       ${metric("Elevación del terreno (CEM)", meters(elevation), true)}
       <div class="sp-result__grid">
-        ${metric("Latitud", fixed(lat, 6))}${metric("Longitud", fixed(lon, 6))}${metric("Modelo", `CEM ${resolution} m`)}
+        ${metric("Modelo", `CEM ${resolution} m`)}
+        ${elevation === null ? "" : html`${metric(`Relieve en un cuadro de ${formatNumber(side, 1)} km`, `${formatNumber(min, 0)} a ${formatNumber(max, 0)} m`)}${metric("Desnivel", meters(max - min))}`}
         ${metric("Ondulación del geoide (N)", meters(n))}${metric("Altura elipsoidal del terreno", meters(n === null || elevation === null ? null : elevation + n))}
       </div>
       ${measured === null ? "" : html`
@@ -185,10 +216,12 @@ $("#pointForm").addEventListener("submit", async event => {
         <div class="sp-result__grid">
           ${metric("Altura elipsoidal medida", meters(measured))}${metric("Elevación (GNSS − N)", meters(own))}${metric("Diferencia con el terreno del CEM", meters(own === null || elevation === null ? null : own - elevation))}
         </div>`}
+      <dl class="sp-kv sp-kv--lines">${pointFacts(lat, lon, zoneForLongitude(lon)).map(([label, value]) => html`<dt>${label}</dt><dd>${value}</dd>`)}</dl>
       <div class="sp-cluster">
         <a class="sp-btn sp-btn--sm" href="${wcsUrl(lat, lon, resolution)}" target="_blank" rel="noopener">${icon("download")}Raster del área (GeoTIFF)</a>
       </div>`);
     result.hidden = false;
+    if (wide.matches) viewer.mark(lat, lon);
     if (elevation === null) setStatus(status, `El CEM no respondió: ${cem.reason.message}`, "warning");
     else if (n === null) setStatus(status, "No se pudo leer el geoide: faltan las alturas elipsoidales.", "warning");
     else setStatus(status, "");
@@ -216,7 +249,8 @@ const sheet = createSheet($("#batchSheet"), {
   },
   { key: "undulation", label: "N GGM10 (m)", numeric: true, render: row => row.undulation ?? "" },
   { key: "ellipsoidal", label: "Elipsoidal terreno (m)", numeric: true, render: row => row.ellipsoidal ?? "" },
-  { key: "own", label: "Elevación GNSS (m)", numeric: true, render: row => row.own ?? "" }],
+  { key: "own", label: "Elevación GNSS (m)", numeric: true, render: row => row.own ?? "" },
+  { key: "sheet", label: "Carta 1:10,000", render: row => row.sheet ?? "" }],
   autoGrow: true,
   commaSeparated: true,
   parse: value => parseNumber(value, { decimalComma: true }),
@@ -230,8 +264,8 @@ const sheet = createSheet($("#batchSheet"), {
 
 function batchTable() {
   return [
-    ["Latitud", "Longitud", "Elevación CEM m", "N GGM10 m", "Altura elipsoidal del terreno m", "Altura elipsoidal GNSS m", "Elevación GNSS m"],
-    ...sheet.getFilledRows().map(({ row }) => [row.lat, row.lon, row.error || row.elevation || "", row.undulation ?? "", row.ellipsoidal ?? "", row.measured ?? "", row.own ?? ""])
+    ["Latitud", "Longitud", "Elevación CEM m", "N GGM10 m", "Altura elipsoidal del terreno m", "Altura elipsoidal GNSS m", "Elevación GNSS m", "Carta 1:10,000"],
+    ...sheet.getFilledRows().map(({ row }) => [row.lat, row.lon, row.error || row.elevation || "", row.undulation ?? "", row.ellipsoidal ?? "", row.measured ?? "", row.own ?? "", row.sheet ?? ""])
   ];
 }
 
@@ -243,10 +277,11 @@ $("#queryBatch").addEventListener("click", async () => {
     return;
   }
   const resolution = Number($("#batchResolution").value);
-  sheet.getRows().forEach(row => ["elevation", "error", "undulation", "ellipsoidal", "own"].forEach(key => delete row[key]));
+  sheet.getRows().forEach(row => ["elevation", "error", "undulation", "ellipsoidal", "own", "sheet"].forEach(key => delete row[key]));
   setBusy($("#queryBatch"), true, "Consultando…");
   const geoid = await loadGeoid().catch(() => null);
   let failed = 0;
+  if (wide.matches) viewer.showPoints(filled.map(({ row, index }) => ({ lat: toNumber(row.lat), lon: toNumber(row.lon), label: `Fila ${index + 1}` })).filter(({ lat, lon }) => insideMexico(lat, lon)));
   for (const [position, { row }] of filled.entries()) {
     setStatus(status, `Consultando ${position + 1} de ${filled.length}…`, "busy");
     const lat = toNumber(row.lat);
@@ -255,12 +290,13 @@ $("#queryBatch").addEventListener("click", async () => {
       row.error = "Coordenada inválida";
       failed += 1;
     } else {
+      row.sheet = sheetKeys(lat, lon)["10k"] ?? "";
       const n = geoid?.(lat, lon) ?? null;
       const measured = String(row.measured ?? "").trim() ? toNumber(row.measured) : null;
       if (n !== null) row.undulation = fixed(n, 2);
       if (n !== null && measured !== null) row.own = Number.isNaN(measured) ? "Altura inválida" : fixed(measured - n, 2);
       try {
-        const elevation = await queryElevation(lat, lon, resolution);
+        const { elevation } = await queryElevation(lat, lon, resolution);
         row.elevation = fixed(elevation, 2);
         if (n !== null) row.ellipsoidal = fixed(elevation + n, 2);
       } catch {
@@ -294,13 +330,33 @@ function findSheet(key) {
   $("#chartResolution").value = "5";
   $("#chartForm").requestSubmit();
 }
-const viewer = initViewer({ onFindSheet: findSheet });
-const selectTab = initTabs($("#sourceTabs"), {
-  onChange: id => { if (id === "tabViewer") viewer.invalidate(); else viewer.deactivate(); }
+const viewer = initViewer({
+  onFindSheet: findSheet,
+  onPick: (lat, lon) => {
+    $("#latitude").value = fixed(lat, 6);
+    $("#longitude").value = fixed(lon, 6);
+  }
 });
+// Con espacio, el visor acompaña a las demás pestañas (misma condición que en el CSS).
+const wide = matchMedia("(min-width: 1200px) and (min-height: 760px)");
+const selectTab = initTabs($("#sourceTabs"), {
+  onChange: id => {
+    if (wide.matches) return;
+    if (id === "tabViewer") viewer.invalidate(); else viewer.deactivate();
+  }
+});
+function arrange() {
+  if (wide.matches) {
+    if ($("#tabViewer").getAttribute("aria-selected") === "true") selectTab("tabPoint");
+    viewer.invalidate();
+  } else if ($("#tabViewer").getAttribute("aria-selected") !== "true") viewer.deactivate();
+}
+wide.addEventListener("change", arrange);
+arrange();
+const showViewer = () => { if (!wide.matches) selectTab("tabViewer"); };
 $("#viewChartInViewer").addEventListener("click", event => {
   const { clave, modelo } = event.currentTarget.dataset;
-  selectTab("tabViewer");
+  showViewer();
   viewer.loadCartaFromHub({ clave, resolucion: "5", modelo });
 });
 hubAvailable().then(available => { $("#chartHubNotice").hidden = available; });

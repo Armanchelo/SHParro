@@ -13,7 +13,7 @@
   <script type="module" src="./main.js"></script>
 </head>
 <body>
-  <main class="sp-page rpp-page">
+  <main class="sp-page sp-page--fill rpp-page">
     <header class="sp-page-header">
       <div class="sp-page-header__text">
         <span class="sp-eyebrow">Registro Público de la Propiedad · Chihuahua</span>
@@ -52,7 +52,8 @@
     </section>
 
     <!-- Con sesión -->
-    <section id="workspace" hidden>
+    <section class="rpp-workspace sp-fill" id="workspace" hidden>
+      <div class="rpp-side sp-fill--scroll">
       <section class="sp-card">
         <div class="sp-card__header">
           <div class="sp-card__heading">
@@ -83,7 +84,7 @@
           <span class="sp-badge sp-badge--accent" id="folioBadge"></span>
         </div>
         <dl class="sp-kv rpp-kv" id="propertyData"></dl>
-        <details class="sp-disclosure rpp-raw">
+        <details class="sp-disclosure rpp-raw" id="rawDetails">
           <summary><svg class="sp-icon sp-disclosure__chevron" aria-hidden="true"><use href="../../assets/icons.svg#i-chevron-right"/></svg><span>Ver todos los campos</span></summary>
           <dl class="sp-kv rpp-kv" id="propertyRaw"></dl>
         </details>
@@ -100,6 +101,13 @@
         </div>
       </section>
 
+      </div>
+
+      <div class="sp-empty rpp-placeholder" id="viewerEmpty">
+        <svg class="sp-icon" aria-hidden="true"><use href="../../assets/icons.svg#i-file-text"/></svg>
+        <strong>Sin documento abierto</strong>
+        <span>Busca un folio y elige «Ver agregado» o «Ver inscripción».</span>
+      </div>
       <section class="sp-card sp-card--flush rpp-viewer" id="viewerCard" hidden aria-label="Documento">
         <div class="rpp-viewer__bar">
           <span class="rpp-viewer__title" id="viewerTitle"></span>

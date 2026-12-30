@@ -16,7 +16,7 @@
   <script type="module" src="./main.js"></script>
 </head>
 <body>
-  <main class="sp-page cem-page">
+  <main class="sp-page sp-page--fill cem-page">
     <header class="sp-page-header">
       <div class="sp-page-header__text">
         <span class="sp-eyebrow">INEGI / Relieve</span>
@@ -25,6 +25,8 @@
       </div>
     </header>
 
+    <div class="cem-layout sp-fill">
+    <div class="cem-side sp-fill--scroll">
     <div class="sp-tabs" role="tablist" aria-label="Tipo de consulta" id="sourceTabs">
       <button class="sp-tab" type="button" role="tab" id="tabViewer" aria-controls="panelViewer" aria-selected="true">
         <svg class="sp-icon" aria-hidden="true"><use href="../../assets/icons.svg#i-layers"/></svg>Visor de relieve
@@ -39,70 +41,6 @@
         <svg class="sp-icon" aria-hidden="true"><use href="../../assets/icons.svg#i-table"/></svg>Consulta masiva
       </button>
     </div>
-
-    <section class="sp-card cem-viewer" id="panelViewer" role="tabpanel" aria-labelledby="tabViewer">
-      <div class="sp-card__header">
-        <div class="sp-card__heading">
-          <h2 class="sp-card__title">Visor de relieve</h2>
-          <p class="sp-card__subtitle">Mapa de color del CEM nacional. Pasa el mouse (o toca, en móvil) para ver elevación y coordenadas.</p>
-        </div>
-        <div class="sp-toolbar">
-          <button class="sp-btn sp-btn--sm" id="locateMe" type="button" title="Centrar el visor en tu ubicación y ver su elevación">
-            <svg class="sp-icon" aria-hidden="true"><use href="../../assets/icons.svg#i-locate"/></svg>Mi ubicación
-          </button>
-          <label class="sp-field cem-inline-field">Resolución
-            <select class="sp-select" id="demResolution">
-              <option value="auto" selected>Auto</option>
-              <option value="15">15 m</option><option value="30">30 m</option><option value="60">60 m</option><option value="90">90 m</option><option value="120">120 m</option>
-            </select>
-          </label>
-          <label class="sp-field cem-inline-field">Opacidad
-            <input class="sp-range" id="demOpacity" type="range" min="0.2" max="1" step="0.02" value="0.82" aria-label="Opacidad del relieve">
-          </label>
-          <label class="sp-field cem-inline-field">Cuadrícula
-            <select class="sp-select" id="demGrid">
-              <option value="" selected>Ninguna</option><option value="250k">1:250,000</option><option value="50k">1:50,000</option><option value="10k">1:10,000</option>
-            </select>
-          </label>
-          <label class="sp-field cem-inline-field" title="Estados; al acercarte, también municipios">
-            <input type="checkbox" id="showLimits">División política
-          </label>
-          <label class="sp-btn sp-btn--sm" title="Cargar una carta LiDAR de 5 m (_b.zip) desde tu equipo">
-            <svg class="sp-icon" aria-hidden="true"><use href="../../assets/icons.svg#i-upload"/></svg>Carta 5 m…
-            <input type="file" id="cartaFile" accept=".zip,application/zip,application/x-zip-compressed" hidden>
-          </label>
-          <button class="sp-btn sp-btn--sm" id="backToNational" type="button" hidden>
-            <svg class="sp-icon" aria-hidden="true"><use href="../../assets/icons.svg#i-arrow-up"/></svg>Volver al CEM nacional
-          </button>
-          <button class="sp-btn sp-btn--sm" id="sendToArmaps" type="button">
-            <svg class="sp-icon" aria-hidden="true"><use href="../../assets/icons.svg#i-external"/></svg>Mandar a ArMAPS
-          </button>
-          <button class="sp-btn sp-btn--sm sp-btn--ghost" id="clearCartaCache" type="button" hidden>
-            <svg class="sp-icon" aria-hidden="true"><use href="../../assets/icons.svg#i-trash"/></svg><span id="clearCartaCacheLabel">Borrar caché</span>
-          </button>
-        </div>
-      </div>
-      <div class="cem-viewer__map">
-        <div id="demMap"></div>
-        <div class="cem-readout" id="demReadout" aria-live="off"><span class="cem-readout__elev">—</span><span class="cem-readout__coord">mueve el mapa sobre México</span></div>
-        <div class="cem-legend" id="demLegend" hidden></div>
-      </div>
-      <div class="sp-status" id="gridHint" data-tone="info" hidden>Acércate para ver la cuadrícula.</div>
-      <div class="cem-pin-sheet" id="pinSheet" role="status" hidden>
-        <span>Carta 1:10,000 del punto: <strong id="pinSheetKey"></strong></span>
-        <button class="sp-btn sp-btn--sm" id="openPinSheet" type="button">
-          <svg class="sp-icon" aria-hidden="true"><use href="../../assets/icons.svg#i-mountain"/></svg>Ver relieve 5 m
-        </button>
-        <button class="sp-btn sp-btn--sm" id="findPinSheet" type="button">
-          <svg class="sp-icon" aria-hidden="true"><use href="../../assets/icons.svg#i-download"/></svg>Descargas
-        </button>
-      </div>
-      <div class="sp-status" id="viewerStatus" role="status" aria-live="polite"></div>
-      <div class="sp-notice">
-        <svg class="sp-icon" aria-hidden="true"><use href="../../assets/icons.svg#i-info"/></svg>
-        <div class="sp-notice__body">El color se estira al mínimo y máximo de la vista. Elevaciones del Continuo de Elevaciones Mexicano (CEM) de INEGI; sobre el agua no hay dato.</div>
-      </div>
-    </section>
 
     <section class="sp-card" id="panelChart" role="tabpanel" aria-labelledby="tabChart" hidden>
       <div class="sp-card__heading">
@@ -136,6 +74,7 @@
         <svg class="sp-icon" aria-hidden="true"><use href="../../assets/icons.svg#i-layers"/></svg>Ver esta carta de 5 m en el visor
       </button>
       <ul class="cem-downloads" id="chartResult" hidden></ul>
+      <div class="cem-coverage" id="chartCoverage" hidden></div>
     </section>
 
     <section class="sp-card" id="panelPoint" role="tabpanel" aria-labelledby="tabPoint" hidden>
@@ -203,6 +142,72 @@
         </div>
       </div>
     </section>
+    </div>
+
+    <section class="sp-card cem-viewer sp-fill" id="panelViewer" role="tabpanel" aria-labelledby="tabViewer">
+      <div class="sp-card__header">
+        <div class="sp-card__heading">
+          <h2 class="sp-card__title">Visor de relieve</h2>
+          <p class="sp-card__subtitle">Mapa de color del CEM nacional. Pasa el mouse (o toca, en móvil) para ver elevación y coordenadas.</p>
+        </div>
+        <div class="sp-toolbar">
+          <button class="sp-btn sp-btn--sm" id="locateMe" type="button" title="Centrar el visor en tu ubicación y ver su elevación">
+            <svg class="sp-icon" aria-hidden="true"><use href="../../assets/icons.svg#i-locate"/></svg>Mi ubicación
+          </button>
+          <label class="sp-field cem-inline-field">Resolución
+            <select class="sp-select" id="demResolution">
+              <option value="auto" selected>Auto</option>
+              <option value="15">15 m</option><option value="30">30 m</option><option value="60">60 m</option><option value="90">90 m</option><option value="120">120 m</option>
+            </select>
+          </label>
+          <label class="sp-field cem-inline-field">Opacidad
+            <input class="sp-range" id="demOpacity" type="range" min="0.2" max="1" step="0.02" value="0.82" aria-label="Opacidad del relieve">
+          </label>
+          <label class="sp-field cem-inline-field">Cuadrícula
+            <select class="sp-select" id="demGrid">
+              <option value="" selected>Ninguna</option><option value="250k">1:250,000</option><option value="50k">1:50,000</option><option value="10k">1:10,000</option>
+            </select>
+          </label>
+          <label class="sp-field cem-inline-field" title="Estados; al acercarte, también municipios">
+            <input type="checkbox" id="showLimits">División política
+          </label>
+          <label class="sp-btn sp-btn--sm" title="Cargar una carta LiDAR de 5 m (_b.zip) desde tu equipo">
+            <svg class="sp-icon" aria-hidden="true"><use href="../../assets/icons.svg#i-upload"/></svg>Carta 5 m…
+            <input type="file" id="cartaFile" accept=".zip,application/zip,application/x-zip-compressed" hidden>
+          </label>
+          <button class="sp-btn sp-btn--sm" id="backToNational" type="button" hidden>
+            <svg class="sp-icon" aria-hidden="true"><use href="../../assets/icons.svg#i-arrow-up"/></svg>Volver al CEM nacional
+          </button>
+          <button class="sp-btn sp-btn--sm" id="sendToArmaps" type="button">
+            <svg class="sp-icon" aria-hidden="true"><use href="../../assets/icons.svg#i-external"/></svg>Mandar a ArMAPS
+          </button>
+          <button class="sp-btn sp-btn--sm sp-btn--ghost" id="clearCartaCache" type="button" hidden>
+            <svg class="sp-icon" aria-hidden="true"><use href="../../assets/icons.svg#i-trash"/></svg><span id="clearCartaCacheLabel">Borrar caché</span>
+          </button>
+        </div>
+      </div>
+      <div class="cem-viewer__map">
+        <div id="demMap"></div>
+        <div class="cem-readout" id="demReadout" aria-live="off"><span class="cem-readout__elev">—</span><span class="cem-readout__coord">mueve el mapa sobre México</span></div>
+        <div class="cem-legend" id="demLegend" hidden></div>
+      </div>
+      <div class="sp-status" id="gridHint" data-tone="info" hidden>Acércate para ver la cuadrícula.</div>
+      <div class="cem-pin-sheet" id="pinSheet" role="status" hidden>
+        <span>Carta 1:10,000 del punto: <strong id="pinSheetKey"></strong></span>
+        <button class="sp-btn sp-btn--sm" id="openPinSheet" type="button">
+          <svg class="sp-icon" aria-hidden="true"><use href="../../assets/icons.svg#i-mountain"/></svg>Ver relieve 5 m
+        </button>
+        <button class="sp-btn sp-btn--sm" id="findPinSheet" type="button">
+          <svg class="sp-icon" aria-hidden="true"><use href="../../assets/icons.svg#i-download"/></svg>Descargas
+        </button>
+      </div>
+      <div class="sp-status" id="viewerStatus" role="status" aria-live="polite"></div>
+      <div class="sp-notice">
+        <svg class="sp-icon" aria-hidden="true"><use href="../../assets/icons.svg#i-info"/></svg>
+        <div class="sp-notice__body">El color se estira al mínimo y máximo de la vista. Elevaciones del Continuo de Elevaciones Mexicano (CEM) de INEGI; sobre el agua no hay dato.</div>
+      </div>
+    </section>
+    </div>
   </main>
 </body>
 </html>

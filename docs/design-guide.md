@@ -96,7 +96,9 @@ Ejemplos vivos en [components.html](components.html).
 
 | Componente | Clases | Uso |
 |---|---|---|
-| Página | `.sp-page` (`--wide`), `.sp-page-header`, `.sp-eyebrow`, `.sp-lead` | Contenedor y encabezado de cada herramienta. |
+| Página | `.sp-page` (`--wide`, `--fill`), `.sp-page-header`, `.sp-eyebrow`, `.sp-lead` | Contenedor y encabezado de cada herramienta. |
+| Pantalla completa | `.sp-page--fill`, `.sp-fill`, `.sp-fill--scroll` | Desde 1200 × 760 px la herramienta ocupa la ventana y se desplaza cada panel. El espacio se llena con columnas y datos útiles, no estirando campos. |
+| Mapa de puntos | `.sp-map` | Contenedor de `core/points-map.js`; oculto hasta 960 px. |
 | Layout | `.sp-stack`, `.sp-cluster`, `.sp-grid` (`--sp-min`, `--sp-gap`), `.sp-spacer` | Pilas, filas que se ajustan y grillas fluidas. |
 | Tarjeta | `.sp-card` (`--muted`, `--flush`), `__header`, `__heading`, `__title`, `__subtitle`, `__footer` | Agrupar contenido; el pie lleva el estado y la acción principal. |
 | Botón | `.sp-btn` + `--primary`, `--ghost`, `--danger`, `--destructive`, `--sm`, `--lg`, `--icon`, `--block` | Una sola acción primaria por zona. `aria-pressed="true"` para alternar. |
@@ -135,6 +137,8 @@ Lo que sólo usa una herramienta (controles del mapa, miniaturas de PDF) vive en
 | `geodesy.js` | Elipsoides, UTM ⇄ geográficas, zonas, DMS y lectura de ángulos. |
 | `sheet.js` | Hoja editable con pegado de Excel, navegación y columnas de resultado. |
 | `plan.js` | Plano de puntos interactivo: `createPlan`, `fitView`, `toScreen`, `drawFrame`, `placeLabels`. |
+| `point-info.js` | Datos de una posición: formatos, zona, k, convergencia y cartas. |
+| `points-map.js` | Mapa de puntos con las zonas UTM; se crea solo en pantallas anchas. |
 | `icons.js` | `icon(nombre)`. |
 
 Reglas:

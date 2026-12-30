@@ -1,5 +1,28 @@
 /* CEM: layout only. Components come from assets/css/components.css. */
 
+.cem-layout { display: grid; gap: var(--sp-5) var(--sp-6); grid-template-columns: minmax(0, 1fr); }
+.cem-side { display: contents; }
+
+/* En escritorio el mapa queda siempre a la vista, junto a las consultas (main.js usa la misma condición). */
+@media screen and (min-width: 1200px) and (min-height: 760px) {
+  .cem-layout { grid-template-columns: 560px minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); }
+  .cem-layout:has(#panelBatch:not([hidden])) { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); }
+  .cem-side { display: flex; flex-direction: column; gap: var(--sp-4); }
+  .cem-side > * { flex: none; }
+  .cem-side > .sp-tabs { align-self: flex-start; }
+  .cem-page #panelBatch:not([hidden]) { display: flex; flex: 1 1 0; flex-direction: column; min-height: 0; }
+  .cem-page #panelBatch > .sp-table-wrap { flex: 1 1 0; min-height: 160px; max-height: none; }
+  .cem-page .cem-viewer[hidden] { display: flex !important; }
+  .cem-page #tabViewer { display: none; }
+  .cem-page .cem-viewer > .cem-viewer__map { flex: 1 1 0; height: auto; min-height: 240px; }
+  .cem-page .cem-form { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .cem-page .cem-form .sp-btn { grid-column: 1 / -1; justify-self: start; }
+}
+
+.cem-coverage { display: grid; gap: var(--sp-4); }
+.cem-neighbors { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--sp-2); max-width: 420px; }
+.cem-neighbors .sp-btn { width: 100%; padding: 0; font-family: var(--font-mono); font-size: var(--fs-xs); }
+
 /* Three fields and the action share one row on desktop; the action keeps its own column. */
 .cem-form {
   display: grid;
@@ -29,7 +52,9 @@
 .cem-download__name { overflow-wrap: anywhere; font-size: var(--fs-sm); font-weight: 600; }
 .cem-download__files { flex: 0 1 auto; }
 
-.cem-page #batchSheet { min-width: 860px; }
+.cem-page #batchSheet { min-width: 940px; }
+.cem-page #batchSheet .sp-sheet-input { min-width: 13ch; }
+.cem-page #batchSheet td.is-result { white-space: nowrap; }
 .cem-geoid-title { margin-top: var(--sp-2); font-size: var(--fs-sm); font-weight: 650; }
 .cem-page .is-result .sp-badge { font-family: var(--font-sans); }
 

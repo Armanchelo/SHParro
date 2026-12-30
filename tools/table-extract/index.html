@@ -13,7 +13,7 @@
   <script type="module" src="./main.js"></script>
 </head>
 <body>
-  <main class="sp-page sp-page--wide te-page">
+  <main class="sp-page sp-page--fill te-page">
     <header class="sp-page-header">
       <div class="sp-page-header__text">
         <span class="sp-eyebrow">Documentos / Automatización</span>
@@ -48,8 +48,8 @@
       </span>
     </section>
 
-    <div class="te-workspace">
-      <div class="te-side">
+    <div class="te-workspace sp-fill">
+      <div class="te-side sp-fill">
         <section class="sp-card te-panel" aria-labelledby="documentsTitle">
           <h2 class="sp-card__title" id="documentsTitle">Documentos <span class="sp-count" id="documentCount">0</span></h2>
           <div class="te-list" id="documentsList"></div>
@@ -60,7 +60,7 @@
         </section>
       </div>
 
-      <section class="sp-card te-viewer" aria-labelledby="viewerTitle">
+      <section class="sp-card te-viewer sp-fill" aria-labelledby="viewerTitle">
         <div class="te-viewer__head">
           <div class="sp-card__heading">
             <h2 class="sp-card__title te-viewer__title" id="viewerTitle">Sin documento</h2>
@@ -95,10 +95,16 @@
         </div>
       </section>
 
+      <div class="te-info sp-fill--scroll">
+      <section class="sp-card te-panel" aria-labelledby="factsTitle">
+        <h2 class="sp-card__title" id="factsTitle">Página y documento</h2>
+        <div id="pageFacts"></div>
+      </section>
       <section class="sp-card te-panel te-templates" aria-labelledby="templatesTitle">
         <h2 class="sp-card__title" id="templatesTitle">Plantillas <span class="sp-count" id="templateCount">0</span></h2>
         <div class="te-list" id="templatesList"></div>
       </section>
+      </div>
     </div>
   </main>
 </body>
