@@ -12,6 +12,7 @@ import {
 } from "../tools/stakeout/job.js";
 import { parsePastedTable, splitTable } from "../assets/js/core/io.js";
 import { parseNumber } from "../assets/js/core/format.js";
+import { demWindow } from "../assets/js/core/dem.js";
 
 const near = (actual, expected, tol, msg) => assert.ok(Math.abs(actual - expected) <= tol, `${msg ?? ""} ${actual} ≠ ${expected} ±${tol}`);
 const at = (n, e, name = "") => ({ name, n, e });
@@ -231,4 +232,15 @@ test("cursor: se pega a puntos y líneas, y respeta el ángulo recto", () => {
   const north = snap(job, at(120, 103), 0.5, { from: alone, ortho: true });
   near(north.e, 100, 1e-9);
   near(north.n, 120, 1e-9);
+});
+
+test("la ventana del CEM cubre la obra con la celda más fina que cabe y descarta lo que cae fuera de México", () => {
+  const site = [{ latitude: 28.64, longitude: -106.07 }, { latitude: 28.645, longitude: -106.06 }];
+  const small = demWindow([...site, { latitude: 0.02, longitude: -109.5 }]);
+  assert.equal(small.resolution, 15);
+  assert.equal(small.covered.length, 2);
+  assert.ok(small.width >= 2 && small.height >= 2 && small.width < 100);
+  assert.equal(demWindow([...site, { latitude: 28.64, longitude: -105.8 }]).resolution, 30); // unos 26 km
+  assert.equal(demWindow([site[0], { latitude: 20, longitude: -99 }]), null);
+  assert.equal(demWindow([{ latitude: 0, longitude: -109 }]), null);
 });

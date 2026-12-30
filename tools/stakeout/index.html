@@ -10,6 +10,7 @@
   <link rel="stylesheet" href="../../assets/css/base.css">
   <link rel="stylesheet" href="../../assets/css/components.css">
   <link rel="stylesheet" href="./stakeout.css">
+  <script src="../../assets/vendor/geotiff/geotiff.js" defer></script>
   <script type="module" src="./main.js"></script>
 </head>
 <body>
@@ -135,8 +136,12 @@
 
           <div class="sp-stack rep-block">
             <h3>Distancias</h3>
-            <label class="sp-field">Altura aproximada de la obra (m)<input class="sp-input sp-input--mono" id="height" inputmode="decimal" autocomplete="off"></label>
-            <label class="rep-check"><input type="checkbox" role="switch" id="correct"><span>Corregir a terreno</span></label>
+            <div class="rep-check-row">
+              <label class="sp-field">Altura aproximada de la obra (m)<input class="sp-input sp-input--mono" id="height" inputmode="decimal" autocomplete="off"></label>
+              <button class="sp-btn" id="demHeight" type="button" title="Altura media de los puntos según el CEM de INEGI. Necesita internet.">Tomar del CEM</button>
+            </div>
+            <label class="rep-check"><input type="checkbox" role="switch" id="correct" aria-describedby="correctHint"><span>Corregir a terreno</span></label>
+            <p class="sp-muted" id="correctHint" role="status"></p>
             <div class="sp-stack" id="factors"></div>
           </div>
 

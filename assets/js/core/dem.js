@@ -135,6 +135,39 @@ export async function fetchDem({ bbox3857, width, height, resolution, signal }) 
   return { data, width: w, height: h, bbox3857, nodata, min, max };
 }
 
+/**
+ * Ventana del CEM que cubre los puntos { latitude, longitude }, con la celda más fina que quepa en 1000 px.
+ * covered: los que caen dentro del CEM. null si no hay ninguno o están demasiado separados.
+ */
+export function demWindow(points) {
+  const { south, north, west, east } = CEM_BOUNDS;
+  const covered = points.filter(({ latitude, longitude }) => latitude > south && latitude < north && longitude > west && longitude < east);
+  if (!covered.length) return null;
+  const xy = covered.map(({ latitude, longitude }) => lonLatTo3857(longitude, latitude));
+  const [xs, ys] = [xy.map(([x]) => x), xy.map(([, y]) => y)];
+  const pad = 100; // m: que ningún punto quede en la orilla de la imagen
+  const bbox3857 = [Math.min(...xs) - pad, Math.min(...ys) - pad, Math.max(...xs) + pad, Math.max(...ys) + pad];
+  const stretch = 1 / Math.cos(covered[0].latitude * Math.PI / 180); // m reales → m de 3857
+  for (const resolution of RESOLUTIONS) {
+    const [width, height] = [bbox3857[2] - bbox3857[0], bbox3857[3] - bbox3857[1]].map(side => Math.ceil(side / (resolution * stretch)));
+    if (width <= 1000 && height <= 1000) return { covered, bbox3857, width, height, resolution };
+  }
+  return null;
+}
+
+/** Elevación media del CEM en los puntos: { mean, min, max, count, resolution }. */
+export async function meanElevation(points) {
+  const area = demWindow(points);
+  if (!area) throw new Error("Los puntos no caen dentro de México o están demasiado separados. Revisa la zona UTM.");
+  const dem = await fetchDem(area);
+  const heights = area.covered.map(({ latitude, longitude }) => sampleDem(dem, latitude, longitude)).filter(z => z !== null);
+  if (!heights.length) throw new Error("El CEM no tiene elevación en estos puntos.");
+  return {
+    mean: heights.reduce((sum, z) => sum + z, 0) / heights.length,
+    min: Math.min(...heights), max: Math.max(...heights), count: heights.length, resolution: area.resolution
+  };
+}
+
 /* ---------- Rampa hipsométrica ---------- */
 
 /*

@@ -116,7 +116,8 @@ Inventario de lo que cada herramienta debe seguir haciendo después de cualquier
 - [ ] Plano: elegir, punto, línea encadenada, medir, mover, ángulo recto, acercar y encuadrar; con el mouse y con dos dedos.
 - [ ] Puntos tecleados, por ángulo y distancia, editados y borrados; deshacer y rehacer recuperan cada paso.
 - [ ] Varias bases, cada una con sus puntos; referencia en 0° o en su azimut.
-- [ ] "Corregir a terreno" solo con UTM y altura: cambia todas las distancias, muestra k, F y C, y avisa del factor de la estación.
+- [ ] «Tomar del CEM» pone la altura media y dice de cuántos puntos y el rango; se desactiva sin UTM o sin puntos; Deshacer la quita; sin internet o con la zona equivocada avisa y no cambia la altura.
+- [ ] "Corregir a terreno" solo con UTM y altura (si falta algo, lo dice junto a la casilla): cambia todas las distancias, muestra cuánto cambió la referencia, la columna «Corrección», k, F y C, y avisa del factor de la estación.
 - [ ] Punto medido en campo: al radiarlo desde la misma base devuelve el ángulo y la distancia tecleados.
 - [ ] "Hoja de campo" y "Todas las bases": fondo blanco, croquis y tabla completos, una base por hoja (más si no caben los puntos). También desde la shell.
 - [ ] Recargar conserva el trabajo.

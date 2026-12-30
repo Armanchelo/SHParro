@@ -1,19 +1,22 @@
 import { $, $$, html, on, plural, raw, render } from "../../assets/js/core/dom.js";
 import { fixed, formatNumber, parseNumber } from "../../assets/js/core/format.js";
 import { icon } from "../../assets/js/core/icons.js";
-import { confirmDialog, initTabs, notice, setStatus, toast } from "../../assets/js/core/ui.js";
+import { confirmDialog, initTabs, notice, setBusy, setStatus, toast } from "../../assets/js/core/ui.js";
 import {
-  activeBase, addBase, addPoint, baseFactors, baseTable, connect, createJob, findPoint, importPoints, keepUnassigned,
+  DATUMS, activeBase, addBase, addPoint, baseFactors, baseTable, connect, createJob, findPoint, importPoints, keepUnassigned,
   lineNear, nextName, pointNear, removeBase, removePoint, snap
 } from "./job.js";
 import { azimuth, checkBase, distance, formatAngle, pointFrom, readAngle } from "./radiation.js";
 import { checkPoints, warningTexts } from "./points.js";
 import { createPlan } from "../../assets/js/core/plan.js";
+import { meanElevation } from "../../assets/js/core/dem.js";
+import { utmToGeographic } from "../../assets/js/core/geodesy.js";
 import { drawScene } from "./scene.js";
 import { distanceLabel, factorList, fieldSheets } from "./field-sheet.js";
 import { datumOptions, openImport } from "./import-dialog.js";
 
 const meters = value => formatNumber(value, 3, 3);
+const signed = value => `${value > 0 ? "+" : ""}${meters(value)}`;
 
 /* ---------- Trabajo, guardado y deshacer ---------- */
 
@@ -259,13 +262,18 @@ function renderBase() {
   $("#height").value = job.height ?? "";
   $("#height").disabled = !job.zone;
   $("#height").removeAttribute("aria-invalid");
+  if (!$("#demHeight").hasAttribute("aria-busy")) $("#demHeight").disabled = !job.zone || !job.points.length;
   $("#correct").checked = job.correct;
   $("#correct").disabled = !job.correct && (!job.zone || job.height === null);
-  const missing = !job.zone ? "Solo se puede corregir con coordenadas UTM."
-    : job.height === null ? "Escribe la altura para ver los factores."
-      : "Elige una estación con coordenadas UTM para ver los factores.";
+  const reference = table?.rows.find(({ isReference }) => isReference);
+  const plane = reference && distance(table.station, reference.point);
+  $("#correctHint").textContent = !job.zone ? "Solo se puede corregir con coordenadas UTM."
+    : job.height === null ? "Para activarlo, escribe arriba la altura de la obra o tómala del CEM."
+      : !factors ? "Elige una estación con coordenadas UTM."
+        : `${job.correct ? "Activado: la tabla y la hoja llevan distancias de terreno." : "Apagado: la tabla y la hoja llevan distancias de coordenadas."}${
+          reference ? ` ${job.correct ? "La referencia pasó" : "Al activarlo, la referencia pasa"} de ${meters(plane)} a ${meters(plane / factors.C)} m (${signed(plane / factors.C - plane)} m).` : ""}`;
   render($("#factors"), html`
-    ${factors ? html`<dl class="sp-kv">${factorList(factors).map(([label, value]) => html`<dt>${label}</dt><dd>${value}</dd>`)}</dl>` : html`<p class="sp-muted">${missing}</p>`}
+    ${factors ? html`<dl class="sp-kv">${factorList(factors).map(([label, value]) => html`<dt>${label}</dt><dd>${value}</dd>`)}</dl>` : ""}
     ${!job.correct ? "" : factors ? notice("warning", "Revisa que la estación total no tenga también un factor de escala.", "Distancias de terreno")
       : notice("danger", "Faltan los factores de esta base: sus distancias siguen siendo de coordenadas.")}`);
 }
@@ -285,9 +293,9 @@ function renderTable() {
   const { station, reference, rows, ground } = table;
   $("#tableSubtitle").textContent = `Estación ${station.name}, viendo a ${reference.name} en ${formatAngle(rows[0].angle)} · ${distanceLabel(ground)} · ${plural(rows.length - 1, "punto", "puntos")}`;
   render($("#radiation"), html`<div class="sp-table-wrap" style="--table-max-h: 520px"><table class="sp-table" aria-labelledby="tableTitle">
-    <thead><tr><th scope="col">Punto</th><th scope="col" class="is-num" title="Ángulo a la derecha">Ángulo der.</th><th scope="col" class="is-num">Distancia (m)</th><th scope="col" class="is-num" title="Cinta al punto anterior">Cinta (m)</th><th scope="col" class="is-num">Azimut</th><th scope="col" class="is-num">Norte</th><th scope="col" class="is-num">Este</th><th scope="col">Nota</th></tr></thead>
+    <thead><tr><th scope="col">Punto</th><th scope="col" class="is-num" title="Ángulo a la derecha">Ángulo der.</th><th scope="col" class="is-num">${ground ? "Dist. terreno (m)" : "Distancia (m)"}</th>${ground ? html`<th scope="col" class="is-num" title="Lo que se sumó a la distancia de coordenadas">Corrección (m)</th>` : ""}<th scope="col" class="is-num" title="Cinta al punto anterior">Cinta (m)</th><th scope="col" class="is-num">Azimut</th><th scope="col" class="is-num">Norte</th><th scope="col" class="is-num">Este</th><th scope="col">Nota</th></tr></thead>
     <tbody>${rows.map(row => html`<tr><td><strong>${row.point.name}</strong></td>
-      <td class="is-num">${row.angle === null ? "—" : formatAngle(row.angle)}</td><td class="is-num">${meters(row.distance)}</td>
+      <td class="is-num">${row.angle === null ? "—" : formatAngle(row.angle)}</td><td class="is-num">${meters(row.distance)}</td>${ground ? html`<td class="is-num">${signed(row.distance * (1 - table.factor))}</td>` : ""}
       <td class="is-num">${row.tape === null ? "" : meters(row.tape)}</td>
       <td class="is-num">${row.angle === null ? "—" : formatAngle(azimuth(station, row.point))}</td><td class="is-num">${meters(row.point.n)}</td><td class="is-num">${meters(row.point.e)}</td>
       <td>${row.isReference ? html`<span class="sp-badge sp-badge--accent">Referencia</span>` : ""}
@@ -509,6 +517,27 @@ $("#height").addEventListener("change", event => {
     job.height = height;
     if (height === null) job.correct = false;
   });
+});
+$("#demHeight").addEventListener("click", async () => {
+  const button = $("#demHeight");
+  const state = () => JSON.stringify([job.zone, job.datum, job.points]);
+  const asked = state();
+  setBusy(button, true, "Consultando…");
+  try {
+    // shortcut: NAD27 se consulta sin transformar (unos 200 m corrido); basta para el factor de altura.
+    const { mean, min, max, count, resolution } = await meanElevation(job.points.flatMap(({ e, n }) => {
+      try { return [utmToGeographic(e, n, job.zone, { ellipsoid: DATUMS[job.datum].ellipsoid })]; } catch { return []; }
+    }));
+    if (state() !== asked) throw new Error("El trabajo cambió durante la consulta. Vuelve a pedir la altura.");
+    change(() => { job.height = Math.round(mean); });
+    const which = count === job.points.length ? plural(count, "punto", "puntos") : `${count} de ${job.points.length} puntos`;
+    toast(`Altura media de ${which} según el CEM de ${resolution} m: ${formatNumber(Math.round(mean), 0)} m (de ${formatNumber(min, 0)} a ${formatNumber(max, 0)}).`, { tone: "success" });
+  } catch (error) {
+    toast(error instanceof TypeError ? "No se pudo consultar a INEGI. Revisa la conexión o escribe la altura." : error.message, { tone: "danger" });
+  } finally {
+    setBusy(button, false);
+    renderBase();
+  }
 });
 $("#correct").addEventListener("change", event => change(() => { job.correct = event.target.checked; }));
 

@@ -29,6 +29,8 @@
 .rep-add { padding-top: var(--sp-3); }
 .rep-baserow { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: var(--sp-2); align-items: end; }
 .rep-check { display: flex; align-items: center; gap: var(--sp-2); min-height: var(--control-h); font-size: var(--fs-sm); font-weight: 600; cursor: pointer; }
+.rep-check:has(:disabled) { color: var(--text-3); cursor: not-allowed; }
+#correctHint:empty { display: none; }
 .rep-check input, .rep-points input { width: 18px; height: 18px; }
 .rep-check-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--sp-2); align-items: end; }
 .rep-block { gap: var(--sp-3); padding-top: var(--sp-4); border-top: 1px solid var(--border); }
