@@ -65,7 +65,7 @@ La lee el chat de JARVIS para contestar qué hace cada herramienta y dónde est�
 - «Corregir a terreno» convierte las distancias de cuadrícula UTM a terreno; necesita coordenadas UTM y altura. «Tomar del CEM» pone la altura media de todos los puntos del trabajo; necesita internet y a INEGI solo se le pide el recuadro que los contiene. Junto a la casilla dice qué falta o cuánto cambia la referencia, y la tabla agrega la corrección de cada punto. Suele ser de centímetros: a 1,420 m de altura, unos 5 cm por cada 100 m.
 - Un punto medido en campo se agrega con su ángulo y distancia.
 - «Hoja de campo» imprime el croquis y la tabla de una base, y «Todas las bases» las imprime juntas. Funciona sin internet y conserva el trabajo al recargar.
-- La tabla de radiación da ángulo, distancia, cinta, azimut, norte y este de cada punto.
+- La tabla de radiación da ángulo, distancia, cinta y azimut de cada punto; sus coordenadas están en «Puntos» y en la hoja de campo.
 - Solo trabaja en planta. No abre ni exporta DXF, no genera archivos para la estación y no guía al usuario caminando hacia el punto.
 
 ## altimetry

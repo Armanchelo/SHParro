@@ -293,11 +293,11 @@ function renderTable() {
   const { station, reference, rows, ground } = table;
   $("#tableSubtitle").textContent = `Estación ${station.name}, viendo a ${reference.name} en ${formatAngle(rows[0].angle)} · ${distanceLabel(ground)} · ${plural(rows.length - 1, "punto", "puntos")}`;
   render($("#radiation"), html`<div class="sp-table-wrap" style="--table-max-h: 520px"><table class="sp-table" aria-labelledby="tableTitle">
-    <thead><tr><th scope="col">Punto</th><th scope="col" class="is-num" title="Ángulo a la derecha">Ángulo der.</th><th scope="col" class="is-num">${ground ? "Dist. terreno (m)" : "Distancia (m)"}</th>${ground ? html`<th scope="col" class="is-num" title="Lo que se sumó a la distancia de coordenadas">Corrección (m)</th>` : ""}<th scope="col" class="is-num" title="Cinta al punto anterior">Cinta (m)</th><th scope="col" class="is-num">Azimut</th><th scope="col" class="is-num">Norte</th><th scope="col" class="is-num">Este</th><th scope="col">Nota</th></tr></thead>
+    <thead><tr><th scope="col">Punto</th><th scope="col" class="is-num" title="Ángulo a la derecha">Ángulo der.</th><th scope="col" class="is-num">${ground ? "Dist. terreno (m)" : "Distancia (m)"}</th>${ground ? html`<th scope="col" class="is-num" title="Lo que se sumó a la distancia de coordenadas">Corrección (m)</th>` : ""}<th scope="col" class="is-num" title="Cinta al punto anterior">Cinta (m)</th><th scope="col" class="is-num">Azimut</th><th scope="col">Nota</th></tr></thead>
     <tbody>${rows.map(row => html`<tr><td><strong>${row.point.name}</strong></td>
       <td class="is-num">${row.angle === null ? "—" : formatAngle(row.angle)}</td><td class="is-num">${meters(row.distance)}</td>${ground ? html`<td class="is-num">${signed(row.distance * (1 - table.factor))}</td>` : ""}
       <td class="is-num">${row.tape === null ? "" : meters(row.tape)}</td>
-      <td class="is-num">${row.angle === null ? "—" : formatAngle(azimuth(station, row.point))}</td><td class="is-num">${meters(row.point.n)}</td><td class="is-num">${meters(row.point.e)}</td>
+      <td class="is-num">${row.angle === null ? "—" : formatAngle(azimuth(station, row.point))}</td>
       <td>${row.isReference ? html`<span class="sp-badge sp-badge--accent">Referencia</span>` : ""}
         ${row.beyondReference ? html`<span class="sp-badge sp-badge--warning" title="Más lejos que la referencia: ahí crece el error de orientación">Más lejos que la ref.</span>` : ""}
         ${row.point.measured ? html`<span class="sp-badge">Medido en campo</span>` : ""}</td></tr>`)}</tbody>
