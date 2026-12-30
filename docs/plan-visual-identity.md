@@ -1,6 +1,6 @@
 # Plan: SHParro con la estética de JARVIS y Mary
 
-**Estado:** aprobado el 30 dic 2026. Fases 1, 2, 2b y 3 hechas en la rama `visual-identity`.
+**Estado:** aprobado el 30 dic 2026. Fases 1, 2, 2b, 3 y 4 hechas en la rama `visual-identity`.
 
 JARVIS y Mary ya comparten estilo: cian sobre casi negro, líneas finas y aire de instrumento de medición. SHParro sigue con morado, tarjetas redondeadas y tema claro. La meta es que se sienta de la misma familia sin perder comodidad para trabajar horas con tablas y mapas.
 
@@ -35,7 +35,7 @@ Rama nueva, un commit por fase.
 2. **Quitar el tema claro (hecha).** Una sola paleta en `:root` de `tokens.css`; se borraron `core/theme.js`, los botones y lo que observaba `data-theme`.
    **2b. Aprovechar la pantalla (hecha).** Pedida por el dueño el 30 dic 2026; adelanta parte de las fases 3 y 4. Conversor UTM, TRAN-ALL, CEM, Replanteo, Extractor, RPP y Notas ocupan toda la ventana desde 1200 × 760 px y muestran datos que antes no daban (`core/point-info.js`, `core/points-map.js`). ArMAPS, Altimetría y Cielo GNSS no cambian. RPP solo se probó con datos inventados.
 3. **Topografía (hecha).** Altimetría: lo activo en las barras flotantes va con relleno y sin borde, el terreno 3D pasó a gris azulado (`--terrain`, con contraste probado para curvas y quiebres), el control de exageración recuperó sus márgenes y los mensajes breves ya no tapan los botones de vista. Replanteo ya encajaba desde la 2b; solo se quitó la línea que duplicaba la de la shell y se separó «Radiación» del plano.
-4. **Resto:** Cielo GNSS, CEM, TRAN-ALL, Extractor, RPP y Notas de campo.
+4. **Resto (hecha).** Cielo GNSS dejó el vidrio esmerilado, los blancos y la letra del sistema: usa los tokens, y conserva su distribución, el globo y los colores de cada constelación. En el CEM, los marcadores y los controles del mapa pasaron a la paleta, y se corrigió que el visor pidiera el relieve sin parar (falla de la 2b). El reporte de TRAN-ALL y la hoja de Replanteo cambiaron el morado viejo por azul oscuro sobre blanco. Extractor, RPP y Notas ya encajaban desde la 2b.
 5. **Cierre:** guía de diseño, catálogo, checklist y revisión completa.
 
 ## Comprobación

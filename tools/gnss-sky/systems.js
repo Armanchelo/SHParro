@@ -1,6 +1,6 @@
 /*
  * The four GNSS systems: identity is color + shape + RINEX prefix, never color alone.
- * Colors validated with the dataviz skill's palette checker on the dark scene surface
+ * Colors validated with the dataviz skill's palette checker on a dark surface as light as --surface
  * (#0b1020, all-pairs): normal-vision ΔE ≥ 17, CVD ΔE 6.1 (legal with the shape encoding).
  */
 

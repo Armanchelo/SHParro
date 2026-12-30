@@ -82,7 +82,7 @@ export function initViewer({ onFindSheet, onPick }) {
   let pin = null;
   function dropPin(latlng) {
     if (pin) pin.setLatLng(latlng);
-    else pin = L.circleMarker(latlng, { radius: 6, color: "#fff", weight: 2, fillColor: "#1a6636", fillOpacity: 1 }).addTo(map);
+    else pin = L.circleMarker(latlng, { radius: 6, color: "#021523", weight: 2, fillColor: "#4dbdff", fillOpacity: 1 }).addTo(map);
     showReadout(latlng.lat, latlng.lng, { pinned: true });
     showPinSheet();
   }
@@ -307,7 +307,7 @@ export function initViewer({ onFindSheet, onPick }) {
       located = { lat, lon, accuracy };
       const latlng = L.latLng(lat, lon);
       accuracyCircle?.remove();
-      accuracyCircle = L.circle(latlng, { radius: accuracy, color: "#1a6636", fillColor: "#1a6636", fillOpacity: 0.1, weight: 1, interactive: false }).addTo(map);
+      accuracyCircle = L.circle(latlng, { radius: accuracy, color: "#021523", fillColor: "#4dbdff", fillOpacity: 0.15, weight: 1.5, interactive: false }).addTo(map);
       // Si hay una carta abierta y la ubicación cae fuera, vuelve al CEM nacional.
       if (mode === "carta" && carta && carta.sample(lat, lon) === null) backToNational();
       map.setView(latlng, Math.max(map.getZoom(), 14));

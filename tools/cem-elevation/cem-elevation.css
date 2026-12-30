@@ -15,6 +15,8 @@
   .cem-page .cem-viewer[hidden] { display: flex !important; }
   .cem-page #tabViewer { display: none; }
   .cem-page .cem-viewer > .cem-viewer__map { flex: 1 1 0; height: auto; min-height: 240px; }
+  /* Siempre ocupa su renglón: si se quitara al vaciarse, el mapa cambiaría de alto y volvería a pedir el relieve, sin fin. */
+  .cem-page #viewerStatus { display: flex; min-height: 24px; }
   .cem-page .cem-form { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .cem-page .cem-form .sp-btn { grid-column: 1 / -1; justify-self: start; }
 }
@@ -70,6 +72,11 @@
 #demMap { position: absolute; inset: 0; background: var(--surface-2); }
 /* base.css encoge img/canvas/svg a max-width:100%; dentro del mapa eso rompe el overlay y los marcadores. */
 #demMap img, #demMap canvas, #demMap svg { max-width: none; max-height: none; }
+
+#demMap .leaflet-bar { border: 1px solid var(--border-strong); }
+#demMap .leaflet-bar a { border-color: var(--border); background: var(--surface); color: var(--text); }
+#demMap .leaflet-control-attribution { background: var(--glass); color: var(--text-2); }
+#demMap .leaflet-control-attribution a { color: var(--accent-text); }
 
 /* INEGI dibuja los límites en gris tenue: en negro se leen sobre el relieve. */
 #demMap .cem-limits { filter: brightness(0); opacity: .75; }

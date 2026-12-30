@@ -65,7 +65,8 @@ Todas las combinaciones de texto sobre fondo usadas por los componentes superan 
 - Espaciado en múltiplos de 4 px (`--sp-1` … `--sp-12`).
 - Radios: `--r-sm` 6 · `--r-md` 10 (controles) · `--r-lg` 14 (tarjetas) · `--r-xl` 20 (diálogos, paneles).
 - Sombras: `--shadow-sm` en tarjetas, `--shadow-md` en elementos flotantes, `--shadow-lg` en diálogos y toasts.
-- Translucidez sólo sobre el mapa (`--glass` en ArMAPS).
+- Translucidez sólo en lo que flota sobre un mapa o sobre el globo (`--glass` en ArMAPS, `--glass-bg` en Cielo GNSS, casi opaco para que el texto conserve 4.5:1).
+- En papel blanco (hoja de Replanteo, reporte de TRAN-ALL) el acento es `#0b5c8a`: el cian no se lee sobre blanco.
 
 ### Iconos
 

@@ -86,7 +86,7 @@
   .rep-page, .sp-toast-region, .sp-dialog { display: none !important; }
   .rep-print {
     --text: #000; --text-2: #333; --text-3: #666; --surface: #fff;
-    --border: #ddd; --border-strong: #999; --accent: #3f4aa0;
+    --border: #ddd; --border-strong: #999; --accent: #0b5c8a;
   }
   .rep-print { display: block; color: var(--text); font-size: 9.5pt; line-height: 1.35; }
   .rep-sheet + .rep-sheet { break-before: page; }

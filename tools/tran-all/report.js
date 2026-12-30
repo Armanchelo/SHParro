@@ -6,23 +6,23 @@ import { FRAME_NAMES, Z_TYPE_NAMES } from "./inegi.js";
 
 const STYLE = `
   :root{color-scheme:light}
-  body{margin:0;background:#f3efe8;color:#22242a;font:14px "Segoe UI",Arial,sans-serif}
+  body{margin:0;background:#fff;color:#0b141d;font:14px "Segoe UI",Arial,sans-serif}
   .page{max-width:1180px;margin:auto;padding:40px}
   .brand{display:flex;gap:16px;align-items:center}
-  .mark{display:grid;place-items:center;width:44px;height:44px;border-radius:12px;background:#3f4aa0;color:#fff;font-weight:800}
+  .mark{display:grid;place-items:center;width:44px;height:44px;border-radius:12px;background:#0b5c8a;color:#fff;font-weight:800}
   h1{margin:0;font-size:26px;letter-spacing:-.01em}
-  .brand p{margin:4px 0 0;color:#62656d}
+  .brand p{margin:4px 0 0;color:#4a5b68}
   .meta{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:28px 0}
-  .meta div{border:1px solid #e0d8cc;border-radius:10px;padding:12px;background:#fffdf9}
-  .meta small{display:block;color:#62656d;font-size:11px}
+  .meta div{border:1px solid #cfd9e0;border-radius:10px;padding:12px;background:#fff}
+  .meta small{display:block;color:#4a5b68;font-size:11px}
   .meta strong{display:block;margin-top:4px;font-size:13px}
-  .table-wrap{overflow:auto;border:1px solid #e0d8cc;border-radius:10px;background:#fffdf9}
+  .table-wrap{overflow:auto;border:1px solid #cfd9e0;border-radius:10px;background:#fff}
   table{width:100%;border-collapse:collapse;min-width:900px;font-size:12px}
-  th,td{border-bottom:1px solid #e0d8cc;padding:9px 10px;text-align:left}
-  th{background:#f8f4ee;color:#4f525a;font-size:11px}
+  th,td{border-bottom:1px solid #cfd9e0;padding:9px 10px;text-align:left}
+  th{background:#eef3f6;color:#33434f;font-size:11px}
   td.num{font-family:Consolas,monospace;text-align:right}
-  .footer{display:flex;justify-content:space-between;margin-top:16px;color:#62656d;font-size:11px}
-  .print{margin-top:20px;padding:8px 16px;border:0;border-radius:8px;background:#3f4aa0;color:#fff;font:inherit;cursor:pointer}
+  .footer{display:flex;justify-content:space-between;margin-top:16px;color:#4a5b68;font-size:11px}
+  .print{margin-top:20px;padding:8px 16px;border:0;border-radius:999px;background:#0b5c8a;color:#fff;font:inherit;cursor:pointer}
   @media print{body{background:#fff}.page{padding:0}.print{display:none}.table-wrap{overflow:visible}table{min-width:0;font-size:11px}th,td{padding:6px}td:first-child{white-space:nowrap}tr{break-inside:avoid}@page{size:landscape;margin:12mm}}
 `;
 
