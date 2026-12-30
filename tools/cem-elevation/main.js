@@ -6,7 +6,6 @@
  */
 import { $, html, render } from "../../assets/js/core/dom.js";
 import { icon } from "../../assets/js/core/icons.js";
-import { initTheme } from "../../assets/js/core/theme.js";
 import { setStatus, setBusy, flashLabel, initTabs, toast } from "../../assets/js/core/ui.js";
 import { parseNumber, formatNumber, fixed } from "../../assets/js/core/format.js";
 import { copyText, toTsv, downloadCsv } from "../../assets/js/core/io.js";
@@ -15,8 +14,6 @@ import { hubAvailable, hubJson } from "../../assets/js/core/hub.js";
 import { SHEET_HANDOFF_KEY, SHEET_CHANNEL } from "../../assets/js/core/map-sheets.js";
 import { loadGeoid } from "../../assets/js/core/geoid.js";
 import { initViewer } from "./viewer.js";
-
-initTheme();
 
 const WCS_URL = "https://gaia.inegi.org.mx/geoserver/cem30_workespace/wcs";
 const CHART_BASE = "https://www.inegi.org.mx/app/geo2/elevacionesmex/";

@@ -7,7 +7,6 @@ import { $, $$, html, render } from "./core/dom.js";
 import { icon } from "./core/icons.js";
 import { toast } from "./core/ui.js";
 import { matchesQuery } from "./core/format.js";
-import { initTheme, setThemePreference, getThemePreference, onThemeChange } from "./core/theme.js";
 import { hubAvailable } from "./core/hub.js";
 import { crearFondo, crearNube } from "./home-cloud.js";
 
@@ -330,7 +329,7 @@ paletteList.addEventListener("click", event => {
 });
 palette.addEventListener("click", event => { if (event.target === palette) palette.close(); });
 
-/* ---------- Global keys, theme and connection ---------- */
+/* ---------- Global keys and connection ---------- */
 
 function handleGlobalKeys(event) {
   if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") {
@@ -339,14 +338,6 @@ function handleGlobalKeys(event) {
   } else if (event.key === "Escape") {
     closeDrawer();
   }
-}
-
-function syncThemeButtons() {
-  const preference = getThemePreference();
-  $$("[data-theme-choice]").forEach(button => button.setAttribute("aria-pressed", String(button.dataset.themeChoice === preference)));
-  const meta = document.querySelectorAll('meta[name="theme-color"]');
-  const color = getComputedStyle(document.documentElement).getPropertyValue("--bg").trim();
-  meta.forEach(item => item.setAttribute("content", color));
 }
 
 function updateConnection(notify = false) {
@@ -373,13 +364,9 @@ async function loadTools() {
 }
 
 async function start() {
-  initTheme();
-  onThemeChange(syncThemeButtons);
-  syncThemeButtons();
   setCollapsed(readStorage(SIDEBAR_KEY, "expanded") === "collapsed");
   updateConnection();
 
-  $$("[data-theme-choice]").forEach(button => button.addEventListener("click", () => setThemePreference(button.dataset.themeChoice)));
   $("#collapseSidebar").addEventListener("click", () => setCollapsed(shell.dataset.sidebar !== "collapsed"));
   $("#openDrawer").addEventListener("click", openDrawer);
   $("#scrim").addEventListener("click", closeDrawer);

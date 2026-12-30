@@ -1,6 +1,5 @@
 import { $, $$, html, on, plural, raw, render } from "../../assets/js/core/dom.js";
 import { fixed, formatNumber, parseNumber } from "../../assets/js/core/format.js";
-import { initTheme } from "../../assets/js/core/theme.js";
 import { icon } from "../../assets/js/core/icons.js";
 import { confirmDialog, initTabs, notice, setStatus, toast } from "../../assets/js/core/ui.js";
 import {
@@ -13,8 +12,6 @@ import { createPlan } from "../../assets/js/core/plan.js";
 import { drawScene } from "./scene.js";
 import { distanceLabel, factorList, fieldSheets } from "./field-sheet.js";
 import { datumOptions, openImport } from "./import-dialog.js";
-
-initTheme();
 
 const meters = value => formatNumber(value, 3, 3);
 

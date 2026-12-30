@@ -5,13 +5,10 @@
 import * as pdfjsLib from "./vendor/pdf.min.mjs";
 import { $, html, render, on, createId, plural } from "../../assets/js/core/dom.js";
 import { icon } from "../../assets/js/core/icons.js";
-import { initTheme } from "../../assets/js/core/theme.js";
 import { setStatus, toast } from "../../assets/js/core/ui.js";
 import { downloadJson } from "../../assets/js/core/io.js";
 
 pdfjsLib.GlobalWorkerOptions.workerSrc = new URL("./vendor/pdf.worker.min.mjs", import.meta.url).toString();
-initTheme();
-
 const ZOOM = { min: 0.5, max: 2.5, step: 0.1 };
 const PAGE_STATES = {
   "sin-plantilla": { label: "Sin plantilla", tone: "" },

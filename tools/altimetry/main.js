@@ -1,6 +1,5 @@
 import { $, $$, html, on, plural, raw, render } from "../../assets/js/core/dom.js";
 import { formatNumber, parseNumber } from "../../assets/js/core/format.js";
-import { initTheme } from "../../assets/js/core/theme.js";
 import { icon } from "../../assets/js/core/icons.js";
 import { downloadBlob } from "../../assets/js/core/io.js";
 import { BASEMAPS } from "../../assets/js/core/basemaps.js";
@@ -15,8 +14,6 @@ import { EXAGGERATIONS, createSolidView, startingExaggeration } from "./solid.js
 import { createBasemap } from "./basemap.js";
 import { drawScene } from "./scene.js";
 import { openImport } from "./import-dialog.js";
-
-initTheme();
 
 const meters = value => formatNumber(value, 3, 3);
 const centimeters = value => `${formatNumber(value * 100, 1, 1)} cm`;

@@ -5,15 +5,12 @@
  */
 import { $, html, render } from "../../assets/js/core/dom.js";
 import { icon } from "../../assets/js/core/icons.js";
-import { initTheme } from "../../assets/js/core/theme.js";
 import { setStatus, setBusy, toast } from "../../assets/js/core/ui.js";
 import { downloadBlob } from "../../assets/js/core/io.js";
 import { hubAvailable, hubFetch, hubJson, HubError } from "../../assets/js/core/hub.js";
 import * as pdfjsLib from "../table-extract/vendor/pdf.min.mjs";
 
 pdfjsLib.GlobalWorkerOptions.workerSrc = new URL("../table-extract/vendor/pdf.worker.min.mjs", import.meta.url).toString();
-
-initTheme();
 
 const state = { partida: null, folio: "", tieneAgregado: false, pdf: null, bytes: null, filename: "", page: 1, zoom: 1.2, renderTask: null };
 

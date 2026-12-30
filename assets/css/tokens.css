@@ -5,45 +5,45 @@
  */
 
 :root {
-  color-scheme: light;
+  color-scheme: dark;
 
-  /* Surfaces: warm ivory canvas, white cards. */
-  --bg: #f3efe8;
-  --bg-subtle: #ebe5dc;
-  --surface: #fffdf9;
-  --surface-2: #f8f4ee;
-  --surface-3: #efe9e0;
-  --overlay: rgba(28, 27, 31, .42);
+  /* Surfaces: near-black canvas, the palette of JARVIS. */
+  --bg: #050a10;
+  --bg-subtle: #070e16;
+  --surface: #0b141d;
+  --surface-2: #101c27;
+  --surface-3: #162431;
+  --overlay: rgba(2, 5, 9, .72);
 
-  /* Text: charcoal hierarchy, all ≥ 4.5:1 on --surface and --bg. */
-  --text: #22242a;
-  --text-2: #4f525a;
-  --text-3: #62656d;
-  --text-on-accent: #ffffff;
+  /* Text: all ≥ 4.5:1 on every surface (tests/contrast.test.mjs). */
+  --text: #eaf3fa;
+  --text-2: #b0c3d1;
+  --text-3: #8fa6b6;
+  --text-on-accent: #021523;
 
   /* Lines. */
-  --border: #e0d8cc;
-  --border-strong: #c9bfb1;
+  --border: #1a2c3a;
+  --border-strong: #4f6f86;
 
-  /* Indigo accent. */
-  --accent: #3f4aa0;
-  --accent-hover: #343e8c;
-  --accent-soft: #e8eaf7;
-  --accent-text: #36408f;
-  --focus: var(--accent);
+  /* Cyan accent; amber marks the focus. */
+  --accent: #4dbdff;
+  --accent-hover: #a5deff;
+  --accent-soft: #0d2a3f;
+  --accent-text: #7dcfff;
+  --focus: #ffbe5c;
 
   /* Semantic states (text color, soft background). */
-  --success: #2c6a48;
-  --success-soft: #e2f0e7;
-  --contour: #8a5a2b; /* curvas de nivel */
-  --terrain: #e6dccd; /* sólido 3D; hexadecimal: lo lee WebGL */
-  --warning: #855700;
-  --warning-soft: #fbf0d6;
-  --danger: #b42a22;
-  --danger-soft: #fbe8e6;
+  --success: #6fd3a2;
+  --success-soft: #0c281f;
+  --contour: #d2a679; /* curvas de nivel */
+  --terrain: #716f6b; /* sólido 3D; hexadecimal: lo lee WebGL */
+  --warning: #ffbe5c;
+  --warning-soft: #2a2010;
+  --danger: #ff9489;
+  --danger-soft: #331816;
 
   /* Map overlays (ArMAPS) keep a fixed, readable glass regardless of basemap. */
-  --glass: rgba(255, 253, 249, .9);
+  --glass: rgba(7, 14, 22, .88);
 
   /* Typography. */
   --font-sans: "Atkinson Hyperlegible Next", "Segoe UI Variable Text", "Segoe UI", Inter, system-ui, -apple-system, sans-serif;
@@ -79,10 +79,10 @@
   --r-full: 999px;
 
   /* Elevation. */
-  --shadow-sm: 0 1px 2px rgba(34, 30, 24, .06);
-  --shadow-md: 0 2px 6px rgba(34, 30, 24, .06), 0 8px 24px rgba(34, 30, 24, .06);
-  --shadow-lg: 0 12px 40px rgba(34, 30, 24, .16), 0 2px 8px rgba(34, 30, 24, .08);
-  --focus-ring: 0 0 0 3px rgba(63, 74, 160, .32);
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, .3);
+  --shadow-md: 0 2px 6px rgba(0, 0, 0, .25), 0 8px 24px rgba(0, 0, 0, .25);
+  --shadow-lg: 0 12px 40px rgba(0, 0, 0, .5), 0 2px 8px rgba(0, 0, 0, .3);
+  --focus-ring: 0 0 0 2px var(--focus);
 
   /* Controls. */
   --control-h: 36px;
@@ -107,39 +107,4 @@
   --dur-fast: 120ms;
   --dur: 180ms;
   --dur-slow: 280ms;
-}
-
-/* Dark theme: explicit choice, or system preference when no choice is stored. */
-:root[data-theme="dark"] {
-  color-scheme: dark;
-  --bg: #050a10;
-  --bg-subtle: #070e16;
-  --surface: #0b141d;
-  --surface-2: #101c27;
-  --surface-3: #162431;
-  --overlay: rgba(2, 5, 9, .72);
-  --text: #eaf3fa;
-  --text-2: #b0c3d1;
-  --text-3: #8fa6b6;
-  --text-on-accent: #021523;
-  --border: #1a2c3a;
-  --border-strong: #4f6f86;
-  --accent: #4dbdff;
-  --accent-hover: #a5deff;
-  --accent-soft: #0d2a3f;
-  --accent-text: #7dcfff;
-  --focus: #ffbe5c;
-  --success: #6fd3a2;
-  --success-soft: #0c281f;
-  --contour: #d2a679;
-  --terrain: #716f6b;
-  --warning: #ffbe5c;
-  --warning-soft: #2a2010;
-  --danger: #ff9489;
-  --danger-soft: #331816;
-  --glass: rgba(7, 14, 22, .88);
-  --shadow-sm: 0 1px 2px rgba(0, 0, 0, .3);
-  --shadow-md: 0 2px 6px rgba(0, 0, 0, .25), 0 8px 24px rgba(0, 0, 0, .25);
-  --shadow-lg: 0 12px 40px rgba(0, 0, 0, .5), 0 2px 8px rgba(0, 0, 0, .3);
-  --focus-ring: 0 0 0 2px var(--focus);
 }

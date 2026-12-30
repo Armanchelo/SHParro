@@ -52,9 +52,9 @@ SHParro/
 │   ├── icons.svg           Sprite de iconos
 │   ├── css/                tokens.css · base.css · components.css · shell.css
 │   └── js/
-│       ├── boot.js         Tema e indicador de iframe antes del primer pintado
+│       ├── boot.js         Indicador de iframe antes del primer pintado
 │       ├── shell.js        Lógica de la shell
-│       └── core/           Módulos compartidos (dom, ui, io, format, geodesy, sheet, theme, icons)
+│       └── core/           Módulos compartidos (dom, ui, io, format, geodesy, sheet, icons)
 ├── tools/<id>/             Una carpeta por herramienta: index.html, <id>.css, main.js y módulos propios
 └── docs/                   Guía de diseño, contexto técnico, integración y catálogo de componentes
 ```
@@ -64,7 +64,6 @@ SHParro/
 - Barra lateral agrupada por categoría, contraíble en escritorio y como cajón en móvil.
 - Portada con catálogo, herramientas recientes y disponibilidad sin conexión.
 - Búsqueda con `Ctrl K` / `⌘K`, incluso con el foco dentro de una herramienta.
-- Tema claro, oscuro o del sistema; las herramientas lo siguen automáticamente.
 - Enlaces directos con `#tool=<id>`; cada herramienta conserva su estado al cambiar entre ellas.
 
 ## Documentación

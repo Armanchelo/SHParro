@@ -3,7 +3,6 @@
  */
 import { $, $$, html, render } from "../../assets/js/core/dom.js";
 import { icon } from "../../assets/js/core/icons.js";
-import { initTheme } from "../../assets/js/core/theme.js";
 import { setStatus, flashLabel, initTabs } from "../../assets/js/core/ui.js";
 import { parseNumber, fixed } from "../../assets/js/core/format.js";
 import { copyText, toTsv, downloadCsv } from "../../assets/js/core/io.js";
@@ -12,8 +11,6 @@ import {
   ELLIPSOIDS, utmToGeographic, geographicToUtm, assertGeographicInZone,
   validateZone, zoneForLongitude, formatDms, parseAngle
 } from "../../assets/js/core/geodesy.js";
-
-initTheme();
 
 const PRECISION = 6;
 const DATUMS = {

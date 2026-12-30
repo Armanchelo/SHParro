@@ -4,15 +4,12 @@
  */
 import { $, $$, html, render } from "../../assets/js/core/dom.js";
 import { icon } from "../../assets/js/core/icons.js";
-import { initTheme } from "../../assets/js/core/theme.js";
 import { setStatus, setBusy, flashLabel, notice, toast } from "../../assets/js/core/ui.js";
 import { parseNumber, formatNumber } from "../../assets/js/core/format.js";
 import { copyText, toTsv } from "../../assets/js/core/io.js";
 import { createSheet } from "../../assets/js/core/sheet.js";
 import { routeFor, transformPoints } from "./inegi.js";
 import { openReport } from "./report.js";
-
-initTheme();
 
 const FIELDS = { sourceFrame: "source_frame", targetFrame: "target_frame", zone: "zone", zType: "z_type" };
 const STATUS = {

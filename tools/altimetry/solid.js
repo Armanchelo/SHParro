@@ -316,7 +316,6 @@ export function createSolidView(canvas, { onTurn }) {
   canvas.addEventListener("webglcontextlost", event => event.preventDefault()); // el teléfono lo quita al cambiar de app
   canvas.addEventListener("webglcontextrestored", () => { upload(); redraw(); });
   new ResizeObserver(() => { if (framed) fit(...framed); else redraw(); }).observe(canvas);
-  new MutationObserver(redraw).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
 
   return {
     fit, move, zoom, redraw,

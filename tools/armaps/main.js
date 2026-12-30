@@ -4,7 +4,6 @@
  */
 import { $, $$, html, raw, render, on } from "../../assets/js/core/dom.js";
 import { icon } from "../../assets/js/core/icons.js";
-import { initTheme } from "../../assets/js/core/theme.js";
 import { setStatus, toast } from "../../assets/js/core/ui.js";
 import { matchesQuery } from "../../assets/js/core/format.js";
 import { BASEMAPS } from "../../assets/js/core/basemaps.js";
@@ -20,8 +19,6 @@ import { readBilZip } from "../../assets/js/core/bil.js";
 import { fetchCartaBytes, isCached } from "../../assets/js/core/map-sheet-cache.js";
 import { createMeasureTool } from "./measure.js";
 import { createProfileTool } from "./profile.js";
-
-initTheme();
 
 const MEXICO_CENTER = [23.8, -102.5];
 const MOBILE_MEXICO_CENTER = [23.6345, -102.5528];

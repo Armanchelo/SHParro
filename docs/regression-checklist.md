@@ -75,7 +75,7 @@ Inventario de lo que cada herramienta debe seguir haciendo después de cualquier
 - [ ] Un KML con un punto en las coordenadas de COL2 cae sobre el marcador RGNA COL2 (sin invertir lon/lat).
 - [ ] El archivo aparece en "Activas" con "ir a" (vuela a sus límites) y quitar; al quitarlo desaparece del mapa.
 - [ ] Popup con nombre, descripción (solo texto, sin HTML) y ExtendedData; un KMZ con `<description>` que traiga `<script>`/`onerror` **no** ejecuta nada.
-- [ ] El popup se lee en los dos temas y no queda bajo la barra de búsqueda.
+- [ ] El popup se lee bien y no queda bajo la barra de búsqueda.
 - [ ] KMZ con GroundOverlay o NetworkLink: aviso de que no se dibuja, sin romper el resto.
 - [ ] En iOS, el selector permite elegir KMZ (requiere los MIME en `accept`; probar en el iPhone).
 - [ ] **Relieve del CEM** mandado desde la herramienta CEM: aparece como capa "Relieve/Carta CEM" en pane propio (bajo los WMS y los archivos), con elevación bajo el cursor en la barra de coordenadas; "ir a", quitar y opacidad funcionan aun mientras carga (no rompe).
@@ -110,7 +110,7 @@ Inventario de lo que cada herramienta debe seguir haciendo después de cualquier
 - [ ] Varias bases, cada una con sus puntos; referencia en 0° o en su azimut.
 - [ ] "Corregir a terreno" solo con UTM y altura: cambia todas las distancias, muestra k, F y C, y avisa del factor de la estación.
 - [ ] Punto medido en campo: al radiarlo desde la misma base devuelve el ángulo y la distancia tecleados.
-- [ ] "Hoja de campo" y "Todas las bases": fondo blanco aunque el tema sea oscuro, croquis y tabla completos, una base por hoja (más si no caben los puntos). También desde la shell.
+- [ ] "Hoja de campo" y "Todas las bases": fondo blanco, croquis y tabla completos, una base por hoja (más si no caben los puntos). También desde la shell.
 - [ ] Recargar conserva el trabajo.
 
 ## Altimetría (`altimetry`)
@@ -122,7 +122,7 @@ Inventario de lo que cada herramienta debe seguir haciendo después de cualquier
 - [ ] Línea: encadenar, terminar con «Terminar» o Esc, cerrar en el primer punto, continuar, invertir lado y borrar; deshacer y rehacer recuperan cada paso.
 - [ ] Líneas sugeridas: punteadas, sin efecto en la superficie ni el DXF; aceptar, alargar una ya dibujada, descartar (no regresa al recargar) y deshacer.
 - [ ] «Mapa»: apagado no hace peticiones; pide la zona la primera vez; los puntos caen en su lugar al acercar y mover; muestra la atribución; avisa sin internet y con coordenadas locales. Abrir otro levantamiento lo apaga.
-- [ ] «3D»: se desactiva sin superficie; girar, mover y acercar con mouse, dedos y teclado (el giro vertical va al revés con el dedo que con el mouse); desde arriba y «Ver todo»; la exageración siempre rotulada y el norte gira; tema claro y oscuro; al volver, el plano conserva su encuadre.
+- [ ] «3D»: se desactiva sin superficie; girar, mover y acercar con mouse, dedos y teclado (el giro vertical va al revés con el dedo que con el mouse); desde arriba y «Ver todo»; la exageración siempre rotulada y el norte gira; al volver, el plano conserva su encuadre.
 - [ ] Dos líneas cruzadas se marcan en el plano y no hay triángulos hasta corregirlas.
 - [ ] Informa los puntos de abajo que acomodó y cuánto; la tabla conserva lo medido.
 - [ ] Límite y lado máximo recortan la orilla.

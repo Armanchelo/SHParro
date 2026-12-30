@@ -4,12 +4,9 @@
  */
 import { $, html, render, on, createId, plural } from "../../assets/js/core/dom.js";
 import { icon } from "../../assets/js/core/icons.js";
-import { initTheme } from "../../assets/js/core/theme.js";
 import { setStatus, setBusy, toast, confirmDialog, promptDialog } from "../../assets/js/core/ui.js";
 import * as db from "./db.js";
 import { createStore, isOfflineError, repairThumbnail } from "./store.js";
-
-initTheme();
 
 const CATEGORIES = ["Reporte", "Inspección", "Evidencia", "Hallazgo", "Otro"];
 const emptyDraft = () => ({ title: "", description: "", category: CATEGORIES[0], images: [] });

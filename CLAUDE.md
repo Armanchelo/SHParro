@@ -8,7 +8,7 @@ SHParro es el motor: los cálculos, mapas y dibujos de topografía se hacen aqu�
 
 - `docs/design-guide.md`: tokens, componentes y la sección "Gráficas". Cualquier interfaz nueva la sigue.
 - `docs/plan-*.md`: planes en curso o terminados, con el detalle de cada cambio grande.
-- Código compartido en `assets/js/core/`: `dom.js` (`html```, `render`, `on`), `format.js`, `io.js` (CSV/descargas), `geodesy.js`, `dem.js`, `bil.js`, `alignment.js`, `zip.js`, `kml.js`, `map-sheets.js`, `sheet-grid.js`, `map-sheet-cache.js`, `geoid.js`, `sheet.js` (`createSheet()`), `basemaps.js` (mapas base por teselas), `plan.js` (plano de puntos interactivo: Replanteo y Altimetría), `ui.js`, `icons.js`, `theme.js`. Revísalo antes de escribir un helper nuevo.
+- Código compartido en `assets/js/core/`: `dom.js` (`html```, `render`, `on`), `format.js`, `io.js` (CSV/descargas), `geodesy.js`, `dem.js`, `bil.js`, `alignment.js`, `zip.js`, `kml.js`, `map-sheets.js`, `sheet-grid.js`, `map-sheet-cache.js`, `geoid.js`, `sheet.js` (`createSheet()`), `basemaps.js` (mapas base por teselas), `plan.js` (plano de puntos interactivo: Replanteo y Altimetría), `ui.js`, `icons.js`. Revísalo antes de escribir un helper nuevo.
 
 ## Proyecto
 
@@ -26,7 +26,7 @@ SHParro es el motor: los cálculos, mapas y dibujos de topografía se hacen aqu�
 - Cada herramienta abierta conserva su iframe oculto y su estado al cambiar entre herramientas. "Recargar" reinicia solo la activa.
 - `Ctrl K` / `⌘K` abre la paleta también con el foco dentro de una herramienta: la shell escucha el teclado del iframe, que es del mismo origen.
 - La portada dibuja la herramienta señalada como nube de puntos (`assets/js/home-cloud.js`, adaptado de JARVIS) solo mientras está a la vista. Una herramienta nueva necesita ahí su figura en `FORMAS`, con su mismo id.
-- Preferencias en `localStorage`: `shparro.theme` (`dark` si no hay nada guardado, `light`, `auto`), `shparro.sidebar`, `shparro.recentTools`.
+- Preferencias en `localStorage`: `shparro.sidebar`, `shparro.recentTools`.
 - En el iframe, las herramientas ocultan su encabezado y usan el mismo espaciado superior.
 
 ## Herramientas
@@ -82,7 +82,7 @@ El dueño consulta desde el teléfono, así que se cuida lo que se descarga. Lo 
 
 - **Unitarias:** `node --test`. GitHub las corre en cada push (`.github/workflows/tests.yml`).
 - **Servidor:** `python -m http.server 8765 --bind 127.0.0.1` desde esta carpeta. No uses 8080 ni 8000. Si JARVIS ya corre en local, también sirve `http://127.0.0.1:8080/shparro/`, que incluye la API.
-- **Qué revisar:** cada herramienta directo (`/tools/<id>/`) y desde la shell (`/#tool=<id>`), a 1280 y 390 px, en claro y oscuro, sin desbordamiento horizontal ni errores en consola. Sigue `docs/regression-checklist.md`. Las capturas sirven para verificar algo, no para documentar.
+- **Qué revisar:** cada herramienta directo (`/tools/<id>/`) y desde la shell (`/#tool=<id>`), a 1280 y 390 px, sin desbordamiento horizontal ni errores en consola. Sigue `docs/regression-checklist.md`. Las capturas sirven para verificar algo, no para documentar.
 - **Navegador:** solo hay Edge, en `C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe`. El modo `--screenshot` del CLI no baja de ~500 px, y `puppeteer.launch()` falla con Edge 158. Lo que funciona:
   1. Instala `puppeteer-core` en el scratchpad de la sesión.
   2. Arranca Edge desde PowerShell: `Start-Process msedge.exe -ArgumentList "--headless=new","--no-first-run","--remote-debugging-port=9333","--user-data-dir=<scratchpad>\prof"`.
@@ -105,7 +105,7 @@ El dueño consulta desde el teléfono, así que se cuida lo que se descarga. Lo 
 
 - Carpeta `tools/<id>/` con `index.html`, `<id>.css` (solo layout, con prefijo propio, p. ej. `.mh-`) y `main.js` (módulo ES; los servicios van en módulos aparte). Copia el `index.html` de una herramienta existente.
 - El `<head>` carga, en este orden: `../../assets/js/boot.js`, `tokens.css`, `base.css`, `components.css`, el CSS propio y `main.js`. El `<body>` es un `main.sp-page` con un `header.sp-page-header` (eyebrow, `h1`, `sp-lead`), que se oculta solo dentro de la shell.
-- `main.js` llama a `initTheme()` para seguir el tema de la shell.
+- Solo hay tema oscuro; no agregues reglas por tema.
 - Si un servicio bloquea CORS o hay que guardar datos en el servidor, agrega un endpoint en la API de JARVIS y úsalo con `core/hub.js`.
 - Agrega su sección en `docs/user-guide.md`, con el `id` como título.
 - Regístrala en `tools.json` y en `FALLBACK_TOOLS` de `assets/js/shell.js`. Campos:

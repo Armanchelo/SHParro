@@ -1,11 +1,10 @@
-// Contraste WCAG AA de los tokens del tema oscuro (assets/css/tokens.css).
+// Contraste WCAG AA de los tokens (assets/css/tokens.css).
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
 const css = readFileSync(new URL("../assets/css/tokens.css", import.meta.url), "utf8");
-const dark = css.slice(css.indexOf(':root[data-theme="dark"] {'));
-const token = Object.fromEntries([...dark.matchAll(/--([\w-]+):\s*(#[0-9a-f]{6});/gi)].map(match => [match[1], match[2]]));
+const token = Object.fromEntries([...css.matchAll(/--([\w-]+):\s*(#[0-9a-f]{6});/gi)].map(match => [match[1], match[2]]));
 
 function luminance(hex) {
   const [r, g, b] = [1, 3, 5].map(i => {

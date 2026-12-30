@@ -50,11 +50,6 @@
         <h1>Componentes</h1>
         <p class="sp-lead">Catálogo vivo de los widgets <code>sp-*</code>. Los tokens están en <code>assets/css/tokens.css</code> y los componentes en <code>assets/css/components.css</code>. Las reglas de uso, en la <a href="design-guide.md">guía de diseño</a>.</p>
       </div>
-      <div class="sp-tabs" role="group" aria-label="Tema">
-        <button class="sp-tab" type="button" data-theme-choice="auto">Auto</button>
-        <button class="sp-tab" type="button" data-theme-choice="light">Claro</button>
-        <button class="sp-tab" type="button" data-theme-choice="dark">Oscuro</button>
-      </div>
     </header>
 
     <nav class="catalog-nav" aria-label="Secciones">
@@ -66,7 +61,7 @@
 
     <section class="catalog-section" id="color">
       <h2>Color</h2>
-      <p>Todo texto sobre fondo supera 4.5:1 en ambos temas. Translucidez (<code>--glass</code>) solo sobre el mapa.</p>
+      <p>Todo texto sobre fondo supera 4.5:1. Translucidez (<code>--glass</code>) solo sobre el mapa.</p>
       <div class="swatches" id="swatches"></div>
     </section>
 
@@ -296,16 +291,8 @@
   <script type="module">
     import { html, render } from "../assets/js/core/dom.js";
     import { icon, SPRITE_URL } from "../assets/js/core/icons.js";
-    import { initTheme, setThemePreference, getThemePreference, onThemeChange } from "../assets/js/core/theme.js";
     import { toast, confirmDialog, promptDialog, notice, setStatus, setBusy, initTabs } from "../assets/js/core/ui.js";
     import { createSheet } from "../assets/js/core/sheet.js";
-
-    initTheme();
-    const themeButtons = [...document.querySelectorAll("[data-theme-choice]")];
-    const syncThemeButtons = () => themeButtons.forEach(button => button.setAttribute("aria-pressed", String(button.dataset.themeChoice === getThemePreference())));
-    themeButtons.forEach(button => button.addEventListener("click", () => setThemePreference(button.dataset.themeChoice)));
-    onThemeChange(() => { syncThemeButtons(); renderSwatches(); });
-    syncThemeButtons();
 
     function renderSwatches() {
       const names = ["bg", "bg-subtle", "surface", "surface-2", "surface-3", "text", "text-2", "text-3", "border", "border-strong",
