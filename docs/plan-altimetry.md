@@ -45,6 +45,7 @@ Propuestas; corrige las que no te sirvan.
 | Triangulación | Delaunay restringida, con Delaunator, Constrainautor y robust-predicates, incluidas en `vendor/` con sus licencias (ISC, ISC y Unlicense) |
 | Puntos medidos | La tabla original nunca cambia. Si un punto se mueve para la superficie, se muestra cuál y cuánto |
 | Planos para entregar | Siguen en CivilCAD |
+| Pantalla | El dibujo es lo principal: todo cambio de interfaz debe darle la mayor área posible, en computadora y teléfono, sin que los demás controles pierdan comodidad (tamaño para tocar, nombres claros y lo frecuente a la mano) |
 
 ## Fase 1: puntos, líneas y triángulos (lista)
 
@@ -63,11 +64,13 @@ Propuestas; corrige las que no te sirvan.
 
 - **Curvas:** intervalo a elegir (0.25 m al inicio) y maestras cada cinco, sin suavizar. Los tramos se unen por el lado que comparten los triángulos, no por cercanía. En una guarnición quedan casi encimadas; es correcto.
 - **Vértice justo en el nivel:** cuenta como arriba, así ninguna curva se duplica ni se corta.
-- **DXF:** R12 en texto, X = este y Y = norte. Capas `ALT_PUNTOS`, `ALT_NOMBRES`, `ALT_QUIEBRES`, `ALT_TRIANGULOS` (`3DFACE`), `ALT_CURVAS` y `ALT_CURVAS_MAESTRAS`.
+- **DXF:** R12 en texto, X = este y Y = norte. Capas `CVL_PUNTO`, `ALT_NOMBRES`, `ALT_QUIEBRES`, `CVL_TRI` (`3DFACE`), `CVL_CURV_D` y `CVL_CURV_G`.
 - **Puntos en el DXF:** van donde se midieron, sin los excluidos. Los de abajo que se acomodaron no coinciden con su triángulo: si se vuelve a triangular en CivilCAD solo con los puntos, el problema regresa.
 - **AutoCAD 2026:** abre el DXF del levantamiento real con 0 errores en su revisión (`AUDIT`), y coinciden la cantidad de objetos por capa y las elevaciones de las curvas.
 
-Falta compararlo con CivilCAD y rotular las curvas en el DXF.
+- **CivilCAD:** las capas `CVL_` son las suyas de fábrica (`CAPTRIT`, `CAPPTT`, `CAPCURVD` y `CAPCURVG`). Su manual acepta triangulaciones de otros programas si son `3DFACE` y están en la capa de `CAPTRIT`.
+
+Falta generar curvas en CivilCAD con esta triangulación y comparar, y rotular las curvas en el DXF.
 
 ## Fase 3: sugerir líneas
 

@@ -125,7 +125,7 @@ Inventario de lo que cada herramienta debe seguir haciendo después de cualquier
 - [ ] Límite y lado máximo recortan la orilla.
 - [ ] Curvas: cambiar el intervalo las recalcula; una maestra rotulada cada cinco; avisa si el intervalo es inválido, demasiado chico o no da curvas.
 - [ ] «Triángulos» y «Curvas» se muestran y ocultan por separado.
-- [ ] "Descargar DXF" se desactiva sin superficie; el archivo abre en AutoCAD con sus capas ALT_ y elevaciones.
+- [ ] "Descargar DXF" se desactiva sin superficie; el archivo abre en AutoCAD con sus capas (`CVL_` de CivilCAD, y `ALT_NOMBRES` y `ALT_QUIEBRES`) y elevaciones.
 - [ ] Recargar conserva el trabajo.
 
 ## Extractor de tablas (`table-extract`)

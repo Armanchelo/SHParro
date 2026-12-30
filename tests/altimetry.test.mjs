@@ -259,11 +259,11 @@ test("DXF: capas, conteos y elevaciones; los puntos van donde se midieron", () =
   }
   const on = (type, layer) => entities.filter(entity => entity.type === type && entity[8] === layer);
   assert.equal(entities.at(-1).type, "EOF");
-  assert.equal(on("3DFACE", "ALT_TRIANGULOS").length, surface.triangles.length);
+  assert.equal(on("3DFACE", "CVL_TRI").length, surface.triangles.length);
   assert.equal(on("POLYLINE", "ALT_QUIEBRES").length, 8); // cuatro guarniciones, arriba y abajo
-  assert.deepEqual(on("POLYLINE", "ALT_CURVAS_MAESTRAS").map(entity => Number(entity[30])), contours.filter(({ index }) => index).map(({ level }) => level));
-  assert.equal(on("POLYLINE", "ALT_CURVAS").length, contours.filter(({ index }) => !index).length);
-  const points = on("POINT", "ALT_PUNTOS");
+  assert.deepEqual(on("POLYLINE", "CVL_CURV_G").map(entity => Number(entity[30])), contours.filter(({ index }) => index).map(({ level }) => level));
+  assert.equal(on("POLYLINE", "CVL_CURV_D").length, contours.filter(({ index }) => !index).length);
+  const points = on("POINT", "CVL_PUNTO");
   assert.deepEqual(points.map(entity => entity[10]), job.points.map(({ e }) => e.toFixed(4)));
   assert.deepEqual(points.map(entity => entity[30]), job.points.map(({ z }) => z.toFixed(4)));
   assert.equal(on("TEXT", "ALT_NOMBRES")[0][1], "Se\\U+00F1al 1");

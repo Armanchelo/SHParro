@@ -3,8 +3,9 @@
  */
 import { chain } from "./contours.js";
 
+// Las CVL_ son las capas de fábrica de CivilCAD: solo reconoce la triangulación en la de su variable CAPTRIT.
 const LAYERS = { // nombre: color de AutoCAD
-  ALT_PUNTOS: 7, ALT_NOMBRES: 8, ALT_QUIEBRES: 1, ALT_TRIANGULOS: 9, ALT_CURVAS: 34, ALT_CURVAS_MAESTRAS: 30
+  CVL_PUNTO: 7, ALT_NOMBRES: 8, ALT_QUIEBRES: 1, CVL_TRI: 9, CVL_CURV_D: 34, CVL_CURV_G: 30
 };
 const TEXT_HEIGHT = 0.5; // m
 
@@ -34,14 +35,14 @@ export function toDxf({ points, surface: { vertices, triangles, breaks }, contou
     ...layers.flatMap(([name, color]) => [0, "LAYER", 2, name, 70, 0, 62, color, 6, "CONTINUOUS"]), 0, "ENDTAB",
     0, "ENDSEC",
     0, "SECTION", 2, "ENTITIES",
-    ...points.flatMap(point => [0, "POINT", 8, "ALT_PUNTOS", ...xyz(point),
+    ...points.flatMap(point => [0, "POINT", 8, "CVL_PUNTO", ...xyz(point),
       0, "TEXT", 8, "ALT_NOMBRES", ...xyz(point), 40, TEXT_HEIGHT, 1, plain(point.name)]),
     ...chain(breaks).flatMap(path => {
       const closed = path.length > 3 && path[0] === path.at(-1);
       return polyline("ALT_QUIEBRES", (closed ? path.slice(0, -1) : path).map(i => vertices[i]), { closed });
     }),
-    ...triangles.flatMap(([a, b, c]) => [0, "3DFACE", 8, "ALT_TRIANGULOS", ...[a, b, c, c].flatMap((i, k) => xyz(vertices[i], k))]),
-    ...contours.flatMap(({ level, index, closed, points: path }) => polyline(index ? "ALT_CURVAS_MAESTRAS" : "ALT_CURVAS", path, { closed, elevation: level })),
+    ...triangles.flatMap(([a, b, c]) => [0, "3DFACE", 8, "CVL_TRI", ...[a, b, c, c].flatMap((i, k) => xyz(vertices[i], k))]),
+    ...contours.flatMap(({ level, index, closed, points: path }) => polyline(index ? "CVL_CURV_G" : "CVL_CURV_D", path, { closed, elevation: level })),
     0, "ENDSEC", 0, "EOF"
   ];
   let text = "";

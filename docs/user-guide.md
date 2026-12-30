@@ -71,7 +71,7 @@ La lee el chat de JARVIS para contestar qué hace cada herramienta y dónde est�
 - Señala elevaciones que se apartan mucho de sus vecinas y deja sacarlas de la superficie. Nunca cambia los puntos medidos.
 - Funciona sin internet y conserva un trabajo al recargar.
 - «Curvas de nivel»: se elige el intervalo y sale una maestra cada cinco. Los botones «Curvas» y «Triángulos» las muestran u ocultan. No se suavizan.
-- «Descargar DXF» da puntos, nombres, líneas de quiebre, triángulos (3DFACE) y curvas con su elevación, en capas separadas que empiezan con ALT_. Los puntos excluidos no van.
+- «Descargar DXF» da puntos, nombres, líneas de quiebre, triángulos (3DFACE) y curvas con su elevación, en capas separadas. Triángulos, puntos y curvas usan las capas de fábrica de CivilCAD (CVL_TRI, CVL_PUNTO, CVL_CURV_D y CVL_CURV_G), así que CivilCAD puede usar la triangulación directamente; si se cambió su variable CAPTRIT, hay que mover los triángulos a esa capa. Los puntos excluidos no van.
 - En CAD conviene usar los triángulos o las curvas del DXF: volver a triangular solo con los puntos repite el problema de la guarnición.
 - No calcula volúmenes ni perfiles, no tiene mapa de fondo ni vista 3D, y no rotula las curvas en el DXF.
 
