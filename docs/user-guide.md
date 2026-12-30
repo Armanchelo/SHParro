@@ -65,13 +65,14 @@ La lee el chat de JARVIS para contestar qué hace cada herramienta y dónde est�
 - Triangula un levantamiento con elevaciones sin que los triángulos brinquen guarniciones u otros quiebres casi verticales.
 - «Abrir puntos» lee TXT, CSV o texto pegado con punto, este, norte y elevación; las columnas se pueden corregir. No necesita códigos de campo.
 - Reconoce solo los pares arriba/abajo (a 30 cm o menos, con 5 cm o más de desnivel). Se pueden separar o formar desde la ficha del punto.
-- «Línea»: clic en los puntos de arriba de cada guarnición, y la de abajo se hace sola. Esc termina la línea; clic en el primer punto la cierra.
+- «Línea»: clic en los puntos de arriba de cada guarnición, y la de abajo se hace sola. «Terminar» o Esc terminan la línea; clic en el primer punto la cierra.
 - «Invertir lado» cambia hacia dónde queda la parte baja. Si dos líneas se cruzan, marca dónde y no triangula hasta corregirlo.
 - «Límite» y «Lado máximo en la orilla» quitan triángulos de terreno que no se midió.
 - Señala elevaciones que se apartan mucho de sus vecinas y deja sacarlas de la superficie. Nunca cambia los puntos medidos.
+- «Datos» abre y cierra el panel con las líneas, el intervalo de curvas, la orilla y la tabla de puntos; cerrado, el plano ocupa toda la ventana.
 - Funciona sin internet y conserva un trabajo al recargar.
 - «Curvas de nivel»: se elige el intervalo y sale una maestra cada cinco. Los botones «Curvas» y «Triángulos» las muestran u ocultan. No se suavizan.
-- «Descargar DXF» da puntos, nombres, líneas de quiebre, triángulos (3DFACE) y curvas con su elevación, en capas separadas. Triángulos, puntos y curvas usan las capas de fábrica de CivilCAD (CVL_TRI, CVL_PUNTO, CVL_CURV_D y CVL_CURV_G), así que CivilCAD puede usar la triangulación directamente; si se cambió su variable CAPTRIT, hay que mover los triángulos a esa capa. Los puntos excluidos no van.
+- «DXF» descarga puntos, nombres, líneas de quiebre, triángulos (3DFACE) y curvas con su elevación, en capas separadas. Triángulos, puntos y curvas usan las capas de fábrica de CivilCAD (CVL_TRI, CVL_PUNTO, CVL_CURV_D y CVL_CURV_G), así que CivilCAD puede usar la triangulación directamente; si se cambió su variable CAPTRIT, hay que mover los triángulos a esa capa. Los puntos excluidos no van.
 - En CAD conviene usar los triángulos o las curvas del DXF: volver a triangular solo con los puntos repite el problema de la guarnición.
 - No calcula volúmenes ni perfiles, no tiene mapa de fondo ni vista 3D, y no rotula las curvas en el DXF.
 

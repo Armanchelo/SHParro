@@ -45,7 +45,7 @@ Propuestas; corrige las que no te sirvan.
 | Triangulación | Delaunay restringida, con Delaunator, Constrainautor y robust-predicates, incluidas en `vendor/` con sus licencias (ISC, ISC y Unlicense) |
 | Puntos medidos | La tabla original nunca cambia. Si un punto se mueve para la superficie, se muestra cuál y cuánto |
 | Planos para entregar | Siguen en CivilCAD |
-| Pantalla | El dibujo es lo principal: todo cambio de interfaz debe darle la mayor área posible, en computadora y teléfono, sin que los demás controles pierdan comodidad (tamaño para tocar, nombres claros y lo frecuente a la mano) |
+| Pantalla | El dibujo es lo principal: todo cambio de interfaz debe darle la mayor área posible, en computadora y teléfono, sin que los demás controles pierdan comodidad (tamaño para tocar, nombres claros y lo frecuente a la mano). El plano llena la ventana; líneas, curvas, orilla y puntos van en el panel «Datos», que se abre y cierra |
 
 ## Fase 1: puntos, líneas y triángulos (lista)
 

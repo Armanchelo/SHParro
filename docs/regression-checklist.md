@@ -119,13 +119,16 @@ Inventario de lo que cada herramienta debe seguir haciendo después de cualquier
 - [ ] Con un trabajo abierto, avisa antes de reemplazarlo; Deshacer lo recupera.
 - [ ] Reconoce los pares arriba/abajo; se pueden separar y formar desde la ficha del punto.
 - [ ] Elevaciones raras: se pueden sacar de la superficie o dar por buenas.
-- [ ] Línea: encadenar, terminar con Esc, cerrar en el primer punto, continuar, invertir lado y borrar; deshacer y rehacer recuperan cada paso.
+- [ ] Línea: encadenar, terminar con «Terminar» o Esc, cerrar en el primer punto, continuar, invertir lado y borrar; deshacer y rehacer recuperan cada paso.
 - [ ] Dos líneas cruzadas se marcan en el plano y no hay triángulos hasta corregirlas.
 - [ ] Informa los puntos de abajo que acomodó y cuánto; la tabla conserva lo medido.
 - [ ] Límite y lado máximo recortan la orilla.
+- [ ] El plano llena la ventana; «Datos» abre y cierra el panel sin taparlo ni cortar la línea en curso, y en computadora recuerda cómo quedó.
+- [ ] Con el panel cerrado, los cruces y las elevaciones raras se avisan sobre el plano.
+- [ ] Teléfono: la ficha sale abajo, y elegir una línea o un punto en «Datos» cierra el panel y lo deja a la vista.
 - [ ] Curvas: cambiar el intervalo las recalcula; una maestra rotulada cada cinco; avisa si el intervalo es inválido, demasiado chico o no da curvas.
 - [ ] «Triángulos» y «Curvas» se muestran y ocultan por separado.
-- [ ] "Descargar DXF" se desactiva sin superficie; el archivo abre en AutoCAD con sus capas (`CVL_` de CivilCAD, y `ALT_NOMBRES` y `ALT_QUIEBRES`) y elevaciones.
+- [ ] «DXF» se desactiva sin superficie; el archivo abre en AutoCAD con sus capas (`CVL_` de CivilCAD, y `ALT_NOMBRES` y `ALT_QUIEBRES`) y elevaciones.
 - [ ] Recargar conserva el trabajo.
 
 ## Extractor de tablas (`table-extract`)

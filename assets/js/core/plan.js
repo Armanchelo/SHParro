@@ -19,13 +19,14 @@ export const toGround = (view, width, height, x, y) => ({
   e: view.e + (x - width / 2) / view.scale
 });
 
-/** Vista que encuadra los puntos; sin puntos, unos 100 m alrededor del origen. */
-export function fitView(points, width, height, padding = 48) {
+/** Vista que encuadra los puntos; sin puntos, unos 100 m alrededor del origen. top: px de arriba tapados por controles. */
+export function fitView(points, width, height, padding = 48, top = 0) {
   if (!points.length) return { n: 0, e: 0, scale: width / 100 };
   let n0 = Infinity, n1 = -Infinity, e0 = Infinity, e1 = -Infinity;
   points.forEach(({ n, e }) => { n0 = Math.min(n0, n); n1 = Math.max(n1, n); e0 = Math.min(e0, e); e1 = Math.max(e1, e); });
-  const scale = Math.min((width - 2 * padding) / (e1 - e0), (height - 2 * padding) / (n1 - n0));
-  return { n: (n0 + n1) / 2, e: (e0 + e1) / 2, scale: Number.isFinite(scale) && scale > 0 ? scale : width / 100 };
+  const scale = Math.min((width - 2 * padding) / (e1 - e0), (height - top - 2 * padding) / (n1 - n0));
+  const valid = Number.isFinite(scale) && scale > 0 ? scale : width / 100;
+  return { n: (n0 + n1) / 2 + top / 2 / valid, e: (e0 + e1) / 2, scale: valid };
 }
 
 /** Busca un lado libre para cada nombre, sin tapar taken; si no hay, lo deja a la derecha o, con hideCrowded, lo omite. */
@@ -45,7 +46,7 @@ export function placeLabels(items, taken = [], { hideCrowded = false } = {}) {
 }
 
 /** Cuadrícula de fondo (grid) y, para encima del dibujo, escala gráfica y norte (legend). */
-export function drawFrame(view, width, height) {
+export function drawFrame(view, width, height, north = [width - 24, 30]) {
   const at = point => toScreen(view, width, height, point);
   const step = niceStep(110 / view.scale, 1);
   const grid = [];
@@ -55,17 +56,18 @@ export function drawFrame(view, width, height) {
   return {
     grid: html`<g class="sp-plan-grid">${grid}</g>`,
     legend: html`<g class="sp-plan-scale" transform="translate(16 ${height - 16})"><path d="M0 -5V0H${bar}V-5"/><text x="${bar / 2}" y="-6" text-anchor="middle">${formatNumber(step, 6)} m</text></g>
-    <g class="sp-plan-north" transform="translate(${width - 24} 30)"><path d="M0 -12L6 10L0 5L-6 10Z"/><text y="-15" text-anchor="middle">N</text></g>`
+    <g class="sp-plan-north" transform="translate(${north[0]} ${north[1]})"><path d="M0 -12L6 10L0 5L-6 10Z"/><text y="-15" text-anchor="middle">N</text></g>`
   };
 }
 
 /**
  * getState() → { points, tool, anchor }. anchor: punto de donde sale la línea en curso.
  * drawScene({ view, width, height }) → html``.
+ * covered() → [arriba, abajo]: px que tapan los controles flotantes, para no dejar el dibujo debajo.
  * snapTo(ground, tolerance, { square, moving }) → { kind, id?, n, e }. grab(ground, tolerance) → punto a arrastrar.
  * onTap(target, ground, tolerance), onMove(id, target), onHover(target | null).
  */
-export function createPlan(svg, { getState, drawScene, snapTo, grab, onTap, onMove, onHover }) {
+export function createPlan(svg, { getState, drawScene, snapTo, grab, onTap, onMove, onHover, covered = () => [0, 0] }) {
   svg.innerHTML = "<g></g><g></g>";
   const [scene, overlay] = svg.children;
   const pointers = new Map();
@@ -105,7 +107,18 @@ export function createPlan(svg, { getState, drawScene, snapTo, grab, onTap, onMo
 
   function fit() {
     if (!width) return;
-    view = fitView(getState().points, width, height);
+    view = fitView(getState().points, width, height, 48, covered()[0]);
+    redraw();
+  }
+
+  /** Centra la vista en el punto si no se ve. */
+  function reveal(point) {
+    if (!view) return;
+    ({ width, height } = svg.getBoundingClientRect()); // el panel pudo cerrarse en este mismo instante
+    const [x, y] = toScreen(view, width, height, point);
+    const [top, bottom] = covered();
+    if (x > 24 && x < width - 24 && y > top + 24 && y < height - bottom - 24) return;
+    view = { ...view, n: point.n, e: point.e };
     redraw();
   }
 
@@ -179,5 +192,5 @@ export function createPlan(svg, { getState, drawScene, snapTo, grab, onTap, onMo
     if (view) redraw(); else fit();
   }).observe(svg);
 
-  return { redraw, fit, zoom };
+  return { redraw, fit, zoom, reveal };
 }

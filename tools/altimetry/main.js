@@ -16,6 +16,8 @@ initTheme();
 
 const meters = value => formatNumber(value, 3, 3);
 const centimeters = value => `${formatNumber(value * 100, 1, 1)} cm`;
+const PHONE = window.matchMedia("(max-width: 760px)");
+const PANEL_KEY = "shparro.altimetry.panel"; // fuera del trabajo: no entra en Deshacer
 const PAIR_REACH = 1; // m: hasta dónde se ofrece formar un par a mano
 
 /* ---------- Trabajo, guardado y deshacer ---------- */
@@ -78,9 +80,8 @@ function travel(from, to) {
 /* ---------- Plano ---------- */
 
 const HINTS = {
-  select: "Clic en un punto o una línea para elegirlo. Arrastra para mover la vista.",
-  line: "Clic en los puntos por donde pasa la guarnición o el quiebre. Esc termina la línea.",
-  limit: "Clic en los puntos de la orilla, en orden. Esc termina el límite."
+  line: "Toca los puntos por donde pasa la guarnición o el quiebre.",
+  limit: "Toca los puntos de la orilla, en orden."
 };
 
 /** Punto más cercano al cursor. Al dibujar, un par cuenta como su punto de arriba. */
@@ -123,12 +124,21 @@ const plan = createPlan($("#plan"), {
   grab: () => null,
   onTap: handleTap,
   onMove: () => {},
-  onHover: showHover
+  onHover: showHover,
+  covered: () => [$("#top .alt-bar").offsetHeight, PHONE.matches ? $("#selection").offsetHeight : 0]
 });
 
 function showHover(spot) {
   const point = spot?.kind === "point" ? findPoint(spot.id) : null;
-  $("#planStatus").textContent = point ? `${point.name} · E ${meters(point.e)}  N ${meters(point.n)}  Z ${meters(point.z)}` : HINTS[ui.tool];
+  $("#planStatus").textContent = point ? `${point.name} · E ${meters(point.e)}  N ${meters(point.n)}  Z ${meters(point.z)}` : HINTS[ui.tool] ?? "";
+}
+
+const isDrawing = () => ui.start !== null || ui.line !== null || ui.drawingLimit;
+
+/** Ayuda de la herramienta y, a media línea, el botón para terminarla: en el teléfono no hay Esc. */
+function renderHint() {
+  $("#hint").hidden = ui.tool === "select";
+  $("#finish").hidden = !isDrawing();
 }
 
 function handleTap(target, ground, tolerance) {
@@ -148,7 +158,7 @@ function handleTap(target, ground, tolerance) {
 function tapLine(id) {
   const line = findLine(ui.line);
   if (!line) {
-    if (ui.start === null || id === ui.start) { ui.start = ui.start === null ? id : null; plan.redraw(); return; }
+    if (ui.start === null || id === ui.start) { ui.start = ui.start === null ? id : null; renderHint(); plan.redraw(); return; }
     change(() => {
       ui.line = Math.max(0, ...job.lines.map(item => item.id)) + 1;
       job.lines.push({ id: ui.line, points: [ui.start, id], flip: false });
@@ -178,7 +188,7 @@ function tapLimit(id) {
 
 /** Termina la línea o el límite en curso. Devuelve si había algo que terminar. */
 function finish() {
-  const active = ui.start !== null || ui.line !== null || ui.drawingLimit;
+  const active = isDrawing();
   if (ui.drawingLimit && job.boundary.length < 3) {
     change(() => { job.boundary = []; });
     toast("El límite necesita al menos tres puntos.");
@@ -192,10 +202,22 @@ function finish() {
 function setTool(tool) {
   finish();
   ui.tool = tool;
+  if (tool !== "select") {
+    select(null); // la ficha taparía los puntos por tocar
+    if (PHONE.matches) showPanel(false);
+  }
   $("#plan").dataset.tool = tool;
-  $$("[data-tool]", $(".sp-plan__tools")).forEach(button => button.setAttribute("aria-pressed", String(button.dataset.tool === tool)));
+  $$("[data-tool]", $("#tools")).forEach(button => button.setAttribute("aria-pressed", String(button.dataset.tool === tool)));
   showHover(null);
+  renderHint();
   plan.redraw();
+}
+
+/** Elegir desde una lista: se muestra en el plano, sin la hoja encima en el teléfono. */
+function selectFromList(selection, point) {
+  if (PHONE.matches) showPanel(false);
+  select(selection);
+  plan.reveal(point);
 }
 
 function select(selection) {
@@ -225,12 +247,14 @@ function pairCandidate(point) {
     .sort((a, b) => distance(point, a) - distance(point, b))[0] ?? null;
 }
 
+const cardHead = title => html`<div class="alt-selection__head"><strong>${title}</strong><button class="sp-btn sp-btn--ghost sp-btn--icon sp-btn--sm" type="button" data-deselect aria-label="Cerrar la ficha">${icon("x")}</button></div>`;
+
 function pointCard(point) {
   const pair = job.pairs.find(ids => ids.includes(point.id));
   const candidate = pair ? null : pairCandidate(point);
   const out = job.excluded.includes(point.id);
   const [top, bottom] = pair?.map(findPoint) ?? [];
-  return html`<strong>${point.name}</strong>
+  return html`${cardHead(point.name)}
     <dl class="sp-kv"><dt>Este</dt><dd>${meters(point.e)}</dd><dt>Norte</dt><dd>${meters(point.n)}</dd><dt>Elevación</dt><dd>${meters(point.z)}</dd>
       ${pair ? html`<dt>Par</dt><dd>${top.name} arriba, ${bottom.name} abajo</dd><dt>Desnivel</dt><dd>${centimeters(top.z - bottom.z)}</dd>` : ""}</dl>
     <div class="sp-cluster">${button("exclude", out ? "Usar en la superficie" : "No usar en la superficie")}
@@ -242,7 +266,7 @@ function lineCard(line) {
   const paired = new Set(job.pairs.flat());
   const loose = [...new Set(line.points)].filter(id => !paired.has(id));
   const isCurb = loose.length < new Set(line.points).size;
-  return html`<strong>Línea ${line.id}</strong>
+  return html`${cardHead(`Línea ${line.id}`)}
     <p class="sp-muted">${line.points.map(nameOf).join(", ")}</p>
     ${isCurb && loose.length ? notice("warning", `Sin punto de abajo: ${loose.map(nameOf).join(", ")}. Ahí la guarnición se cierra a cero.`) : ""}
     <div class="sp-cluster">${line.points[0] === line.points.at(-1) ? "" : button("continue", "Continuar", "line")}
@@ -252,11 +276,15 @@ function lineCard(line) {
 function renderSelection() {
   const point = findPoint(ui.selection?.point), line = findLine(ui.selection?.line);
   if (!point && !line) ui.selection = null;
+  $("#selection").hidden = !ui.selection || isDrawing();
   render($("#selection"), point ? pointCard(point) : line ? lineCard(line) : "");
 }
 
 function renderNotices() {
-  const outliers = pendingOutliers(job);
+  const outliers = pendingOutliers(job), { crossings } = surface;
+  // En el plano, solo lo que espera una decisión; así se ve aunque el panel esté cerrado.
+  render($("#alerts"), html`${crossings.length ? html`<button class="sp-btn sp-btn--sm" type="button" data-alert data-tone="danger">${icon("x-circle")}${plural(crossings.length, "cruce", "cruces")}: sin superficie</button>` : ""}
+    ${outliers.length ? html`<button class="sp-btn sp-btn--sm" type="button" data-alert>${icon("alert")}${plural(outliers.length, "elevación rara", "elevaciones raras")}</button>` : ""}`);
   render($("#notices"), outliers.length ? html`<div class="sp-stack">
     ${notice("warning", outliers.map(id => `${nameOf(id)}: ${meters(findPoint(id).z)}`).join(" · "), plural(outliers.length, "elevación se aparta mucho de sus vecinos", "elevaciones se apartan mucho de sus vecinos"))}
     <div class="sp-cluster">${button("outliers-exclude", "No usarlas en la superficie")}${button("outliers-keep", "Son correctas")}</div></div>` : "");
@@ -267,10 +295,12 @@ function renderSurface() {
   const status = !job.points.length ? notice("info", "Abre los puntos del levantamiento para empezar.")
     : crossings.length ? notice("danger", `${crossings.slice(0, 5).map(({ first, second }) => `${span(first)} con ${span(second)}`).join("; ")}. Corrige las líneas para poder triangular.`, `${plural(crossings.length, "cruce", "cruces")} entre líneas`)
       : !triangles.length ? notice("warning", "Faltan puntos dentro de la superficie, o están todos en una recta.", "Sin triángulos")
-        : notice("success", `${plural(triangles.length, "triángulo", "triángulos")} con ${plural(job.lines.length, "línea", "líneas")} de quiebre.`, "Superficie lista");
+        : html`<p class="sp-muted">Superficie lista: ${plural(triangles.length, "triángulo", "triángulos")} con ${plural(job.lines.length, "línea", "líneas")} de quiebre.</p>`;
   render($("#surface"), html`${status}
-    ${moved.length ? notice("warning", `${moved.map(({ id, meters: gap }) => `${nameOf(id)} (${centimeters(gap)})`).join(", ")}. Quedaron en planta del otro lado de la guarnición. Solo cambia su lugar en la superficie, no su elevación ni la tabla. En el DXF los puntos van donde se midieron: usa sus triángulos o curvas en vez de volver a triangular.`, plural(moved.length, "punto de abajo se acomodó", "puntos de abajo se acomodaron")) : ""}
     ${merged.length ? notice("warning", `${merged.slice(0, 5).map(span).join(", ")}. Se usa la elevación del primero.`, "Puntos en el mismo lugar") : ""}`);
+  $("#moved").hidden = !moved.length;
+  $("#movedTitle").textContent = plural(moved.length, "punto de abajo se acomodó", "puntos de abajo se acomodaron");
+  $("#movedText").textContent = `${moved.map(({ id, meters: gap }) => `${nameOf(id)} (${centimeters(gap)})`).join(", ")}. Quedaron en planta del otro lado de la guarnición. Solo cambia su lugar en la superficie, no su elevación ni la tabla. En el DXF los puntos van donde se midieron: usa sus triángulos o curvas en vez de volver a triangular.`;
   render($("#lines"), job.lines.length ? job.lines.map(({ id, points }) => html`<li><button class="sp-btn sp-btn--sm sp-btn--block" type="button" data-line="${id}" aria-pressed="${ui.selection?.line === id}">Línea ${id}: ${nameOf(points[0])} a ${nameOf(points.at(-1))}, ${plural(points.length, "punto", "puntos")}</button></li>`)
     : html`<li class="sp-muted">Elige «Línea» y haz clic en los puntos de arriba de cada guarnición. La de abajo se hace sola.</li>`);
   $("#clearLimit").hidden = !job.boundary.length;
@@ -313,6 +343,7 @@ function update() {
   renderSelection();
   renderSurface();
   renderPoints();
+  renderHint();
   plan.redraw();
 }
 
@@ -320,7 +351,7 @@ function update() {
 
 $("#jobName").addEventListener("change", event => change(() => { job.name = event.target.value.trim(); }));
 
-$("#openImport").addEventListener("click", async () => {
+on(document, "click", "[data-open]", async () => {
   const data = await openImport();
   if (!data) return;
   if (job.points.length && !await confirmDialog({
@@ -363,8 +394,8 @@ on(document, "click", "[data-action]", (_, { dataset: { action } }) => {
     update();
   } else change(ACTIONS[action]);
 });
-on($("#lines"), "click", "[data-line]", (_, { dataset }) => select({ line: Number(dataset.line) }));
-on($("#points"), "click", "[data-point]", (_, { dataset }) => select({ point: Number(dataset.point) }));
+on($("#lines"), "click", "[data-line]", (_, { dataset }) => { const line = findLine(Number(dataset.line)); selectFromList({ line: line.id }, findPoint(line.points[0])); });
+on($("#points"), "click", "[data-point]", (_, { dataset }) => { const point = findPoint(Number(dataset.point)); selectFromList({ point: point.id }, point); });
 on($("#points"), "change", "[data-use]", (_, input) => change(() => { job.excluded = toggle(job.excluded, Number(input.dataset.use), !input.checked); }));
 
 for (const key of ["maxSide", "interval"]) {
@@ -378,8 +409,8 @@ for (const key of ["maxSide", "interval"]) {
 }
 $("#clearLimit").addEventListener("click", () => change(() => { job.boundary = []; }));
 
-on($(".sp-plan__tools"), "click", "[data-tool]", (_, { dataset }) => setTool(dataset.tool));
-on($(".sp-plan__bar"), "click", "[data-show]", (_, toggleButton) => {
+on($("#tools"), "click", "[data-tool]", (_, { dataset }) => setTool(dataset.tool));
+on($("#shows"), "click", "[data-show]", (_, toggleButton) => {
   const layer = toggleButton.dataset.show;
   ui[layer] = !ui[layer];
   toggleButton.setAttribute("aria-pressed", String(ui[layer]));
@@ -392,6 +423,8 @@ $("#exportDxf").addEventListener("click", () => {
   const left = job.excluded.length ? ` Sin ${plural(job.excluded.length, "punto excluido", "puntos excluidos")}.` : "";
   toast(`DXF descargado.${left}`, { tone: "success" });
 });
+$("#finish").addEventListener("click", finish);
+on($("#selection"), "click", "[data-deselect]", () => select(null));
 $("#undo").addEventListener("click", () => travel(undoStack, redoStack));
 $("#redo").addEventListener("click", () => travel(redoStack, undoStack));
 $("#zoomIn").addEventListener("click", () => plan.zoom(1.5));
@@ -411,7 +444,27 @@ document.addEventListener("keydown", event => {
   }
 });
 
-initTabs($("#sideTabs"));
+/* ---------- Panel de datos ---------- */
+
+function showPanel(open) {
+  $("#shell").dataset.panel = open ? "open" : "closed";
+  $("#panel").hidden = !open;
+  $("#togglePanel").setAttribute("aria-expanded", String(open));
+  if (!PHONE.matches) { try { localStorage.setItem(PANEL_KEY, open ? "open" : "closed"); } catch { /* solo se pierde la preferencia */ } }
+}
+const showTab = initTabs($("#sideTabs"));
+$("#togglePanel").addEventListener("click", () => showPanel($("#panel").hidden));
+$("#closePanel").addEventListener("click", () => { showPanel(false); $("#togglePanel").focus(); });
+on($("#alerts"), "click", "[data-alert]", () => {
+  showPanel(true);
+  showTab("surface");
+  $("#surfacePanel").scrollTop = 0;
+});
+
+// En el teléfono siempre empieza cerrado: abierto le quita la mitad al plano.
+let panelOpen = false;
+try { panelOpen = !PHONE.matches && localStorage.getItem(PANEL_KEY) === "open"; } catch { /* cerrado */ }
+showPanel(panelOpen);
 update();
 setTool("select");
 plan.fit();

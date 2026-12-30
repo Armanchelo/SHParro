@@ -108,7 +108,8 @@ Ejemplos vivos en [components.html](components.html).
 | Resultado | `.sp-result`, `.sp-result__grid`, `.sp-metric` (`--hero`), `.sp-kv` | Valores calculados o consultados. |
 | Carga de archivos | `.sp-dropzone`, `.sp-file` | Zona de arrastre o botón con `input[type=file]`. |
 | Despliegue | `.sp-disclosure` con `.sp-disclosure__chevron` | `<details>` con estilo. |
-| Plano de puntos | `createPlan()` de `core/plan.js`; `.sp-plan-layout`, `.sp-plan` con `__bar`, `__tools`, `__view`, `__canvas`, `__empty`, `__status` | SVG con acercar, mover y pegar el cursor (Replanteo, Altimetría). |
+| Plano de puntos | `createPlan()` de `core/plan.js`; `.sp-plan-layout`, `.sp-plan` con `__bar`, `__tools`, `__view`, `__canvas`, `__empty`, `__status` | SVG con acercar, mover y pegar el cursor (Replanteo; Altimetría usa solo `__canvas` y `__empty`). |
+| Plano a ventana completa | `.alt-shell` de `tools/altimetry/altimetry.css` | Para herramientas donde el dibujo es lo principal. El plano llena la ventana y los controles flotan en zonas fijas: herramientas arriba, vista abajo a la derecha, escala y norte abajo a la izquierda. Lo ocasional va en un panel acoplado que se abre y cierra (derecha; media pantalla abajo en teléfono) y nunca tapa el plano. Lo que impide seguir se avisa sobre el plano aunque el panel esté cerrado. |
 | Diálogo | `confirmDialog()`, `promptDialog()` | `<dialog>` nativo con foco atrapado y `Escape`. |
 | Aviso temporal | `toast()` | Confirmaciones breves; los errores también se anuncian. No lo uses para algo que el usuario deba leer con calma. |
 

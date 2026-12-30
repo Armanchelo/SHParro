@@ -1,9 +1,38 @@
-/* Altimetría: layout y dibujo. El plano y los demás componentes vienen de components.css. */
+/*
+ * Altimetría: el plano ocupa toda la ventana y los controles flotan en zonas fijas:
+ * arriba herramientas, avisos y ficha · abajo a la derecha la vista · abajo a la izquierda escala y norte.
+ * El panel de datos va acoplado (a la derecha, o abajo en el teléfono): nunca tapa el dibujo.
+ */
 
-.alt-page, .alt-page .sp-card { grid-template-columns: minmax(0, 1fr); }
-.alt-job { display: flex; flex-wrap: wrap; gap: var(--sp-3); align-items: end; }
-.alt-job > .sp-field { flex: 1 1 260px; }
-#notices:empty, #selection:empty { display: none; }
+body { overflow: hidden; }
+.alt-shell { position: fixed; inset: 0; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); background: var(--surface); }
+.alt-shell[data-panel="open"] { grid-template-columns: minmax(0, 1fr) 320px; }
+.alt-stage { container-type: inline-size; min-width: 0; overflow: hidden; }
+
+.alt-float { display: flex; align-items: center; gap: 2px; padding: 4px; border: 1px solid var(--border); border-radius: var(--r-lg); background: var(--surface); box-shadow: var(--shadow-md); pointer-events: auto; }
+.alt-float[hidden] { display: none; }
+.alt-top { position: absolute; top: var(--sp-3); right: var(--sp-3); left: var(--sp-3); display: grid; gap: var(--sp-2); justify-items: start; pointer-events: none; }
+.alt-bar { display: flex; flex-wrap: wrap; gap: var(--sp-2); width: 100%; }
+.alt-files { margin-left: auto; }
+.alt-tools .sp-tab[aria-pressed="true"] { background: var(--accent-soft); color: var(--accent-text); }
+.alt-hint { gap: var(--sp-3); min-height: 38px; padding: 4px 4px 4px var(--sp-3); font-size: var(--fs-xs); font-variant-numeric: tabular-nums; }
+.alt-hint:not(:has(#finish:not([hidden]))) { padding-right: var(--sp-3); }
+.alt-alerts { display: flex; flex-wrap: wrap; gap: var(--sp-2); pointer-events: auto; }
+.alt-alerts:empty, #notices:empty, #surface:empty { display: none; }
+.alt-alerts .sp-btn { border-color: currentColor; background: var(--warning-soft); color: var(--warning); box-shadow: var(--shadow-md); }
+.alt-alerts .sp-btn[data-tone="danger"] { background: var(--danger-soft); color: var(--danger); }
+.alt-zoom { position: absolute; right: var(--sp-3); bottom: calc(var(--sp-3) + env(safe-area-inset-bottom)); flex-direction: column; }
+.alt-empty > .sp-btn { justify-self: center; margin-top: var(--sp-2); pointer-events: auto; }
+
+.alt-panel { display: flex; flex-direction: column; min-width: 0; min-height: 0; border-left: 1px solid var(--border); background: var(--surface); }
+.alt-panel[hidden] { display: none; }
+.alt-panel__head { display: flex; gap: var(--sp-2); padding: var(--sp-3); border-bottom: 1px solid var(--border); }
+.alt-panel__head .sp-tabs { flex: 1; }
+.alt-panel__body { flex: 1; min-height: 0; padding: var(--sp-4); overflow-y: auto; }
+.alt-panel__body--table { display: flex; padding: 0; overflow: hidden; }
+.alt-panel__body[hidden] { display: none; }
+.alt-panel__body--table > .sp-table-wrap { flex: 1; max-height: none; border: 0; border-radius: 0; }
+.alt-moved { padding-top: var(--sp-2); }
 
 #plan[data-tool="line"], #plan[data-tool="limit"] { cursor: crosshair; }
 
@@ -22,7 +51,8 @@
 .alt-mark--excluded { stroke: var(--text-3); stroke-dasharray: 2 2; }
 .alt-crossing { fill: none; stroke: var(--danger); stroke-width: 3; }
 
-.alt-selection { display: grid; gap: var(--sp-3); padding: var(--sp-3); border: 1px solid var(--accent); border-radius: var(--r-md); }
+.alt-selection { display: grid; gap: var(--sp-3); width: min(320px, 100%); max-height: calc(100dvh - 260px); padding: var(--sp-3); overflow-y: auto; }
+.alt-selection__head { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-2); }
 .alt-block { gap: var(--sp-3); padding-top: var(--sp-4); border-top: 1px solid var(--border); }
 .alt-lines { display: grid; gap: var(--sp-2); margin: 0; padding: 0; list-style: none; }
 .alt-lines .sp-btn { justify-content: flex-start; text-align: left; }
@@ -39,7 +69,21 @@
 .alt-file { justify-self: start; }
 .alt-columns { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--sp-3); }
 
+/* Según el ancho del plano, no de la ventana: el panel y la shell también le quitan. */
+@container (max-width: 800px) {
+  .alt-files .sp-btn span { display: none; }
+}
+
 @media (max-width: 760px) {
+  .alt-shell[data-panel="open"] { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) 50dvh; }
+  .alt-panel { border-top: 1px solid var(--border); border-left: 0; }
+  .alt-top { inset: var(--sp-2); bottom: calc(var(--sp-2) + env(safe-area-inset-bottom)); display: flex; flex-direction: column; align-items: flex-start; }
+  .alt-top > * { flex-shrink: 0; }
+  .alt-bar { gap: 6px; }
+  .alt-tools .sp-tab { flex-direction: column; gap: 2px; min-width: 52px; height: 44px; padding: 4px 6px; font-size: var(--fs-2xs); }
+  .alt-shell .alt-stage .sp-btn { min-width: 40px; min-height: 40px; }
+  /* La ficha va abajo, junto a los botones de vista: arriba taparía lo elegido. */
+  .alt-selection { flex-shrink: 1; width: calc(100% - 60px); min-height: 0; max-height: 40dvh; margin-top: auto; }
   .alt-columns { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .alt-points input { width: 22px; height: 22px; }
   .alt-points button { min-width: 40px; min-height: 40px; }

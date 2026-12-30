@@ -69,7 +69,7 @@ export function drawScene({ job, surface, contours, selection, current, showTria
     const [x, y] = at(crossing);
     return html`<path class="alt-crossing" d="M${x - 7} ${y - 7}l14 14m0 -14l-14 14"/>`;
   });
-  const { grid, legend } = drawFrame(view, width, height);
+  const { grid, legend } = drawFrame(view, width, height, [28, height - 62]); // el norte, sobre la escala: arriba van los controles
   return html`${grid}<path class="alt-triangles" d="${triangles}"/><path class="alt-limit" d="${limit}"/>
     <path class="alt-contour" d="${thin.map(({ path: points }) => path(points)).join("")}"/><path class="alt-contour alt-contour--index" d="${thick.map(({ path: points }) => path(points)).join("")}"/>
     <path class="alt-break" d="${breaks}"/>${lines}${marks}${levels.map(({ x, y, angle, text }) => html`<text class="alt-contour-label" transform="translate(${x} ${y}) rotate(${angle})" dy="3">${text}</text>`)}${labels}${crossings}${legend}`;
