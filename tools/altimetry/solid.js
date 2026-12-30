@@ -88,7 +88,7 @@ const FACES = [`#version 300 es
 // Cada tramo es un rectángulo de ancho fijo en pantalla: las líneas de WebGL solo miden un pixel.
 const LINES = [`#version 300 es
   in vec3 from; in vec3 to;
-  uniform mat4 camera; uniform vec3 target; uniform float lift; uniform vec2 screen; uniform float width; uniform float near; uniform float bias;
+  uniform mat4 camera; uniform vec3 target; uniform float lift; uniform vec2 screen; uniform float width; uniform float near;
   void main() {
     vec3 scale = vec3(1.0, 1.0, lift);
     vec4 a = camera * vec4((from - target) * scale, 1.0), b = camera * vec4((to - target) * scale, 1.0);
@@ -99,7 +99,6 @@ const LINES = [`#version 300 es
     along = length(along) > 0.0 ? normalize(along) : vec2(1.0, 0.0);
     vec4 point = gl_VertexID < 2 ? a : b;
     point.xy += vec2(-along.y, along.x) * (gl_VertexID % 2 == 0 ? 1.0 : -1.0) * width / screen * point.w;
-    point.z += bias; // apenas por delante de la cara donde va
     gl_Position = point;
   }`, `#version 300 es
   precision mediump float;
@@ -183,6 +182,8 @@ export function createSolidView(canvas, { onTurn }) {
       gl.vertexAttribDivisor(place, divisor);
     };
 
+    gl.enable(gl.POLYGON_OFFSET_FILL); // las caras, apenas detrás de las líneas que van sobre ellas
+    gl.polygonOffset(1.5, 4);
     let uniform = use(programs.faces);
     gl.bindBuffer(gl.ARRAY_BUFFER, buffers.faces.buffer);
     attribute(programs.faces, "position", 0, 0);
@@ -193,10 +194,10 @@ export function createSolidView(canvas, { onTurn }) {
     gl.uniform3fv(uniform("color"), terrain.map(value => value * 0.8));
     gl.drawArrays(gl.TRIANGLES, data.topCount, buffers.faces.count - data.topCount);
 
+    gl.disable(gl.POLYGON_OFFSET_FILL);
     uniform = use(programs.lines);
     gl.uniform2f(uniform("screen"), w, h);
     gl.uniform1f(uniform("near"), near);
-    gl.uniform1f(uniform("bias"), q * 0.0015); // equivale a acercarla 0.15 % de su distancia
     const lines = (name, token, thickness) => {
       if (!buffers[name].count) return;
       gl.bindBuffer(gl.ARRAY_BUFFER, buffers[name].buffer);
@@ -328,8 +329,10 @@ export function createSolidView(canvas, { onTurn }) {
       const faces = [];
       for (let i = 0; i < mesh.positions.length; i += 3) faces.push(mesh.positions[i], mesh.positions[i + 1], mesh.positions[i + 2], mesh.normals[i], mesh.normals[i + 1], mesh.normals[i + 2]);
       const inside = new Set(surface.triangles.flat());
+      // Las coordenadas van desde el centro del sólido, y ese centro cambia al editar.
+      if (data) camera.target = ["e", "n", "z"].map((key, k) => camera.target[k] + data.center[key] - center[key]);
       data = {
-        size: mesh.size, topCount: mesh.topCount,
+        center, size: mesh.size, topCount: mesh.topCount,
         arrays: {
           faces, edges: mesh.edges, thin: curves(false), thick: curves(true),
           breaks: surface.breaks.filter(pair => pair.every(i => inside.has(i))).flatMap(pair => pair.flatMap(i => at(surface.vertices[i])))
@@ -337,7 +340,7 @@ export function createSolidView(canvas, { onTurn }) {
       };
       release();
       upload();
-      redraw();
+      if (framed) fit(...framed); else redraw();
     },
     show(next) { layers = next; redraw(); },
     setLift(value) { lift = value; if (framed) fit(...framed); else redraw(); }

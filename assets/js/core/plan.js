@@ -106,6 +106,7 @@ export function createPlan(svg, { getState, drawScene, snapTo, grab, onTap, onMo
   const redraw = () => { frame ||= requestAnimationFrame(draw); };
 
   function fit() {
+    ({ width, height } = svg.getBoundingClientRect()); // pudo estar oculto hasta este mismo instante
     if (!width) return;
     view = fitView(getState().points, width, height, 48, covered().top);
     redraw();
