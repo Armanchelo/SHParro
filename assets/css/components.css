@@ -54,6 +54,8 @@
 /* Inside the shell iframe the shell toolbar already names the tool. */
 html[data-embedded] .sp-page { padding-top: var(--sp-5); }
 html[data-embedded] .sp-page-header { display: none; }
+/* Sin encabezado, la línea de la primera sección duplicaría la de la shell. */
+html[data-embedded] .sp-page-header + .sp-card:not(.sp-card--muted, .sp-card--flush) { padding-top: 0; border-top: 0; }
 
 .sp-eyebrow {
   color: var(--accent-text);

@@ -24,7 +24,7 @@ const PAIRS = [
   ["warning", ["bg", "surface", "warning-soft"], 4.5],
   ["danger", ["bg", "surface", "danger-soft"], 4.5],
   ["surface", ["danger"], 4.5],
-  ["border-strong", ["bg", "surface"], 3], ["accent", ["bg", "surface"], 3], ["focus", SURFACES, 3], ["contour", ["bg", "surface"], 3]
+  ["border-strong", ["bg", "surface"], 3], ["accent", ["bg", "surface"], 3], ["focus", SURFACES, 3], ["contour", ["bg", "surface", "terrain"], 3], ["accent", ["terrain"], 3]
 ];
 
 test("los tokens cumplen contraste AA", () => {

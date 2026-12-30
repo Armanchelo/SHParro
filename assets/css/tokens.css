@@ -36,7 +36,7 @@
   --success: #6fd3a2;
   --success-soft: #0c281f;
   --contour: #d2a679; /* curvas de nivel */
-  --terrain: #716f6b; /* sólido 3D; hexadecimal: lo lee WebGL */
+  --terrain: #4a5b68; /* sólido 3D; hexadecimal: lo lee WebGL */
   --warning: #ffbe5c;
   --warning-soft: #2a2010;
   --danger: #ff9489;

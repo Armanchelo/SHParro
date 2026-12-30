@@ -47,10 +47,11 @@
 
 /* ---------- Escritorio: plano, puntos y radiación a la vez ---------- */
 
+.rep-work { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-5); }
 .rep-radiation .sp-table { font-size: var(--fs-sm); }
 .rep-radiation .sp-table :is(th, td) { padding-inline: 8px; white-space: nowrap; }
 @media screen and (min-width: 1500px) and (min-height: 760px) {
-  .rep-work { display: grid; grid-template-columns: minmax(0, 1fr) 330px minmax(0, 1.7fr); gap: var(--sp-4); }
+  .rep-work { grid-template-columns: minmax(0, 1fr) 330px minmax(0, 1.7fr); gap: var(--sp-4); }
   .rep-page .sp-plan-layout { display: contents; }
   .rep-page .sp-plan { position: static; height: auto; min-height: 0; }
   /* Se desplaza cada tabla: así el punto elegido y su lista quedan a la vista (select() mueve .sp-table-wrap). */
