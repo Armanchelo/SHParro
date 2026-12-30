@@ -8,7 +8,7 @@ Herramienta de SHParro para consultar un predio en el Registro Público de la Pr
 
 | Tema | Decisión |
 |---|---|
-| Dónde vive | Herramienta de SHParro `tools/rpp/` (id `rpp`), categoría "Campo y documentos". Backend en JARVIS (`/api/rpp/...`). |
+| Dónde vive | Herramienta de SHParro `tools/rpp/` (id `rpp`), categoría "Predios y documentos". Backend en JARVIS (`/api/rpp/...`). |
 | Alcance | Un predio a la vez: login → buscar por folio real → datos del inmueble → ver/descargar agregado e inscripción. Todo **imita `RPP Downloader.py`** (la versión con interfaz). **`main.py` queda fuera**: era una prueba de barrido (recorre 100 M de folios; satura el servidor del gobierno) y no se usa ninguna de sus variantes. |
 | Credenciales | **Se escriben en la herramienta** (usuario y contraseña). No se guardan: JARVIS solo conserva la cookie de sesión del RPP en memoria. No van a git ni a `.env`. |
 | PDF | **Visor en la página con pdf.js** (el que ya trae el Extractor de tablas) más botón de descarga. |
@@ -58,7 +58,7 @@ pdf.js: se reutiliza el de `tools/table-extract/vendor/` (importándolo desde ah
 Rutas de login, inmueble, agregado e inscripción con la sesión en memoria y la normalización de texto. Prueba de extremo a extremo con un folio (el de muestra, 1370356): login, datos y cabeceras de los PDF. Commit en el repo de JARVIS.
 
 ### Fase 2: completada (2026-12-07)
-Herramienta `tools/rpp/` (index.html, main.js, rpp.css) en "Campo y documentos": estado sin sesión (login), con sesión (buscar folio, ficha del inmueble con campos destacados + "ver todos", botones de agregado e inscripción) y visor pdf.js embebido (páginas, zoom, descargar, cerrar). Reutiliza el pdf.js de `tools/table-extract/vendor/`. Aviso cuando no hay JARVIS. Probada con backend simulado: login, búsqueda, visor (varias páginas, zoom), móvil 390 px oscuro, sin JARVIS, dentro de la shell y error de login. Falta la prueba contra el RPP real (servicio migrando a /pruebas).
+Herramienta `tools/rpp/` (index.html, main.js, rpp.css) en "Predios y documentos": estado sin sesión (login), con sesión (buscar folio, ficha del inmueble con campos destacados + "ver todos", botones de agregado e inscripción) y visor pdf.js embebido (páginas, zoom, descargar, cerrar). Reutiliza el pdf.js de `tools/table-extract/vendor/`. Aviso cuando no hay JARVIS. Probada con backend simulado: login, búsqueda, visor (varias páginas, zoom), móvil 390 px oscuro, sin JARVIS, dentro de la shell y error de login. Falta la prueba contra el RPP real (servicio migrando a /pruebas).
 
 ### Fase 3: documentación y verificación
 Capturas directo y en la shell, 1280 y 390 px, claro y oscuro (login, resultado, visor, errores, sin JARVIS). `regression-checklist.md`, `CLAUDE.md`, `README.md`, y la tabla de endpoints de `CLAUDE.md` de JARVIS.

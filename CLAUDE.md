@@ -2,6 +2,8 @@
 
 Herramientas web estáticas: HTML, CSS y módulos ES, sin compilación ni dependencias instaladas. Cada herramienta vive en `tools/<id>/` y se abre dentro de la shell (`index.html`, `#tool=<id>`).
 
+SHParro es el motor: los cálculos, mapas y dibujos de topografía se hacen aquí, una sola vez, para gabinete y campo. JARVIS conecta (internet, datos guardados y chat) y Mary acompaña en campo (muestra y captura, sin repetir cálculos).
+
 ## Antes de tocar código
 
 - `docs/design-guide.md`: tokens, componentes y la sección "Gráficas". Cualquier interfaz nueva la sigue.
@@ -110,7 +112,7 @@ El dueño consulta desde el teléfono, así que se cuida lo que se descarga. Lo 
   - `name`: nombre en la barra lateral, la tarjeta y la barra superior.
   - `shortName`: etiqueta corta de la tarjeta.
   - `description`: resumen en la tarjeta y la barra superior.
-  - `category`: grupo en la barra lateral y la portada; reutiliza una existente si encaja.
+  - `category`: grupo en la barra lateral y la portada, en el orden en que aparecen: Coordenadas, Mapas y relieve, Topografía, Predios y documentos, Proyectos. Reutiliza uno si encaja.
   - `path`: `./tools/<id>/`.
   - `status`: `"available"`. Todas lo llevan, aunque hoy nada lo lee.
   - `offline`: `true` si funciona sin internet; se muestra en la tarjeta.
