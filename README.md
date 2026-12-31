@@ -38,6 +38,10 @@ Cuando corre dentro de JARVIS, SHParro detecta la API (`/api`) y la usa para:
 
 Abierto por separado (`python -m http.server`), todo funciona en el navegador y las notas se guardan en el dispositivo.
 
+## Sin conexión
+
+Las herramientas marcadas con «Sí» abren y funcionan sin internet y sin JARVIS. Cada dispositivo necesita abrir SHParro y Notas de campo una vez con conexión, para guardar la copia y la lista de proyectos (unos 3 MB); después se actualiza sola. Los mapas de fondo y la altura del CEM sí piden internet.
+
 ## Datos incluidos
 
 - `assets/data/ggm10.bin.gz`: geoide GGM10 de INEGI (Avalos Naranjo, 2010), convertido del [archivo del ISG](https://isgeoid.polimi.it/Geoid/America/Mexico/mexico10_g.html). Licencia CC BY 4.0.
@@ -48,6 +52,7 @@ Abierto por separado (`python -m http.server`), todo funciona en el navegador y 
 SHParro/
 ├── index.html              Shell: barra lateral, catálogo, paleta Ctrl+K, iframe por herramienta
 ├── tools.json              Registro de herramientas
+├── sw.js                   Copia para abrir sin conexión
 ├── assets/
 │   ├── icons.svg           Sprite de iconos
 │   ├── css/                tokens.css · base.css · components.css · shell.css

@@ -4,6 +4,8 @@
  * - "server": SHParro runs inside JARVIS. Projects, notes and photos live in the JARVIS API
  *   (/api/campo/...), so every device sees the same data. A note saved without connection is
  *   kept in IndexedDB marked `pendingSync` and uploaded by sync() when the connection returns.
+ *   Once a device has used this mode it keeps it: opened without connection, it shows the last
+ *   list of projects and the pending notes.
  *   Notes created before this mode existed (local only, no flag) can be moved with migrateLocal().
  * - "local": SHParro runs on its own. Everything stays in this browser's IndexedDB.
  *
@@ -15,8 +17,21 @@
 import * as db from "./db.js";
 import { hubAvailable, hubJson, hubFetch, hubUrl } from "../../assets/js/core/hub.js";
 
-/** fetch() rejects with TypeError when there is no connection to the server. */
-export const isOfflineError = error => error instanceof TypeError;
+/** No connection (TypeError), no answer in time, or Caddy running without the API (502 to 504). */
+export const isOfflineError = error => error instanceof TypeError || error?.name === "TimeoutError" || [502, 503, 504].includes(error?.status);
+
+/** Last project list seen in JARVIS. It exists only on devices that have used the server mode. */
+const PROJECTS_KEY = "shparro.fieldProjects";
+function savedProjects() {
+  try { return JSON.parse(localStorage.getItem(PROJECTS_KEY)); } catch { return null; }
+}
+function rememberProjects(projects) {
+  try { localStorage.setItem(PROJECTS_KEY, JSON.stringify(projects)); } catch { /* storage blocked */ }
+}
+
+/** GET that does not hang when JARVIS is off but Tailscale is on. */
+const readJson = (path, wait = 8000) => hubJson(path, { signal: AbortSignal.timeout(wait) });
+const checkHub = () => readJson("/salud", 4000);
 
 const THUMBNAIL_SIZE = 480;
 const photoPath = id => `/campo/imagenes/${encodeURIComponent(id)}`;
@@ -130,7 +145,7 @@ function localStore(persistent) {
   };
 }
 
-function serverStore(localReady) {
+function serverStore(localReady, offline) {
   const json = { "Content-Type": "application/json" };
 
   async function upload(note) {
@@ -160,20 +175,41 @@ function serverStore(localReady) {
   return {
     mode: "server",
     persistent: true,
+    /** True while JARVIS does not answer: only pending notes are listed. sync() checks again. */
+    offline,
     async listProjects() {
-      return (await hubJson("/campo/proyectos")).map(fromServerProject);
+      const saved = savedProjects();
+      if (this.offline && saved?.length) return saved;
+      try {
+        const projects = (await readJson("/campo/proyectos")).map(fromServerProject);
+        rememberProjects(projects);
+        return projects;
+      } catch (error) {
+        if (!isOfflineError(error) || !saved?.length) throw error;
+        this.offline = true;
+        return saved;
+      }
     },
     async saveProject(project) {
       await hubJson(`/campo/proyectos/${encodeURIComponent(project.id)}`, {
         method: "PUT", headers: json, body: JSON.stringify({ nombre: project.name, creado: project.createdAt })
       });
+      const saved = savedProjects() || [];
+      rememberProjects(saved.some(item => item.id === project.id) ? saved.map(item => item.id === project.id ? project : item) : [...saved, project]);
     },
     async deleteProject(id) {
       await hubFetch(`/campo/proyectos/${encodeURIComponent(id)}`, { method: "DELETE" });
+      rememberProjects((savedProjects() || []).filter(item => item.id !== id));
       for (const record of await localRecords(record => record.projectId === id)) await db.deleteNoteRecord(record.id);
     },
     async listNotes(projectId) {
-      const remote = (await hubJson(`/campo/proyectos/${encodeURIComponent(projectId)}/notas`)).map(fromServerNote);
+      let remote = [];
+      if (!this.offline) try {
+        remote = (await readJson(`/campo/proyectos/${encodeURIComponent(projectId)}/notas`)).map(fromServerNote);
+      } catch (error) {
+        if (!isOfflineError(error)) throw error;
+        this.offline = true;
+      }
       const pending = (await localRecords(record => record.pendingSync && record.projectId === projectId)).map(hydrate);
       const byId = new Map(remote.map(note => [note.id, note]));
       pending.forEach(note => byId.set(note.id, { ...note, remote: byId.has(note.id) }));
@@ -182,6 +218,7 @@ function serverStore(localReady) {
     /** Uploads the note; without connection it is kept on the device as pending. */
     async saveNote(note) {
       try {
+        await checkHub(); // fail soon: a photo upload has no time limit
         await upload(note);
         return { pending: false };
       } catch (error) {
@@ -205,6 +242,13 @@ function serverStore(localReady) {
     async sync() {
       const pending = await localRecords(record => record.pendingSync);
       let uploaded = 0;
+      try {
+        await checkHub();
+        this.offline = false;
+      } catch (error) {
+        this.offline = true;
+        return { uploaded, remaining: pending.length };
+      }
       for (const record of pending) {
         try {
           await upload(hydrate(record));
@@ -250,5 +294,7 @@ export async function createStore() {
   } catch (error) {
     console.warn(error);
   }
-  return (await hubAvailable()) ? serverStore(localReady) : localStore(localReady);
+  // Without connection a JARVIS device must not fall into local mode: its notes would never upload by themselves.
+  const hub = await hubAvailable();
+  return hub || savedProjects() ? serverStore(localReady, !hub) : localStore(localReady);
 }

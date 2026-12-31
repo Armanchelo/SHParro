@@ -7,9 +7,9 @@
 
 let probe = null;
 
-/** Resolves true when the JARVIS API answers /api/salud. Checked once per page. */
+/** Resolves true when the JARVIS API answers /api/salud within 4 s. Checked once per page. */
 export function hubAvailable() {
-  probe ||= fetch("/api/salud", { cache: "no-store" })
+  probe ||= fetch("/api/salud", { cache: "no-store", signal: AbortSignal.timeout(4000) })
     .then(response => response.ok)
     .catch(() => false);
   return probe;

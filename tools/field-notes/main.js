@@ -231,6 +231,7 @@ function editNote(id) {
 
 const STATUS_TEXT = {
   server: ["Guardado en JARVIS: tus notas están disponibles en todos tus dispositivos.", "success"],
+  offline: ["Sin conexión con JARVIS: aquí solo aparecen las notas pendientes de subir. Las nuevas se guardan en este dispositivo.", "warning"],
   local: ["Los cambios se guardan automáticamente en este dispositivo.", "success"],
   session: ["El almacenamiento local no está disponible: las notas sólo duran mientras esta pestaña siga abierta.", "danger"]
 };
@@ -282,6 +283,7 @@ async function saveNote() {
   renderSavedNotes();
   if (result.pending) showMessage("Sin conexión: la nota quedó guardada en este dispositivo y se subirá a JARVIS al recuperar la señal.", "warning");
   else showMessage(editing ? "Nota actualizada." : "Nota guardada.", "success");
+  if (!result.pending && state.store?.offline) syncPending();
 }
 
 async function deleteNote(id) {
@@ -356,7 +358,8 @@ function renderProjectSelect() {
   $("#projectSelect").value = state.activeProjectId || "";
 }
 
-async function loadActiveProject() {
+/** Renews the list without touching the note being written. */
+async function loadNotes() {
   let notes = [];
   if (state.store) {
     try {
@@ -365,11 +368,16 @@ async function loadActiveProject() {
       toast(describeError(error, "No se pudieron cargar las notas."), { tone: "danger" });
     }
   }
-  state.notes.forEach(note => note.images.forEach(image => { if (image.previewUrl.startsWith("blob:")) URL.revokeObjectURL(image.previewUrl); }));
+  const inDraft = new Set(state.draft.images.map(image => image.previewUrl));
+  state.notes.forEach(note => note.images.forEach(image => { if (image.previewUrl.startsWith("blob:") && !inDraft.has(image.previewUrl)) URL.revokeObjectURL(image.previewUrl); }));
   state.notes = notes.sort((a, b) => b.createdAt.localeCompare(a.createdAt));
-  resetEditor();
   renderSavedNotes();
   renderProjectSelect();
+}
+
+async function loadActiveProject() {
+  resetEditor();
+  await loadNotes();
 }
 
 async function selectProject(id) {
@@ -475,12 +483,15 @@ async function renderSyncNotice() {
 
 async function syncPending() {
   if (state.store?.mode !== "server") return;
+  const wasOffline = state.store.offline;
   const { uploaded, remaining } = await state.store.sync();
+  if (wasOffline && !state.store.offline) state.projects = await state.store.listProjects();
   if (uploaded) {
     toast(`${plural(uploaded, "nota pendiente subida", "notas pendientes subidas")} a JARVIS.`, { tone: "success" });
-    await loadActiveProject();
   }
+  if (uploaded || (wasOffline && !state.store.offline)) await loadNotes();
   if (remaining) setStorageStatus(`${plural(remaining, "nota pendiente", "notas pendientes")} de subir; se intentará de nuevo al recuperar la conexión.`, "warning");
+  else if (state.store.offline) setStorageStatus(...STATUS_TEXT.offline);
   else setStorageStatus(...STATUS_TEXT.server);
 }
 
@@ -506,9 +517,12 @@ async function initializeStorage() {
     await reloadProjects();
     setStorageStatus(...STATUS_TEXT[state.store.mode]);
     if (state.store.mode === "server") {
-      await syncPending();
+      if (state.store.offline) setStorageStatus(...STATUS_TEXT.offline);
+      else await syncPending();
       renderSyncNotice();
       window.addEventListener("online", syncPending);
+      // JARVIS may return without the device losing its own connection.
+      document.addEventListener("visibilitychange", () => { if (!document.hidden && state.store.offline) syncPending(); });
     }
   } catch (error) {
     if (state.store?.mode === "server" && isOfflineError(error)) {

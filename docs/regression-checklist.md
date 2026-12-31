@@ -9,6 +9,7 @@ Inventario de lo que cada herramienta debe seguir haciendo después de cualquier
 - [ ] Búsqueda de herramientas con `Ctrl+K` / `⌘K` y cierre con `Escape`.
 - [ ] Indicador de conexión online/offline que cambia en vivo.
 - [ ] Abrir la herramienta en una pestaña nueva.
+- [ ] Sin conexión (teléfono en modo avión, tras haber abierto SHParro una vez): la portada y las cinco herramientas marcadas «Funciona sin conexión» abren y trabajan; al volver la red, un cambio publicado se ve al recargar.
 - [ ] Dentro de JARVIS aparece "Volver a JARVIS" en la barra lateral; fuera de JARVIS, no.
 - [ ] La sección SHParro de la portada de JARVIS lista todas las herramientas disponibles.
 
@@ -113,6 +114,7 @@ Inventario de lo que cada herramienta debe seguir haciendo después de cualquier
 - [ ] Editar, cancelar edición y eliminar nota con confirmación.
 - [ ] Dentro de JARVIS: el estado dice "Guardado en JARVIS" y las notas aparecen en otro dispositivo.
 - [ ] Sin conexión: la nota se guarda como "Pendiente de subir a JARVIS" y se sube sola al volver la señal.
+- [ ] Abierta desde cero sin conexión: aparecen los proyectos de JARVIS y el aviso «Sin conexión con JARVIS»; al volver, la nota queda en su proyecto y no se borra lo que se estaba escribiendo.
 - [ ] Notas creadas antes en el dispositivo: aparece el aviso "Subir a JARVIS" y, al usarlo, pasan con su proyecto y fotos.
 
 ## Replanteo (`stakeout`)

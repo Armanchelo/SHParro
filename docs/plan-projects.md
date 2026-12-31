@@ -25,7 +25,7 @@ Cada fase sirve sola. La 0 va primero porque hoy la copia diaria de la base qued
 | PDF del RPP | Cada PDF tiene su casilla "Guardar PDF en el proyecto", apagada al inicio. Sin ella se guardan los datos de la consulta |
 | ZIP | Solo para el dueño, con todo. No hay versión para clientes |
 | Proyectos actuales | Se amplían los de Notas de campo, con sus mismos ids, notas y fotos |
-| Sin señal | No se cubre abrir ni preparar proyectos sin internet. Si la conexión se corta un momento, el cambio queda en el dispositivo y sube después |
+| Sin señal | Las herramientas ya abren sin internet (`sw.js`), pero no se cubre abrir ni preparar proyectos. Si la conexión se corta un momento, el cambio queda en el dispositivo y sube después |
 | Sin JARVIS | Las herramientas funcionan como hoy, sin proyectos |
 
 ## Qué contiene
@@ -190,7 +190,7 @@ Es la propuesta que ya está en `../PENDING.md`: la PC con Windows baja cada dí
 
 Al aprobar este plan:
 
-- **`plan-stakeout.md`:** el guardado y la vista de teléfono de la fase 1 pasan aquí. La apertura sin señal se quita, porque en campo siempre habrá internet. Las demás fases siguen.
+- **`plan-stakeout.md`:** el guardado y la vista de teléfono de la fase 1 pasan aquí. La apertura sin señal ya está hecha (`sw.js`). Las demás fases siguen.
 - **`plan-parcels.md`:** las fases 3 (respaldo) y 5 (proyecto común) pasan aquí. El cuadro del predio y las mojoneras siguen allá y se guardan con este formato.
 
 ## Fuera de este plan

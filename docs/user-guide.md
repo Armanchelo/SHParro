@@ -92,7 +92,7 @@ La lee el chat de JARVIS para contestar qué hace cada herramienta y dónde est�
 
 - Notas de campo por proyecto, cada una con título, categoría, descripción y al menos una foto con la ubicación del dispositivo.
 - Cada nota guardada muestra la latitud, longitud, precisión y UTM de su primera foto con ubicación.
-- Dentro de JARVIS se guardan en el servidor y se ven desde cualquier dispositivo. Sin señal quedan pendientes y se suben solas al volver.
+- Dentro de JARVIS se guardan en el servidor y se ven desde cualquier dispositivo. Sin señal la herramienta abre con los proyectos conocidos y solo muestra las notas pendientes; las nuevas se suben solas al volver.
 - Se pueden editar y borrar notas, ordenar fotos y crear, renombrar o eliminar proyectos.
 
 ## table-extract

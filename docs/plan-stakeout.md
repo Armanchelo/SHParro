@@ -34,7 +34,7 @@ Herramienta nueva `tools/stakeout/`: subes o dibujas puntos, eliges una línea b
 
 1. **Cálculo y lectores: listo.** `radiation.js` (radiación, estación auxiliar, factores, comprobar base), `points.js` (CSV, columnas y avisos), `civilcad.js` (reporte) y `tests/stakeout.test.mjs`.
 2. **Plano, dibujo y hoja impresa: listo.** La herramienta ya aparece en el menú. El trabajo en curso se guarda solo en el navegador como borrador (`shparro.replanteo.draft`), uno a la vez; el paso 3 debe pasarlo al guardado nuevo.
-3. Guardado en JARVIS, vista de teléfono y apertura sin señal.
+3. Guardado en JARVIS y vista de teléfono. La apertura sin señal ya está hecha (`sw.js`).
 
 - **Subir puntos:** por CSV o pegados desde Excel, con vista previa para decir qué columna es norte y cuál este. Pregunta si son UTM (con zona y datum) o locales, y avisa de nombres repetidos y puntos encimados.
 - **Abrir un reporte de CivilCAD:** el TXT de "Estacado de puntos por radiación" ya trae puntos, estación y referencia, así que el trabajo queda listo sin teclear. El archivo no viene en UTF-8 y norte y este pueden venir pegados, sin espacio. Al abrirlo recalcula y avisa si algún ángulo o distancia no coincide con el reporte. Pregunta zona y datum, como con el CSV.
@@ -54,7 +54,7 @@ Herramienta nueva `tools/stakeout/`: subes o dibujas puntos, eliges una línea b
 - **Hoja de campo:** tabla y croquis para imprimir, en orden de ángulo o de número, con casilla de marcado y la distancia entre puntos seguidos para comprobar con cinta.
 - **Un punto a la vez:** en el teléfono, ángulo y distancia en números grandes, con "Marcado" y "Siguiente". Siempre se ve qué estación y qué referencia se están usando.
 - **Guardado:** en JARVIS, para preparar en la computadora y abrir en el teléfono. Sin JARVIS, en el navegador. Cada punto marcado se guarda por separado, con hora, para que dos equipos no se borren marcas. Si el diseño cambió en otro equipo, pregunta antes de sobrescribirlo.
-- **Abrir sin señal:** el teléfono guarda una copia de la herramienta y de los trabajos que ya abriste en él, así que puede reabrirse aunque el teléfono cierre la página o se reinicie. Calcular y marcar funciona sin señal y se sube después. Con señal usa siempre la versión más nueva. Cada trabajo indica si ya está disponible sin señal. No cubre trabajos que nunca se abrieron en ese teléfono, y el teléfono puede borrar la copia si pasa mucho tiempo sin usarse. La copia es solo de Replanteo: no debe afectar a las demás herramientas.
+- **Abrir sin señal:** hecho para todas las herramientas sin conexión (`sw.js`). El borrador del trabajo se conserva en el dispositivo. El teléfono puede borrar la copia si pasa mucho tiempo sin usarse. Falta marcar sin señal y subirlo después, que llega con el guardado en JARVIS.
 
 **Pendiente de decidir:** que la hoja cierre con "volver a ver la referencia: debe dar 0°00'00"".
 

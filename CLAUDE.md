@@ -29,6 +29,13 @@ SHParro es el motor: los cálculos, mapas y dibujos de topografía se hacen aqu�
 - Preferencias en `localStorage`: `shparro.sidebar`, `shparro.recentTools`.
 - En el iframe, las herramientas ocultan su encabezado y usan el mismo espaciado superior.
 
+## Sin conexión
+
+- `sw.js` (lo registra `boot.js`) guarda en el dispositivo la shell, `assets/` y las herramientas con `offline: true`. Pide primero a la red; si el servidor no contesta en 3 s, usa la copia. Cuando un archivo cambió en el servidor, renueva la copia completa.
+- `FILES`, en `sw.js`, lista todo lo guardado. Al agregar, renombrar o quitar un archivo, actualízala: `tests/offline.test.mjs` dice qué falta o sobra.
+- Solo existe con HTTPS o en `localhost`. No toca `/api` ni otros sitios.
+- Notas de campo: un dispositivo que ya usó JARVIS sigue en modo servidor aunque no haya conexión, con la última lista de proyectos (`localStorage["shparro.fieldProjects"]`). Si cayera al modo local, sus notas nunca se subirían solas.
+
 ## Herramientas
 
 | ID | Módulos | Notas |
@@ -116,6 +123,6 @@ El dueño consulta desde el teléfono, así que se cuida lo que se descarga. Lo 
   - `category`: grupo en la barra lateral y la portada, en el orden en que aparecen: Coordenadas, Mapas y relieve, Topografía, Predios y documentos, Proyectos. Reutiliza uno si encaja.
   - `path`: `./tools/<id>/`.
   - `status`: `"available"`. Todas lo llevan, aunque hoy nada lo lee.
-  - `offline`: `true` si funciona sin internet; se muestra en la tarjeta.
+  - `offline`: `true` si funciona sin internet; se muestra en la tarjeta. Sus archivos van en `FILES` (`sw.js`).
   - `icon`: símbolo de `assets/icons.svg` sin el prefijo `i-`.
   - `keywords`: opcional; términos extra para la búsqueda de `Ctrl K`.
