@@ -10,7 +10,7 @@ Inventario de lo que cada herramienta debe seguir haciendo después de cualquier
 - [ ] Indicador de conexión online/offline que cambia en vivo.
 - [ ] Abrir la herramienta en una pestaña nueva.
 - [ ] Dentro de JARVIS aparece "Volver a JARVIS" en la barra lateral; fuera de JARVIS, no.
-- [ ] El monitor del cuarto de JARVIS lista todas las herramientas con su icono SVG.
+- [ ] La sección SHParro de la portada de JARVIS lista todas las herramientas disponibles.
 
 ## Casillas y deslizadores
 
