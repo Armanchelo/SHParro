@@ -629,6 +629,21 @@ async function loadMdm61() {
   filterLayers();
 }
 
+/* ---------- Layers asked for in the address: "#layers=<id>,<id>" (JARVIS chat) ---------- */
+
+async function enableFromAddress() {
+  const ids = decodeURIComponent(location.hash.match(/^#layers=(.+)/)?.[1] ?? "").split(",").filter(Boolean);
+  if (!ids.length) return;
+  if (!MOBILE.matches) setPanel(true); // its badges say "Acércate" or "Sin respuesta"
+  ids.forEach(enableLayer);
+  if (ids.every(id => layersById.has(id))) return;
+  await mdm61Loaded;
+  ids.forEach(enableLayer);
+  const missing = ids.filter(id => !layersById.has(id)).length;
+  if (missing) toast(missing === 1 ? "No se encontró una de las capas pedidas." : `No se encontraron ${missing} de las capas pedidas.`, { tone: "danger" });
+}
+window.addEventListener("hashchange", enableFromAddress);
+
 /* ---------- Panel ---------- */
 
 function setPanel(open) {
@@ -835,7 +850,8 @@ try { storedBasemap = localStorage.getItem("shparro.armaps.basemap"); } catch { 
 setBasemap(storedBasemap || "streets");
 showCoordinates(map.getCenter());
 syncStationLabels();
-loadMdm61();
+const mdm61Loaded = loadMdm61();
+window.addEventListener("load", enableFromAddress); // not before: the shell's "Cargando" would wait for INEGI's slow tiles
 
 // Encargo de relieve desde la herramienta CEM: al cargar (su iframe se crea con el encargo puesto)
 // y en vivo por BroadcastChannel si ArMAPS ya estaba abierto. Al final, con todo ya inicializado.

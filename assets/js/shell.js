@@ -1,6 +1,6 @@
 /*
  * SHParro shell: tool registry, sidebar, home catalog, command palette and iframe router.
- * Routes: "#tool=<id>" opens a tool; no hash shows the home catalog.
+ * Routes: "#tool=<id>" opens a tool ("#tool=armaps&layers=<ids>" passes "#layers=<ids>" on to it); no hash shows the home catalog.
  * Each tool keeps its own iframe once opened, so switching tools preserves their state.
  */
 import { $, $$, html, render } from "./core/dom.js";
@@ -210,7 +210,7 @@ function showHome() {
   updateHomeArt();
 }
 
-function showTool(id) {
+function showTool(id, extra) {
   const tool = toolById(id);
   if (!tool) {
     toast("La herramienta solicitada no está registrada.", { tone: "danger" });
@@ -224,6 +224,7 @@ function showTool(id) {
   updateHomeArt();
   toolLoading.hidden = true;
   const frame = frameFor(tool);
+  if (extra) frame.src = `${toolUrl(tool)}#${extra}`; // if it was already open, only its hash changes: no reload
   frames.forEach((item, key) => { item.hidden = key !== id; });
   renderTopbar(tool);
   markActiveNav();
@@ -233,8 +234,8 @@ function showTool(id) {
 }
 
 function route() {
-  const match = location.hash.match(/^#tool=([^&]+)/);
-  if (match) showTool(decodeURIComponent(match[1]));
+  const match = location.hash.match(/^#tool=([^&]+)&?(.*)/);
+  if (match) showTool(decodeURIComponent(match[1]), match[2]);
   else showHome();
   closeDrawer();
 }
