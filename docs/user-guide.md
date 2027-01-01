@@ -47,6 +47,7 @@ La lee el chat de JARVIS para contestar qué hace cada herramienta y dónde est�
 - Medir: distancias por tramo y total, o área y perímetro, geodésicas. Se pueden copiar.
 - Perfil de terreno: se traza un eje de tramos rectos y da cadenamientos, elevaciones, desnivel y pendiente máxima. Usa una carta de 5 m si cubre todo el eje; si no, el CEM. Exporta CSV. No tiene curvas horizontales, secciones transversales ni volúmenes.
 - Muestra el relieve que se manda desde CEM, busca lugares y ubica al usuario en el mapa.
+- Variables: en «Capas», el grupo «Variables» dibuja los puntos, trazos y cartas guardados; lo encendido sigue al volver, y al tocar un punto sale su ficha. NAD27 se transforma antes con INEGI; las coordenadas locales no se pueden ubicar. Una medida, un polígono, un eje de perfil o una estación RGNA se guardan con «Guardar como variable»; sus vértices sirven como puntos en otras herramientas.
 - No exporta lo dibujado o medido a KML ni a DXF.
 
 ## cem-elevation
@@ -57,6 +58,7 @@ La lee el chat de JARVIS para contestar qué hace cada herramienta y dónde est�
 - «Carta 5 m» abre un archivo BIL de INEGI (el ZIP que termina en `_b.zip`). Las cartas ya descargadas se guardan en el dispositivo.
 - Cartas 1:10,000: busca una carta por su clave de 8 caracteres y descarga el modelo de superficie (MDS) o de terreno (MDT) en BIL, ASCII o GRID.
   Con la clave da también sus límites, las cartas 1:50,000 y 1:250,000 que la contienen y sus ocho vecinas, aunque no haya conexión con JARVIS.
+  Una carta encontrada se puede guardar como variable (solo su clave) para abrirla después aquí o en ArMAPS.
 - Consulta puntual: elevación de una coordenada en grados decimales, ondulación del geoide GGM10 y altura elipsoidal del terreno. Con una altura GNSS da la elevación de ese punto y su diferencia con el terreno.
   Agrega el mínimo, el máximo y el desnivel del terreno alrededor, UTM, factor de escala, convergencia y claves de carta.
 - Consulta masiva: lo mismo para una lista pegada desde Excel; se copia o se descarga en CSV.

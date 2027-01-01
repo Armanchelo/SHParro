@@ -17,7 +17,10 @@ import {
   projectToAlignment, intervalForScale, intervalForLength, stationsEvery, profileStats
 } from "../../assets/js/core/alignment.js";
 import { downloadCsv } from "../../assets/js/core/io.js";
+import { variablesState } from "../../assets/js/core/variables.js";
+import { saveDraft } from "../../assets/js/core/variables-ui.js";
 import { createDrawer } from "./draw.js";
+import { figureVariable } from "./variable.js";
 import { terrainProfile } from "./terrain.js";
 import { createProfileChart, elevationAtStation } from "./profile-chart.js";
 
@@ -330,13 +333,20 @@ export function createProfileTool(map, { card, button, panel, getDems = () => []
         : html`
           <button class="sp-btn sp-btn--sm" type="button" data-profile="new">Nuevo trazo</button>
           ${n ? html`<button class="sp-btn sp-btn--sm" type="button" data-profile="resume">Continuar</button>` : ""}`}
-        ${n ? html`<button class="sp-btn sp-btn--ghost sp-btn--sm" type="button" data-profile="clear" aria-label="Borrar el alineamiento">${icon("trash")}</button>` : ""}
+        ${!drawing && alignment && variablesState().live ? html`<button class="sp-btn sp-btn--ghost sp-btn--icon sp-btn--sm" type="button" data-profile="save" title="Guardar como variable" aria-label="Guardar como variable">${icon("save")}</button>` : ""}
+        ${n ? html`<button class="sp-btn sp-btn--ghost sp-btn--icon sp-btn--sm" type="button" data-profile="clear" aria-label="Borrar el alineamiento">${icon("trash")}</button>` : ""}
       </div>`);
   }
 
+  const draft = () => figureVariable({
+    shape: "axis", name: "Eje de perfil", points: drawer.points.map(toPoint), about: `Eje de ${meters(alignment.length)}`,
+    measures: [{ name: `longitud en cuadrícula UTM zona ${alignment.zone}`, value: alignment.length, unit: "m" }]
+  });
+
   on(card, "click", "[data-profile]", (event, el) => {
     const action = el.dataset.profile;
-    if (action === "close") api.deactivate();
+    if (action === "save") saveDraft(el, draft);
+    else if (action === "close") api.deactivate();
     else if (action === "undo") drawer.undo();
     else if (action === "finish") drawer.finish();
     else if (action === "new") { drawer.start(); rebuild("new"); }
@@ -382,6 +392,13 @@ export function createProfileTool(map, { card, button, panel, getDems = () => []
       renderPanel();
     },
     toggle() { if (open) api.deactivate(); else api.activate(); },
+    /** Abre el perfil de un eje ya trazado (una variable). */
+    load(latlngs) {
+      if (drawer.drawing) drawer.finish();
+      drawer.setPoints(latlngs);
+      api.activate();
+      rebuild("finish");
+    },
     escape() {
       if (drawer.drawing && drawer.points.length >= 2) drawer.finish();
       else api.deactivate();

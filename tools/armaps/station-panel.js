@@ -7,6 +7,9 @@ import { icon } from "../../assets/js/core/icons.js";
 import { setStatus, notice, flashLabel } from "../../assets/js/core/ui.js";
 import { copyText } from "../../assets/js/core/io.js";
 import { geographicToUtm, zoneForLongitude } from "../../assets/js/core/geodesy.js";
+import { variablesState } from "../../assets/js/core/variables.js";
+import { saveDraft } from "../../assets/js/core/variables-ui.js";
+import { stationVariable } from "./variable.js";
 import {
   RGNA_FRAME, RGNA_EPOCH, RGNA_ELLIPSOID, RGNA_FRAME_LABEL, COORDINATES_PAGE, COORDINATES_PDF, RINEX_PORTAL, GNSS_PROCESSING,
   photoUrl, logUrl, loadSiteLog
@@ -86,6 +89,7 @@ function coordinatesSection(station) {
         <dt>UTM zona ${zone}N</dt><dd>E ${easting.toFixed(3)}<br>N ${northing.toFixed(3)}<br><span class="am-muted">calculada en SHParro</span></dd>
       </dl>
       <button class="sp-btn sp-btn--sm" type="button" data-station-copy>${icon("copy")}<span>Copiar con marco y época</span></button>
+      ${variablesState().live ? html`<button class="sp-btn sp-btn--sm" type="button" data-station-save>${icon("save")}<span>Guardar como variable</span></button>` : ""}
       ${notice("info", raw(`Es la posición de la estación en la época ${RGNA_EPOCH}, no la de hoy: las placas tectónicas se mueven del orden de centímetros por año. Para alta exactitud, INEGI recomienda el <a href="${GNSS_PROCESSING}" target="_blank" rel="noopener">procesamiento que considera la deformación del marco en el tiempo</a>.`), "Época 2010.0")}
     </section>`;
 }
@@ -310,6 +314,7 @@ export function createStationPanel(root, { onClose = () => {}, onOpen = () => {}
     const copied = await copyText(copyable);
     flashLabel(button, copied ? "Copiado" : "No se pudo copiar");
   });
+  on(root, "click", "[data-station-save]", (event, button) => saveDraft(button, () => stationVariable(current)));
   root.addEventListener("error", event => {
     if (event.target.matches?.("[data-station-photo]")) event.target.closest("a").hidden = true;
   }, true);

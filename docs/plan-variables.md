@@ -80,10 +80,7 @@ Hecha el 1 de enero de 2027. Comprobado en el navegador con INEGI de verdad y pu
 
 ## Fase 3: ArMAPS
 
-- Grupo «Variables» en Capas, con interruptor, acercar y ficha con sistema y origen.
-- Medidas, polígonos, ejes y estaciones RGNA se guardan como variables. Una carta de 5 m guarda solo su clave.
-
-**Lista cuando:** un punto UTM cae donde lo pone un cálculo aparte, y lo encendido sigue encendido al volver.
+Hecha el 1 de enero de 2027. Comprobado en el navegador: un punto UTM cae donde lo pone PROJ (menos de 0.1 mm), NAD27 pasa antes por INEGI, lo encendido sigue al volver y una variable corregida se vuelve a dibujar. Las medidas, los polígonos y los ejes se guardan con sus vértices, así que también entran a Replanteo o TRAN-ALL como puntos; van en WGS84 porque se trazan sobre el mapa base. Un eje guardado abre otra vez su perfil desde su ficha. Una medida solo se guarda con su botón, no entra sola a Recientes, porque cambia al arrastrar sus vértices.
 
 ## Fase 4: plática
 

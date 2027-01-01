@@ -59,7 +59,7 @@ export function startVariablesPanel({ tool, onToggle }) {
         <button class="sp-btn sp-btn--sm" type="button" data-do="save">${icon(isRecent(variable) ? "save" : "folder")}${isRecent(variable) ? "Guardar con nombre" : "Nombre y lugar"}</button>
         ${["points", "number"].includes(variable.type) ? html`<button class="sp-btn sp-btn--sm" type="button" data-do="edit">${icon("edit")}Corregir</button>` : ""}
         <button class="sp-btn sp-btn--sm sp-btn--danger" type="button" data-do="trash">${icon("trash")}A la papelera</button></div>` : ""}
-      ${variable.type === "points" ? pointsTable(variable) : variable.type === "number" ? "" : html`<p>${describe(variable)}</p>`}
+      ${["points", "number"].includes(variable.type) ? "" : html`<p>${describe(variable)}</p>`}${variable.data.points ? pointsTable(variable) : ""}
       <dl class="sp-kv">${facts.map(([label, value]) => html`<dt>${label}</dt><dd>${value}</dd>`)}</dl></div>`;
   }
 

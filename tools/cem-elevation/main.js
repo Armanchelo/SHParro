@@ -123,6 +123,7 @@ $("#chartCoverage").addEventListener("click", event => {
   if (button) findSheet(button.dataset.sheet);
 });
 
+let lastChart = null; // la carta encontrada, como variable: solo su clave, no el archivo
 $("#chartForm").addEventListener("submit", async event => {
   event.preventDefault();
   const code = $("#chartCode").value.trim().toUpperCase();
@@ -132,6 +133,7 @@ $("#chartForm").addEventListener("submit", async event => {
   const status = $("#chartStatus");
   list.hidden = true;
   $("#viewChartInViewer").hidden = true;
+  lastChart = null;
   if (!code) {
     setStatus(status, "Captura una clave de carta.", "warning");
     $("#chartCode").focus();
@@ -161,6 +163,11 @@ $("#chartForm").addEventListener("submit", async event => {
       viewBtn.dataset.modelo = model;
       viewBtn.hidden = false;
     }
+    lastChart = {
+      type: "sheet", name: `Carta ${code}`, data: { key: code, resolution, model, about: `Carta 1:10,000 ${code}, ${model === "T" ? "terreno" : "superficie"} de ${resolution} m` },
+      origin: { tool: "cem-elevation", params: {} }
+    };
+    recordResult(lastChart);
     setStatus(status, `${products.length} ${products.length === 1 ? "producto disponible" : "productos disponibles"} para ${code}.`, "success");
   } catch (error) {
     const detail = error instanceof TypeError ? "no se pudo conectar con JARVIS" : error.message;
@@ -345,6 +352,19 @@ const geographic = (points, system) => pointsFor({ id: "", revision: 0, system, 
 const gnssHeight = ({ heights }, { datum }) => (datum === "itrf2008" ? heights?.find(({ type, reference }) => type === "ellipsoidal" && !/CEM/.test(reference ?? ""))?.value : undefined) ?? "";
 
 saveButton($("#savePoint"), () => lastPoint);
+saveButton($("#saveChart"), () => lastChart);
+variableInput({
+  button: $("#useChart"),
+  need: () => ({ types: ["sheet"] }),
+  hasData: () => false,
+  apply({ variable }) {
+    selectTab("tabChart");
+    const { key, resolution, model } = variable.data;
+    Object.entries({ chartCode: key, chartResolution: resolution, chartModel: model }).forEach(([id, value]) => { $(`#${id}`).value = value; });
+    $("#chartForm").requestSubmit();
+    return { message: `Carta ${key}.` };
+  }
+});
 saveButton($("#saveBatch"), () => batchResult);
 
 // Primero la hoja: el panel de variables manda ahí las listas, y aquí abajo solo llegan las alturas sueltas.

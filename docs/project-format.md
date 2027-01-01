@@ -29,6 +29,8 @@ Lo que una herramienta guarda en JARVIS para usarlo en otra. Hoy son las variabl
 |---|---|
 | `points` | `points`: de 1 a 5,000 |
 | `number` | `value`, `unit`, `quantity` (`orthometric` o `ellipsoidal` si es una altura) y `about`, que dice qué es |
+| `figure` | Trazo de ArMAPS: `shape` (`line`, `polygon` o `axis`), `points` (sus vértices), `measures` (`name`, `value`, `unit`, sin redondear) y `about` |
+| `sheet` | Carta 1:10,000: `key`, `resolution`, `model` (`S` o `T`) y `about`. El archivo no se guarda |
 | `surface` | `job`: el trabajo de Altimetría (puntos, quiebres y orilla) para volver a calcularla, y `about` |
 
 Un punto:
@@ -53,5 +55,6 @@ Lo decide `fits(variable, need)`, igual para el botón de la herramienta y para 
 - Otro tipo de dato, coordenadas locales contra UTM o una zona que la herramienta no maneja: no entra, y dice por qué.
 - Mismo datum en otra zona o en latitud y longitud: se convierte sola y lo dice. A más de 3.5° del meridiano central de la zona no entra, porque la conversión ya pierde más de un milímetro.
 - Otro datum: se transforma con INEGI, solo entre NAD27, ITRF92 e ITRF2008. El resultado queda como otra variable, con `origin.from` y `origin.revision` del original, y se reutiliza mientras el original no cambie.
+- Una figura o una superficie entra como lista de puntos donde se piden puntos (`asList`). Una estación RGNA ya es una lista de un punto.
 - Una altura solo entra donde se pide su tipo. Si no tiene, se pregunta una vez y queda en la variable.
 - Un trabajo vacío toma el sistema de la variable.

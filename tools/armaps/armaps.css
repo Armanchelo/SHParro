@@ -143,6 +143,14 @@ body { overflow: hidden; }
 .am-layer:hover { background: var(--surface-3); }
 .am-layer input { width: 16px; height: 16px; margin: 0; }
 .am-layer__meta { display: flex; gap: 4px; }
+.am-layer--variable { grid-template-columns: auto minmax(0, 1fr); }
+.am-layer--variable:has(input:disabled) { color: var(--text-3); cursor: not-allowed; }
+#variableSection { padding-bottom: var(--sp-3); border-bottom: 1px solid var(--border); }
+#variableSection[hidden] { display: none; }
+.leaflet-variables-pane canvas { max-width: none; } /* base.css lo limita al ancho del panel de Leaflet, que es 0 */
+.am-var-label { padding: 1px 5px; border: 0; background: var(--surface); color: var(--text); font-size: var(--fs-xs); box-shadow: none; }
+.am-var-label::before { display: none; }
+#map:not(.am-show-names) .leaflet-tooltip-pane > .am-var-label { visibility: hidden; }
 .am-layer.is-unavailable { color: var(--text-3); cursor: not-allowed; }
 .am-layer.is-unavailable:hover { background: transparent; }
 

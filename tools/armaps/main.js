@@ -19,6 +19,9 @@ import { readBilZip } from "../../assets/js/core/bil.js";
 import { fetchCartaBytes, isCached } from "../../assets/js/core/map-sheet-cache.js";
 import { createMeasureTool } from "./measure.js";
 import { createProfileTool } from "./profile.js";
+import { asList, describe, findVariable, fits, onVariables, syncVariables, variablesState } from "../../assets/js/core/variables.js";
+import { bring, originText, useIn, variableGroups, variableInput } from "../../assets/js/core/variables-ui.js";
+import { drawVariable } from "./variable.js";
 
 const MEXICO_CENTER = [23.8, -102.5];
 const MOBILE_MEXICO_CENTER = [23.6345, -102.5528];
@@ -36,6 +39,7 @@ const map = L.map("map", { center: MEXICO_CENTER, zoom: 5, minZoom: 3, zoomContr
 if (MOBILE.matches) map.setView(MOBILE_MEXICO_CENTER, 5.25, { animate: false });
 map.createPane("overlays").style.zIndex = 450;
 map.createPane("userFiles").style.zIndex = 460; // archivos del usuario, sobre los WMS
+map.createPane("variables").style.zIndex = 455; // en canvas, debajo de los archivos para no taparles el clic
 map.createPane("dem").style.zIndex = 420;        // relieve del CEM, debajo de los WMS y los archivos
 map.createPane("tools").style.zIndex = 620;      // trazos de medir/perfil, sobre los marcadores
 map.getPane("dem").style.pointerEvents = "none";
@@ -56,7 +60,7 @@ function indexCatalog() {
 }
 
 const serviceType = layer => layer.kind === "rgna" ? "Puntos" : layer.kind === "grid" ? "Cuadrícula" : layer.wmts ? "WMTS" : "WMS";
-const serviceText = layer => layer.kind === "rgna" ? "puntos estaciones inegi" : layer.kind === "grid" ? "cuadricula inegi" : `${layer.wms || layer.wmts || INEGI_WMS} ${layer.layer || ""} ${layer.wmts ? "wmts teselada" : "wms servicio mapa web"}`;
+const serviceText = layer => layer.kind === "variable" ? `variables ${layer.about}` : layer.kind === "rgna" ? "puntos estaciones inegi" : layer.kind === "grid" ? "cuadricula inegi" : `${layer.wms || layer.wmts || INEGI_WMS} ${layer.layer || ""} ${layer.wmts ? "wmts teselada" : "wms servicio mapa web"}`;
 const haystack = layer => `${layer.title} ${layer.keywords || ""} ${layer.source} ${layer.group} ${serviceText(layer)}`;
 
 /* ---------- Catalog rendering ---------- */
@@ -109,7 +113,7 @@ function renderActive() {
     <li class="am-active__item">
       <span title="${layersById.get(id).title}">${layersById.get(id).title}</span>
       ${STATE_BADGES[entry.state]}
-      ${(layersById.get(id).kind === "file" || layersById.get(id).kind === "dem") && entry.bounds ? html`<button class="sp-btn sp-btn--ghost sp-btn--icon sp-btn--sm" type="button" data-zoom-layer="${id}" aria-label="Ir a ${layersById.get(id).title}">${icon("locate")}</button>` : ""}
+      ${entry.bounds ? html`<button class="sp-btn sp-btn--ghost sp-btn--icon sp-btn--sm" type="button" data-zoom-layer="${id}" aria-label="Ir a ${layersById.get(id).title}">${icon("locate")}</button>` : ""}
       <button class="sp-btn sp-btn--ghost sp-btn--icon sp-btn--sm" type="button" data-remove-layer="${id}" aria-label="Quitar ${layersById.get(id).title}">${icon("x")}</button>
     </li>`));
   renderLegend();
@@ -156,6 +160,7 @@ function createOverlay(layer) {
 function enableLayer(id) {
   const layer = layersById.get(id);
   if (!layer || active.has(id) || layer.unavailable) return;
+  if (layer.kind === "variable") { useIn(mapInput, layer.variable).then(() => syncCheckboxes(id, active.has(id))); return; }
   const entry = { leaflet: null, state: map.getZoom() < layer.minZoom ? "zoom" : "loading", loaded: 0, failed: 0, retry: null };
   active.set(id, entry);
   renderLayerState(id);
@@ -208,6 +213,7 @@ function disableLayer(id) {
   if (entry.leaflet) map.removeLayer(entry.leaflet); // un DEM puede seguir descargando (leaflet aún null)
   if (layer.kind === "rgna") forgetRgnaMarkers(entry.leaflet);
   active.delete(id);
+  if (layer.kind === "variable") { rememberVariable(layer.variable, false); syncCheckboxes(id, false); renderActive(); return; }
   if (layer.kind === "file" || layer.kind === "dem") { layersById.delete(id); renderActive(); return; } // no están en el catálogo
   syncCheckboxes(id, false);
   const badge = document.querySelector(`[data-layer-state="${CSS.escape(id)}"]`);
@@ -366,13 +372,12 @@ async function addDemLayer({ bbox3857, resolution }) {
 let demsChanged = () => {};
 
 /** Carta LiDAR 5 m mandada desde el CEM: se descarga por JARVIS, se lee el BIL y se pinta. */
-async function addCartaLayer({ clave, resolucion = "5", modelo = "S" }) {
+async function addCartaLayer({ clave, resolucion = "5", modelo = "S" }, { id = `dem-${++demSeq}`, source, reveal = true } = {}) {
   if (!clave) return;
   if (!await isCached({ clave, resolucion, modelo }) && !await hubAvailable()) { toast("Las cartas de 5 m necesitan JARVIS (INEGI las bloquea por CORS).", { tone: "warning", timeout: 6000 }); return; }
-  const id = `dem-${++demSeq}`;
-  const entry = { leaflet: null, state: "loading", bounds: null, dem: null };
+  const entry = { leaflet: null, state: "loading", bounds: null, dem: null, source };
   active.set(id, entry);
-  layersById.set(id, { id, title: `Carta CEM ${resolucion} m · ${clave}`, kind: "dem", source: "Relieve", group: "CEM" });
+  if (!source) layersById.set(id, { id, title: `Carta CEM ${resolucion} m · ${clave}`, kind: "dem", source: "Relieve", group: "CEM" });
   renderActive();
   try {
     const { bytes } = await fetchCartaBytes({ clave, resolucion, modelo });
@@ -386,11 +391,12 @@ async function addCartaLayer({ clave, resolucion = "5", modelo = "S" }) {
     entry.dem = carta;
     renderActive();
     demsChanged();
+    if (!reveal) return;
     revealBounds(bounds);
-    toast(`Carta ${clave} de 5 m en el mapa; pasa el mouse para ver la elevación.`, { tone: "success" });
+    if (!source) toast(`Carta ${clave} de 5 m en el mapa; pasa el mouse para ver la elevación.`, { tone: "success" });
   } catch (error) {
     active.delete(id);
-    layersById.delete(id);
+    if (!source) layersById.delete(id);
     renderActive();
     toast(`No se pudo cargar la carta ${clave}: ${error.message}`, { tone: "danger", timeout: 6000 });
   }
@@ -399,7 +405,7 @@ async function addCartaLayer({ clave, resolucion = "5", modelo = "S" }) {
 /** El DEM activo más reciente (para mostrar elevación bajo el cursor). */
 function latestDem() {
   let found = null;
-  active.forEach((entry, id) => { if (layersById.get(id)?.kind === "dem" && entry.dem) found = entry; });
+  active.forEach(entry => { if (entry.dem) found = entry; });
   return found;
 }
 
@@ -428,6 +434,84 @@ $("#opacity").addEventListener("input", event => {
   overlayOpacity = Number(event.target.value);
   active.forEach(entry => entry.leaflet?.setOpacity?.(overlayOpacity)); // RGNA points keep full opacity; DEM cargando aún sin leaflet
 });
+
+/* ---------- Variables: resultados de otras herramientas ---------- */
+
+const SHOWN_KEY = "shparro.armaps.variables"; // lo encendido sigue encendido al volver
+const MAP_NEED = { types: ["points", "sheet"], system: null, local: false, datums: ["itrf2008", "wgs84", "itrf92", "itrf2014"], whole: true }; // NAD27 pasa antes por INEGI
+const variableLayerId = id => `variable-${id}`;
+const variableCanvas = L.canvas({ pane: "variables", tolerance: 8 });
+let shownVariables = [];
+try { shownVariables = JSON.parse(localStorage.getItem(SHOWN_KEY)) ?? []; } catch { /* storage blocked */ }
+
+function rememberVariable(id, shown) {
+  shownVariables = [...shownVariables.filter(item => item !== id), ...(shown ? [id] : [])];
+  try { localStorage.setItem(SHOWN_KEY, JSON.stringify(shownVariables)); } catch { /* storage blocked */ }
+}
+
+async function showVariable({ variable, points, system }, reveal = true) {
+  const id = variableLayerId(variable.id), old = active.get(id)?.leaflet;
+  const source = findVariable(variable.id)?.data; // para notar si cambia
+  if (old) map.removeLayer(old);
+  if (!points) await addCartaLayer({ clave: variable.data.key, modelo: variable.data.model }, { id, source, reveal });
+  else {
+    const leaflet = drawVariable(variable, points, system, { pane: "variables", renderer: variableCanvas, color: accentColor(), source: originText(variable), onProfile: spots => { map.closePopup(); profileTool.load(spots); } }).addTo(map);
+    active.set(id, { leaflet, state: "visible", bounds: leaflet.getBounds(), source });
+    renderActive();
+    if (reveal) revealBounds(leaflet.getBounds());
+  }
+  syncCheckboxes(id, active.has(id));
+  if (!active.has(id)) return null;
+  if (reveal) rememberVariable(variable.id, true);
+  return { message: `«${variable.name}» está en el mapa.` };
+}
+
+const mapInput = { need: () => MAP_NEED, hasData: () => false, apply: showVariable };
+variableInput(mapInput);
+
+/** Al volver o si cambió: sin preguntar ni consultar a INEGI. false si haría falta. */
+async function redrawVariable(variable) {
+  const fit = fits(variable, MAP_NEED), list = asList(variable, MAP_NEED);
+  if (!fit.ok) return false;
+  const points = list.data.points && await bring(list, fit, { quiet: true });
+  return points === null ? false : Boolean(await showVariable({ variable: list, points, system: fit.system }, false));
+}
+
+function renderVariables() {
+  const groups = variableGroups().map(([title, items]) => [title, items.filter(({ type }) => type !== "number")]).filter(([, items]) => items.length);
+  const focused = document.activeElement?.dataset.layerId;
+  $("#variableSection").hidden = !groups.length;
+  groups.flatMap(([, items]) => items).forEach(({ id, name, ...rest }) => {
+    layersById.set(variableLayerId(id), { id: variableLayerId(id), variable: id, kind: "variable", title: name, about: describe(rest), source: "Variables", group: "" });
+  });
+  render($("#variableLayers"), groups.map(([title, items]) => html`<section class="sp-vars" aria-label="${title}"><h3 class="sp-vars__title">${title}</h3>${items.map(variable => {
+    const id = variableLayerId(variable.id), fit = fits(variable, MAP_NEED);
+    return html`<label class="am-layer am-layer--variable" data-layer-row="${id}"><input type="checkbox" data-layer-id="${id}" ${active.has(id) ? "checked" : ""} ${fit.ok ? "" : "disabled"}>
+      <span class="sp-var__body"><span>${variable.name}</span><span class="sp-var__meta">${describe(variable)}</span>${fit.ok ? "" : html`<span class="sp-var__why">${fit.reason}</span>`}</span></label>`;
+  })}</section>`));
+  if (focused) $(`input[data-layer-id="${CSS.escape(focused)}"]`)?.focus({ preventScroll: true });
+  if ($("#layerSearch").value.trim()) filterLayers();
+}
+
+let drawing = Promise.resolve();
+/** Pone al día el mapa con lo guardado: una a la vez, para que dos avisos seguidos no dibujen doble. */
+function refreshVariables() {
+  renderVariables();
+  drawing = drawing.then(async () => {
+    for (const id of [...shownVariables]) {
+      const variable = findVariable(id), entry = active.get(variableLayerId(id));
+      if (!variable || variable.deleted) {
+        if (entry) disableLayer(variableLayerId(id));
+        else if (variablesState().live) rememberVariable(id, false);
+      } else if (entry?.source !== variable.data && !await redrawVariable(variable)) {
+        if (!entry) continue; // se intenta otra vez al volver
+        disableLayer(variableLayerId(id));
+        toast(`«${variable.name}» cambió: enciéndela otra vez para verla.`, { tone: "warning", timeout: 7000 });
+      }
+    }
+  }).catch(error => console.warn(error));
+}
+on($("#variableLayers"), "change", "input[data-layer-id]", (event, input) => (input.checked ? enableLayer : disableLayer)(input.dataset.layerId));
 
 /* ---------- RGNA stations ---------- */
 
@@ -790,7 +874,10 @@ const showCoordinates = latLng => {
 map.on("mousemove", event => showCoordinates(event.latlng));
 map.on("move", () => { if (MOBILE.matches || !matchMedia("(hover: hover)").matches) showCoordinates(map.getCenter()); });
 map.on("mouseout", () => showCoordinates(map.getCenter()));
-const syncStationLabels = () => $("#map").classList.toggle("am-show-labels", map.getZoom() >= 7);
+const syncStationLabels = () => {
+  $("#map").classList.toggle("am-show-labels", map.getZoom() >= 7);
+  $("#map").classList.toggle("am-show-names", map.getZoom() >= 15);
+};
 map.on("zoomend", syncStationLabels);
 
 /* ---------- Herramientas de consulta: medir y perfil (una a la vez) ---------- */
@@ -810,7 +897,7 @@ const profileTool = createProfileTool(map, {
   card: $("#profileCard"),
   button: $("#profileTool"),
   panel: $("#profilePanel"),
-  getDems: () => [...active.entries()].filter(([id, entry]) => layersById.get(id)?.kind === "dem" && entry.dem).map(([, entry]) => entry.dem).reverse(),
+  getDems: () => [...active.values()].map(({ dem }) => dem).filter(Boolean).reverse(),
   color: accentColor(),
   onActivate: () => beforeTool(measureTool)
 });
@@ -853,6 +940,9 @@ try { storedBasemap = localStorage.getItem("shparro.armaps.basemap"); } catch { 
 setBasemap(storedBasemap || "streets");
 showCoordinates(map.getCenter());
 syncStationLabels();
+onVariables(refreshVariables);
+syncVariables().then(refreshVariables);
+window.addEventListener("focus", () => syncVariables());
 const mdm61Loaded = loadMdm61();
 window.addEventListener("load", enableFromAddress); // not before: the shell's "Cargando" would wait for INEGI's slow tiles
 

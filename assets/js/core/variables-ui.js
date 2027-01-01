@@ -9,7 +9,7 @@ import { HubError } from "./hub.js";
 import { icon } from "./icons.js";
 import { notice, openDialog, setBusy, toast } from "./ui.js";
 import {
-  activeProject, changedSince, createVariable, describe, findTransformed, findVariable, fits, heightsOf, isRecent, markUsed, onVariables,
+  activeProject, asList, changedSince, createVariable, describe, findTransformed, findVariable, fits, heightsOf, isRecent, markUsed, onVariables,
   pointsFor, projectName, recordResult, withIds,
   replaceVariable, changeVariable, syncVariables, variablesState
 } from "./variables.js";
@@ -18,7 +18,7 @@ export const TOOL_NAMES = {
   "tran-all": "TRAN-ALL", "utm-converter": "Conversor UTM", "cem-elevation": "Elevaciones CEM", stakeout: "Replanteo",
   altimetry: "Altimetría", armaps: "ArMAPS", jarvis: "JARVIS"
 };
-const TYPE_ICONS = { points: "pin", number: "ruler", figure: "line", station: "satellite", sheet: "map", surface: "mountain" };
+const TYPE_ICONS = { points: "pin", number: "ruler", figure: "line", sheet: "map", surface: "mountain" };
 const when = new Intl.DateTimeFormat("es-MX", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
 
 export const dateText = iso => when.format(new Date(iso));
@@ -166,15 +166,17 @@ function gate(button, needsJarvis) {
 /** Botón «Guardar como variable». getDraft() devuelve el resultado, null si no hay, o undefined si se canceló. */
 export function saveButton(button, getDraft) {
   gate(button, true);
-  button.addEventListener("click", async () => {
-    const draft = await getDraft();
-    if (draft === undefined) return; // se canceló
-    if (!draft) { toast("Todavía no hay un resultado que guardar."); return; }
-    setBusy(button, true);
-    await syncVariables();
-    setBusy(button, false);
-    await saveVariable(draft);
-  });
+  button.addEventListener("click", () => saveDraft(button, getDraft));
+}
+
+export async function saveDraft(button, getDraft) {
+  const draft = await getDraft();
+  if (draft === undefined) return; // se canceló
+  if (!draft) { toast("Todavía no hay un resultado que guardar."); return; }
+  setBusy(button, true);
+  await syncVariables();
+  setBusy(button, false);
+  await saveVariable(draft);
 }
 
 /* ---------- Using ---------- */
@@ -189,8 +191,9 @@ function pointRows(points, system, single) {
 }
 
 /** Qué puntos entran y si se agregan o reemplazan. Devuelve { indexes, replace } o null. */
-async function choosePoints(variable, fit, hasData, { single, replaceOnly }) {
+async function choosePoints(variable, fit, hasData, { single, replaceOnly, whole }) {
   const { points } = variable.data;
+  if (whole && (!fit.transform || knownTransform(variable, fit))) return { indexes: points.map((_, index) => index), replace: false };
   if (points.length === 1 && (!hasData || single) && !fit.note) return { indexes: [0], replace: false };
   let chosen = points.map((_, index) => index), replace = false;
   const answer = await openDialog(html`
@@ -244,10 +247,13 @@ async function askHeight(variable) {
   return changeVariable(variable, { data }).catch(() => ({ ...variable, data }));
 }
 
+const transformZone = ({ system: own, data }, system) => (system.kind === "utm" ? system.zone : own.zone ?? zoneForLongitude(data.points[0].lon));
+const knownTransform = (variable, { transform, system }) => findTransformed(variable, { zone: transformZone(variable, system), datum: transform.to }, variablesState().variables);
+
 /** Los puntos de la variable en el otro datum. Muestra el avance y, si INEGI falla, deja reintentar. Devuelve null si se cancela. */
 async function transformed(variable, { from, to }, system) {
-  const zone = system.kind === "utm" ? system.zone : variable.system.zone ?? zoneForLongitude(variable.data.points[0].lon);
-  const known = findTransformed(variable, { zone, datum: to }, variablesState().variables);
+  const zone = transformZone(variable, system);
+  const known = knownTransform(variable, { transform: { to }, system });
   if (known) return { zone, points: known.points };
   const source = { kind: "utm", zone, datum: from };
   const input = pointsFor(variable, source).map(({ from: _, ...point }) => point);
@@ -286,8 +292,9 @@ async function transformed(variable, { from, to }, system) {
   return { zone, points };
 }
 
-/** Los puntos elegidos, en el sistema del trabajo y con `from`. Devuelve null si se cancela. */
-async function bring(variable, fit) {
+/** Los puntos elegidos, en el sistema del trabajo y con `from`. Devuelve null si se cancela o, con `quiet`, si habría que consultar a INEGI. */
+export async function bring(variable, fit, { quiet = false } = {}) {
+  if (quiet && fit.transform && !knownTransform(variable, fit)) return null;
   const direct = pointsFor(variable, fit.transform ? variable.system : fit.system);
   if (!fit.transform) return direct;
   const moved = await transformed(variable, fit.transform, fit.system);
@@ -296,10 +303,11 @@ async function bring(variable, fit) {
   return inTarget.map((point, index) => ({ ...point, from: direct[index].from })); // ligado al original, no al transformado
 }
 
-async function useIn(input, id) {
-  let variable = findVariable(id);
-  if (!variable) return;
+export async function useIn(input, id) {
+  const found = findVariable(id);
+  if (!found) return;
   const need = input.need();
+  let variable = asList(found, need);
   let fit = fits(variable, need);
   if (fit.ok && fit.askHeight) {
     variable = await askHeight(variable);
@@ -365,7 +373,7 @@ export function watchVariables({ box, used, current, system, apply }) {
       const moved = changes.filter(({ point }) => point); // la misma lista puede dar puntos y una altura media
       const fresh = new Map();
       if (moved.length) {
-        const { variable } = moved[0], target = system();
+        const variable = asList(moved[0].variable, { types: ["points"] }), target = system();
         const fit = fits(variable, { types: ["points"], system: target });
         if (!fit.ok) { toast(fit.reason, { tone: "danger", timeout: 7000 }); return; }
         const points = await bring({ ...variable, data: { points: moved.map(({ point }) => point) } }, fit);
@@ -417,13 +425,14 @@ async function pickVariable(input) {
 
 /**
  * Un campo que recibe variables.
- * button    el botón junto al campo
+ * button    el botón junto al campo; sin él, la herramienta llama a useIn()
  * need()    qué admite ahora (ver fits)
  * hasData() si ya hay algo, para preguntar si se agrega o reemplaza
  * apply({ variable, points, system, replace, value }) lo aplica y devuelve { message, undo }, o null si se canceló
  */
 export function variableInput(input) {
   inputs.push(input);
+  if (!input.button) return;
   gate(input.button, false);
   input.button.addEventListener("click", () => pickVariable(input));
 }

@@ -10,7 +10,10 @@ import { icon } from "../../assets/js/core/icons.js";
 import { toast } from "../../assets/js/core/ui.js";
 import { formatNumber } from "../../assets/js/core/format.js";
 import { polylineLength, geodesicDistance, polygonArea, selfIntersects } from "../../assets/js/core/alignment.js";
+import { variablesState } from "../../assets/js/core/variables.js";
+import { saveDraft } from "../../assets/js/core/variables-ui.js";
 import { createDrawer } from "./draw.js";
+import { figureVariable } from "./variable.js";
 
 /** 347.25 m · 1.235 km */
 export function formatDistance(meters) {
@@ -127,8 +130,9 @@ export function createMeasureTool(map, { card, button, pane = "tools", color, on
         : html`
           <button class="sp-btn sp-btn--sm" type="button" data-measure="new">Nueva medición</button>
           ${points.length ? html`<button class="sp-btn sp-btn--sm" type="button" data-measure="resume">Continuar</button>` : ""}`}
-        ${points.length > 1 ? html`<button class="sp-btn sp-btn--ghost sp-btn--sm" type="button" data-measure="copy" aria-label="Copiar la medición">${icon("copy")}</button>` : ""}
-        ${points.length ? html`<button class="sp-btn sp-btn--ghost sp-btn--sm" type="button" data-measure="clear" aria-label="Borrar la medición">${icon("trash")}</button>` : ""}
+        ${points.length > 1 ? html`<button class="sp-btn sp-btn--ghost sp-btn--icon sp-btn--sm" type="button" data-measure="copy" aria-label="Copiar la medición">${icon("copy")}</button>` : ""}
+        ${!drawing && ready && variablesState().live ? html`<button class="sp-btn sp-btn--ghost sp-btn--icon sp-btn--sm" type="button" data-measure="save" title="Guardar como variable" aria-label="Guardar como variable">${icon("save")}</button>` : ""}
+        ${points.length ? html`<button class="sp-btn sp-btn--ghost sp-btn--icon sp-btn--sm" type="button" data-measure="clear" aria-label="Borrar la medición">${icon("trash")}</button>` : ""}
       </div>`);
     if (focused) card.querySelector(`[data-measure="${focused}"]`)?.focus(); // el redibujo no debe soltar el foco
   }
@@ -145,6 +149,17 @@ export function createMeasureTool(map, { card, button, pane = "tools", color, on
     } catch {
       toast("No se pudo copiar al portapapeles.", { tone: "warning" });
     }
+  }
+
+  function draft() {
+    const { points, total, area, crossed } = summary();
+    if (crossed) { toast(CROSSED, { tone: "warning" }); return undefined; }
+    const closed = area !== null;
+    return figureVariable({
+      shape: closed ? "polygon" : "line", name: closed ? "Polígono" : "Distancia", points: points.map(toPoint),
+      about: closed ? `Área ${formatArea(area)}, perímetro ${formatDistance(total)}` : `Distancia ${formatDistance(total)}`,
+      measures: [...(closed ? [{ name: "área geodésica", value: area, unit: "m²" }] : []), { name: closed ? "perímetro geodésico" : "distancia geodésica", value: total, unit: "m" }]
+    });
   }
 
   function setMode(value) {
@@ -166,6 +181,7 @@ export function createMeasureTool(map, { card, button, pane = "tools", color, on
     else if (action === "resume") { drawer.resume(); update(); }
     else if (action === "clear") { drawer.clear(); drawer.start(); update(); }
     else if (action === "copy") copy();
+    else if (action === "save") saveDraft(el, draft);
   });
 
   const api = {

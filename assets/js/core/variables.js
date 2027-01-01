@@ -12,7 +12,7 @@ import { FRAME_NAMES, routeFor } from "./inegi.js";
 /* ---------- Describing ---------- */
 
 export const HEIGHT_NAMES = { orthometric: "elevación sobre el nivel del mar", ellipsoidal: "altura elipsoidal" };
-const TYPE_NAMES = { points: "puntos", number: "un número", figure: "una figura", station: "una estación RGNA", sheet: "una carta", surface: "una superficie" };
+const TYPE_NAMES = { points: "puntos", number: "un número", figure: "una figura", sheet: "una carta", surface: "una superficie" };
 const DIGITS = { m: 3, km: 3, "m²": 2, ha: 4 };
 
 export function systemText(system) {
@@ -55,13 +55,25 @@ export function fingerprint(value) {
   return (4294967296 * (2097151 & b) + (a >>> 0)).toString(36);
 }
 
+/**
+ * La variable como lista de puntos, si el campo los acepta: los vértices de una figura
+ * o los puntos medidos de una superficie. Si no aplica, la devuelve igual.
+ */
+export function asList(variable, { types }) {
+  const { type, data } = variable;
+  if (types.includes(type) || !(type === "figure" || type === "surface") || !types.some(item => item === "points" || item === "number")) return variable;
+  const points = type === "figure" ? data.points
+    : withIds(data.job.points.map(({ name, n, e, z }) => ({ name, n, e, heights: [{ value: z, type: "orthometric", reference: "Altimetría" }], source: { method: "unknown" } })));
+  return { ...variable, type: "points", data: { ...data, points } };
+}
+
 /* ---------- What fits where ---------- */
 
 const no = reason => ({ ok: false, reason });
 const MAX_OFFSET = 3.5; // grados al meridiano central: hasta ahí la conversión pierde menos de 1 mm
 
 /** Posición de un punto en latitud y longitud, con su mismo datum. */
-const position = ({ lat, lon, n, e }, system) => (system.kind === "geographic" ? { latitude: lat, longitude: lon }
+export const position = ({ lat, lon, n, e }, system) => (system.kind === "geographic" ? { latitude: lat, longitude: lon }
   : utmToGeographic(e, n, system.zone, ellipsoidOf(system)));
 const ellipsoidOf = system => ({ ellipsoid: DATUMS[system.datum].ellipsoid });
 
@@ -107,7 +119,8 @@ function fitsMean({ data }, need) {
  * }
  * transform: { from, to } si antes hay que pasar por INEGI. askHeight: primero hay que preguntar el tipo de Z.
  */
-export function fits({ type, system, data }, need) {
+export function fits(variable, need) {
+  const { type, system, data } = asList(variable, need);
   if (type === "points" && !need.types.includes("points") && need.types.includes("number") && data.points?.length) return fitsMean({ data }, need);
   if (!need.types.includes(type)) return no(`Aquí van ${need.types.map(item => TYPE_NAMES[item]).join(" o ")}; esta es ${type === "points" ? "una lista de puntos" : TYPE_NAMES[type] ?? "de otro tipo"}.`);
   if (type === "number") {
@@ -116,13 +129,14 @@ export function fits({ type, system, data }, need) {
   }
   if (type !== "points") return { ok: true, note: "", system };
   if (!data.points?.length) return no("La lista no tiene puntos.");
+  if (!system) return no("No dice en qué coordenadas está.");
   if (system.kind !== "local" && !DATUMS[system.datum]) return no("No se sabe en qué datum está.");
   const target = need.system ?? ownSystem(system, data.points, need);
   if ((system.kind === "local") !== (target.kind === "local")) {
     return no(system.kind === "local" ? `Está en coordenadas locales y el trabajo en ${systemText(target)}.` : `Está en ${systemText(system)} y el trabajo en coordenadas locales.`);
   }
   if (target.kind === "local") {
-    if (need.local === false) return no("Está en coordenadas locales; aquí hace falta una zona UTM.");
+    if (need.local === false) return no("Está en coordenadas locales; aquí hace falta saber su zona y datum.");
     return { ok: true, system: target, note: need.system ? "Comprueba que sean las mismas coordenadas locales." : "" };
   }
   const [own, other] = [DATUMS[system.datum].name, DATUMS[target.datum].name];
@@ -184,7 +198,8 @@ const AXES = ["n", "e", "lat", "lon"];
  */
 export function changedSince(used, find) {
   return used.flatMap(({ key, name, from }) => {
-    const variable = from && find(from.variable);
+    const found = from && find(from.variable);
+    const variable = found && asList(found, { types: ["points", "number"] });
     if (!variable || variable.deleted) return []; // borrada: lo usado conserva su valor
     if (!from.point) {
       const value = variable.type === "number" ? variable.data.value : heightsOf(variable.data.points, ["orthometric"])?.reduce((sum, item, _, all) => sum + item / all.length, 0);

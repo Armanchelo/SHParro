@@ -1,11 +1,12 @@
 // Variables: qué sirve en cada campo, conversiones y que nada pierda precisión. Correr con: node --test tests/
 import test from "node:test";
 import assert from "node:assert/strict";
-import { changedSince, describe, deviceName, findTransformed, fingerprint, fits, pointsFor, withIds } from "../assets/js/core/variables.js";
+import { asList, changedSince, describe, deviceName, findTransformed, fingerprint, fits, pointsFor, withIds } from "../assets/js/core/variables.js";
 import { clearPoints, createJob, importPoints } from "../tools/stakeout/job.js";
 import { resultVariable } from "../tools/tran-all/variable.js";
 import { elevationVariable, heightsAt } from "../tools/cem-elevation/variable.js";
 import { addPoints, jobFrom } from "../tools/altimetry/survey.js";
+import { figureVariable, stationVariable } from "../tools/armaps/variable.js";
 import { transformList } from "../assets/js/core/datum-change.js";
 
 const utm = (zone = 13, datum = "itrf2008") => ({ kind: "utm", zone, datum });
@@ -56,7 +57,7 @@ test("sin el mismo datum o con coordenadas locales no entra, y dice por qué", (
   assert.match(fits(list(utm(13, "wgs84"), [P]), need(utm())).reason, /WGS84.*ITRF2008.*INEGI no publica/);
   assert.match(fits(local, need(utm())).reason, /locales/);
   assert.match(fits(list(utm(), [P]), need({ kind: "local" })).reason, /locales/);
-  assert.match(fits(local, need(null, { local: false })).reason, /zona UTM/);
+  assert.match(fits(local, need(null, { local: false })).reason, /su zona y datum/);
   assert.match(fits(list(utm(13, "wgs84"), [P]), need(null, { datums: ["itrf92"] })).reason, /WGS84/);
   assert.match(fits(list(utm(10), [P]), need()).reason, /zona UTM 10/);
   assert.match(fits({ type: "number", data: { value: 1, unit: "m" } }, need()).reason, /puntos/);
@@ -167,4 +168,26 @@ test("ids estables con nombres repetidos, huella y textos", () => {
   assert.equal(describe({ type: "number", data: { value: 1432.5, unit: "m", quantity: "orthometric" } }), "1,432.500 m · elevación sobre el nivel del mar");
   assert.equal(deviceName("Mozilla/5.0 (iPhone; CPU iPhone OS 18)", true), "iPhone");
   assert.equal(deviceName("Mozilla/5.0 (Windows NT 10.0)", false), "PC con Windows");
+});
+
+test("una figura, una estación y una superficie entran como puntos; una carta no", () => {
+  const figure = { id: "f", revision: 1, ...figureVariable({ shape: "polygon", name: "Predio", about: "Área 1 ha", points: [{ lat: 28.6, lon: -106.1 }, { lat: 28.6, lon: -106.09 }, { lat: 28.61, lon: -106.1 }], measures: [] }) };
+  const fit = fits(figure, need());
+  assert.ok(fit.ok);
+  assert.deepEqual([fit.system.zone, fit.system.datum], [13, "wgs84"]);
+  assert.equal(pointsFor(asList(figure, need()), fit.system).length, 3);
+  assert.match(fits(figure, need(utm())).reason, /INEGI no publica/); // trazada en WGS84, no entra a un trabajo ITRF2008
+  const station = { id: "s", revision: 1, ...stationVariable({ code: "CHI3", place: "Chihuahua", lat: 28.6, lon: -106.1, height: 1413.2 }) };
+  assert.ok(fits(station, need(utm())).ok);
+  assert.ok(!fits(station, need(null, { heights: "orthometric" })).ok); // su altura es elipsoidal
+  const job = { points: [{ id: 1, name: "A", n: 3170000, e: 400000, z: 1400 }, { id: 2, name: "A", n: 3170010, e: 400000, z: 1402 }] };
+  const surface = { id: "p", revision: 2, type: "surface", system: utm(), data: { job } };
+  assert.equal(fits(surface, { types: ["number"], quantities: ["orthometric"] }).value, 1401);
+  assert.ok(fits(surface, need(utm(), { types: ["points", "surface"] })).ok);
+  const [first] = pointsFor(asList(surface, need()), utm());
+  assert.deepEqual([first.n, first.e, first.heights[0].value], [3170000, 400000, 1400]);
+  assert.equal(changedSince([{ key: 1, name: "A", from: { ...first.from, e: 1 } }], () => surface).length, 1);
+  assert.match(fits({ ...surface, system: undefined }, need()).reason, /qué coordenadas/);
+  const sheet = { type: "sheet", data: { key: "H13C46A1", about: "Carta" } };
+  assert.ok(!fits(sheet, need()).ok && fits(sheet, { types: ["points", "sheet"] }).ok);
 });
