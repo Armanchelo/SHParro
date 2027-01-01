@@ -32,7 +32,7 @@ SHParro es el motor: los cálculos, mapas y dibujos de topografía se hacen aqu�
 ## Variables
 
 - Resultados de una herramienta que se usan en otra. Formato: `docs/project-format.md`; decisiones: `docs/plan-variables.md`. Viven en JARVIS (`/api/variables`), con copia en IndexedDB `shparro-variables`.
-- `core/variables.js` decide qué sirve en cada campo; la herramienta solo declara qué recibe (`variableInput`) y qué da (`saveButton`, `recordResult`). El panel (`assets/js/variables-panel.js`) le pregunta a la herramienta abierta por `window.shparroVariables`.
+- `core/variables.js` decide qué sirve en cada campo; la herramienta solo declara qué recibe (`variableInput`) y qué da (`saveButton`, `recordResult`). El panel (`assets/js/variables-panel.js`) le pregunta a la herramienta abierta por `window.shparroVariables`. La plática de JARVIS abre una herramienta con `#tool=<id>&variable=<id>`.
 - Guarda valores completos, nunca los redondeados de la pantalla, y cada altura con su tipo.
 
 ## Sin conexión

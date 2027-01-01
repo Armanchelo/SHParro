@@ -389,6 +389,19 @@ export function watchVariables({ box, used, current, system, apply }) {
   return refresh;
 }
 
+/** «#variable=<id>» en la dirección: la plática de JARVIS abrió la herramienta con una variable. Se quita al usarla, para no repetirla al recargar. */
+async function useFromAddress() {
+  const id = new URLSearchParams(location.hash.slice(1)).get("variable");
+  if (!id || !inputs.length) return; // en la shell no hay campos
+  history.replaceState(null, "", location.pathname + location.search);
+  if (parent !== window) parent.history.replaceState(null, "", parent.location.hash.replace(/&variable=[^&]*/, ""));
+  await syncVariables();
+  if (findVariable(id)) await window.shparroVariables.use(id);
+  else toast("Esa variable ya no existe.", { tone: "danger" });
+}
+window.addEventListener("load", useFromAddress);
+window.addEventListener("hashchange", useFromAddress);
+
 /** Lista para elegir una; las que no sirven quedan en gris con el motivo. */
 async function pickVariable(input) {
   let chosen = null;

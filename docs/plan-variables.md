@@ -1,6 +1,6 @@
 # Plan: variables entre herramientas
 
-**Estado:** aprobado el 1 de enero de 2027. Va antes que `plan-projects.md` y usa su mismo formato: una variable y un elemento de proyecto son lo mismo por dentro. Toca SHParro y JARVIS, con una rama `variables` en cada uno y un commit por fase.
+**Estado:** aprobado y hecho el 1 de enero de 2027, en la rama `variables` de los dos repos; falta unirlas a la principal. Va antes que `plan-projects.md` y usa su mismo formato: una variable y un elemento de proyecto son lo mismo por dentro. Toca SHParro y JARVIS, con una rama `variables` en cada uno y un commit por fase.
 
 El resultado de una herramienta se guarda con nombre y se usa en otra sin copiarlo a mano. Hoy solo hay dos pases: el relieve del CEM a ArMAPS y la clave de una carta de ArMAPS al CEM.
 
@@ -84,10 +84,7 @@ Hecha el 1 de enero de 2027. Comprobado en el navegador: un punto UTM cae donde 
 
 ## Fase 4: plática
 
-- Herramientas para consultar, crear y proponer un cambio, y para abrir Replanteo, CEM o ArMAPS con una variable. Abrir espera el botón, como hoy con ArMAPS.
-- Con un archivo o el calendario leído, solo consulta.
-
-**Lista cuando:** «¿cuál es la altura media?» contesta el valor con su unidad y origen, y ningún valor guardado cambia sin un toque.
+Hecha el 1 de enero de 2027. Comprobado con el modelo de verdad y datos inventados: «¿cuál es la altura media del lote?» contesta el valor, su tipo y de dónde salió; «corrígela a 1433.1» solo muestra antes y después con su botón; y abrir una variable espera el botón. Con un archivo o el calendario leído, solo consulta. Si falta el datum o la zona de unos puntos dictados, no guarda nada y pregunta. Borrar se hace en el panel, no en la plática.
 
 ## Riesgos
 

@@ -2,7 +2,7 @@
 
 La lee el chat de JARVIS para contestar qué hace cada herramienta y dónde está cada cosa. Una sección por herramienta, con el `id` de `tools.json` como título. Escribe solo lo que ya funciona, con los nombres que se ven en pantalla.
 
-**Variables:** resultados que se guardan en una herramienta para usarlos en otra. El botón «Variables», arriba a la derecha, abre el panel con las Recientes (duran 7 días), las del proyecto activo, las Generales y la Papelera. Ahí se ven sus valores y de dónde salieron, se corrigen, se renombran y se mandan a la herramienta abierta. Se ven en todos los equipos; sin JARVIS solo se puede usar la última copia.
+**Variables:** resultados que se guardan en una herramienta para usarlos en otra. El botón «Variables», arriba a la derecha, abre el panel con las Recientes (duran 7 días), las del proyecto activo, las Generales y la Papelera. Ahí se ven sus valores y de dónde salieron, se corrigen, se renombran y se mandan a la herramienta abierta. Se ven en todos los equipos; sin JARVIS solo se puede usar la última copia. Desde la plática de JARVIS se pueden consultar, guardar, corregir con confirmación y abrir en una herramienta; borrarlas se hace en el panel.
 
 ## tran-all
 
