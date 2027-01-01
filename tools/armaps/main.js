@@ -258,11 +258,11 @@ function filePopup(feature, layer) {
 }
 
 /** Vuela a unos límites dejando ver el dato pese al panel (cierra la hoja en móvil; mide el panel en escritorio). */
-function revealBounds(bounds) {
+function revealBounds(bounds, animate = true) {
   if (!bounds?.isValid?.()) return;
   if (MOBILE.matches) setPanel(false);
   const panel = $("#layersPanel");
-  const options = { duration: 0.8, maxZoom: 15, padding: [40, 40] };
+  const options = { animate, duration: 0.8, maxZoom: 15, padding: [40, 40] };
   // Si el panel o el perfil están abiertos en escritorio, reserva su tamaño real para que el dato no quede tapado.
   const profile = $("#profilePanel");
   if (!MOBILE.matches && (!panel.hidden || !profile.hidden)) {
@@ -629,12 +629,15 @@ async function loadMdm61() {
   filterLayers();
 }
 
-/* ---------- Layers asked for in the address: "#layers=<id>,<id>" (JARVIS chat) ---------- */
+/* ---------- Asked for in the address: "#view=<south>,<west>,<north>,<east>&layers=<id>,<id>" (JARVIS chat) ---------- */
 
 async function enableFromAddress() {
-  const ids = decodeURIComponent(location.hash.match(/^#layers=(.+)/)?.[1] ?? "").split(",").filter(Boolean);
+  const asked = new URLSearchParams(location.hash.slice(1));
+  const [south, west, north, east] = (asked.get("view") ?? "").split(",").map(parseFloat);
+  const ids = (asked.get("layers") ?? "").split(",").filter(Boolean);
+  if (ids.length && !MOBILE.matches) setPanel(true); // its badges say "Acércate" or "Sin respuesta"
+  if ([south, west, north, east].every(Number.isFinite)) revealBounds(L.latLngBounds([south, west], [north, east]), false);
   if (!ids.length) return;
-  if (!MOBILE.matches) setPanel(true); // its badges say "Acércate" or "Sin respuesta"
   ids.forEach(enableLayer);
   if (ids.every(id => layersById.has(id))) return;
   await mdm61Loaded;

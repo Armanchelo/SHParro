@@ -1,6 +1,6 @@
 /*
  * SHParro shell: tool registry, sidebar, home catalog, command palette and iframe router.
- * Routes: "#tool=<id>" opens a tool ("#tool=armaps&layers=<ids>" passes "#layers=<ids>" on to it); no hash shows the home catalog.
+ * Routes: "#tool=<id>" opens a tool ("#tool=armaps&<rest>" passes "#<rest>" on to it); no hash shows the home catalog.
  * Each tool keeps its own iframe once opened, so switching tools preserves their state.
  */
 import { $, $$, html, render } from "./core/dom.js";

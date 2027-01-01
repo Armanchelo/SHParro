@@ -32,7 +32,7 @@ La lee el chat de JARVIS para contestar qué hace cada herramienta y dónde est�
 ## armaps
 
 - Visor de mapas. El botón «Capas» abre el catálogo, que tiene buscador; el botón de mapa base cambia entre Calles, Claro, Oscuro, Satélite, Topográfico y Relieve.
-- Desde la plática de JARVIS se puede abrir con las capas que se pidan ya encendidas.
+- Desde la plática de JARVIS se puede abrir en el lugar que se pida y con las capas que se pidan ya encendidas.
 - Cuadrículas de cartas de INEGI (Capas, Divisiones, Cuadrículas cartográficas): 1:50,000 (se ve desde zoom 8) y 1:10,000 (desde zoom 11), con la clave en cada carta. Más lejos dicen «Acércate». Al tocar una carta sale su clave, si INEGI tiene relieve de 5 m, y los botones «Ver relieve 5 m» y «Descargas en CEM».
 - La 1:250,000 en ArMAPS es el mosaico de mapas de CONABIO, no una cuadrícula con claves; esa está en CEM.
 - Divisiones: estados, municipios (desde zoom 8) y sus nombres, y ejidos y comunidades certificados del RAN, 2021 (desde zoom 8).
