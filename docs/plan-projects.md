@@ -2,7 +2,7 @@
 
 Un proyecto reúne todo el trabajo de una obra o un predio: ficha, coordenadas, replanteo, mapa, cálculos, notas, fotos y archivos. Vive en JARVIS, lo comparten todas las herramientas y se puede sacar completo en un ZIP.
 
-**Estado:** propuesto, falta aprobarlo. Toca SHParro y JARVIS, con una rama `projects` en cada uno y un commit por fase.
+**Estado:** aprobado completo el 31 dic 2026; va después de las alarmas de JARVIS. Sin empezar. Toca SHParro y JARVIS, con una rama `projects` en cada uno y un commit por fase.
 
 | Fase | Resultado | Tamaño |
 |---|---|---|
