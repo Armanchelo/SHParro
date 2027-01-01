@@ -27,15 +27,20 @@ export function startVariablesPanel({ tool, onToggle }) {
     <h2 tabindex="-1">${title}</h2>
     <button class="sp-btn sp-btn--ghost sp-btn--icon sp-btn--sm" type="button" data-do="close" aria-label="Cerrar variables">${icon("x")}</button></div>`;
 
+  /** De qué tipo es la altura que se ve: la primera de cada punto, que también es la que se corrige. */
+  function heightText(points) {
+    const types = [...new Set(points.flatMap(({ heights }) => heights?.slice(0, 1).map(({ type }) => type) ?? []))];
+    return types.length > 1 ? "de distinto tipo según el punto" : HEIGHT_NAMES[types[0]] ?? "sin tipo; no se usa para calcular";
+  }
+
   function pointsTable({ system, data }) {
     const geographic = system.kind === "geographic", digits = geographic ? 8 : 3;
     const heights = data.points.some(point => point.heights?.length);
-    const types = new Set(data.points.flatMap(point => point.heights?.map(({ type }) => type) ?? []));
     const axes = geographic ? [["Latitud", "lat"], ["Longitud", "lon"]] : [["Norte", "n"], ["Este", "e"]];
     return html`<div class="sp-table-wrap" style="--table-max-h: 320px"><table class="sp-table" aria-label="Puntos">
       <thead><tr><th scope="col">Punto</th>${axes.map(([label]) => html`<th scope="col" class="is-num">${label}</th>`)}${heights ? html`<th scope="col" class="is-num">Altura (m)</th>` : ""}</tr></thead>
       <tbody>${data.points.map(point => html`<tr><td>${point.name}</td>${axes.map(([, key]) => html`<td class="is-num">${formatNumber(point[key], digits, digits)}</td>`)}${heights ? html`<td class="is-num">${formatNumber(point.heights?.[0]?.value, 3, 3)}</td>` : ""}</tr>`)}</tbody></table></div>
-      ${heights ? html`<p class="sp-muted">Altura: ${types.size === 1 ? HEIGHT_NAMES[[...types][0]] ?? "sin tipo; no se usa para calcular" : "de varios tipos"}.</p>` : ""}`;
+      ${heights ? html`<p class="sp-muted">Altura: ${heightText(data.points)}.</p>` : ""}`;
   }
 
   function detail(variable) {
@@ -121,6 +126,7 @@ export function startVariablesPanel({ tool, onToggle }) {
       return changed;
     });
     const answer = await openDialog(html`<form method="dialog" class="sp-dialog__body"><h2 class="sp-dialog__title">Corregir «${name}»</h2>
+      ${heights ? html`<p class="sp-dialog__text">Altura: ${heightText(data.points)}.</p>` : ""}
       <div class="sp-table-wrap" style="--table-max-h: 50vh"><table id="editSheet" aria-label="Puntos"></table></div><div class="sp-status" role="alert"></div>
       <div class="sp-dialog__actions"><button class="sp-btn" value="cancel">Cancelar</button><button class="sp-btn sp-btn--primary" value="save">Guardar</button></div></form>`, {
       className: "sp-dialog--wide",
