@@ -1,6 +1,6 @@
 # Plan: variables entre herramientas
 
-**Estado:** aprobado y hecho el 1 de enero de 2027, en la rama `variables` de los dos repos; falta unirlas a la principal. Va antes que `plan-projects.md` y usa su mismo formato: una variable y un elemento de proyecto son lo mismo por dentro. Toca SHParro y JARVIS, con una rama `variables` en cada uno y un commit por fase.
+**Estado:** aprobado, hecho y unido a la rama principal de los dos repos el 1 de enero de 2027. Va antes que `plan-projects.md` y usa su mismo formato: una variable y un elemento de proyecto son lo mismo por dentro. Toca SHParro y JARVIS, con un commit por fase.
 
 El resultado de una herramienta se guarda con nombre y se usa en otra sin copiarlo a mano. Hoy solo hay dos pases: el relieve del CEM a ArMAPS y la clave de una carta de ArMAPS al CEM.
 
