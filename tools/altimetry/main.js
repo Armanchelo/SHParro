@@ -4,8 +4,8 @@ import { icon } from "../../assets/js/core/icons.js";
 import { downloadBlob } from "../../assets/js/core/io.js";
 import { BASEMAPS } from "../../assets/js/core/basemaps.js";
 import { createPlan } from "../../assets/js/core/plan.js";
-import { confirmDialog, initTabs, notice, toast } from "../../assets/js/core/ui.js";
-import { createJob, distance, jobFrom, looksUtm, pendingOutliers, topOf } from "./survey.js";
+import { confirmDialog, initTabs, notice, openDialog, toast } from "../../assets/js/core/ui.js";
+import { addPoints, createJob, distance, jobFrom, looksUtm, pendingOutliers, topOf } from "./survey.js";
 import { buildSurface } from "./surface.js";
 import { linkKey, suggestLines } from "./suggest.js";
 import { INDEX_EVERY, MAX_LEVELS, traceContours } from "./contours.js";
@@ -14,6 +14,8 @@ import { EXAGGERATIONS, createSolidView, startingExaggeration } from "./solid.js
 import { createBasemap } from "./basemap.js";
 import { drawScene } from "./scene.js";
 import { openImport } from "./import-dialog.js";
+import { heightsOf, withIds } from "../../assets/js/core/variables.js";
+import { saveButton, variableInput, watchVariables } from "../../assets/js/core/variables-ui.js";
 
 const meters = value => formatNumber(value, 3, 3);
 const centimeters = value => `${formatNumber(value * 100, 1, 1)} cm`;
@@ -436,6 +438,7 @@ function update() {
   $("#undo").disabled = !undoStack.length;
   $("#redo").disabled = !redoStack.length;
   renderNotices();
+  refreshVariables();
   renderSelection();
   renderSurface();
   renderPoints();
@@ -463,6 +466,74 @@ on(document, "click", "[data-open]", async () => {
   plan.fit();
   toast(`${plural(job.points.length, "punto", "puntos")} y ${plural(job.pairs.length, "par", "pares")} arriba/abajo.`, { tone: "success" });
 });
+
+/* ---------- Variables ---------- */
+
+/** null si no se sabe: un archivo no dice su datum, y la zona del mapa base es solo de referencia. */
+const jobSystem = () => (job.system && (job.system.kind === "local" || job.system.zone === job.zone) ? job.system : null);
+
+variableInput({
+  button: $("#useVariable"),
+  need: () => ({
+    types: ["points", "surface"], kind: "utm", zones: [11, 12, 13, 14, 15, 16], heights: "orthometric", system: job.points.length ? jobSystem() : null,
+    replaceOnly: job.points.length && !jobSystem() ? "Este levantamiento no dice en qué datum está, así que no se le pueden agregar puntos." : ""
+  }),
+  hasData: () => job.points.length > 0,
+  async apply({ variable, points, system, replace }) {
+    if (!points && job.points.length && !await confirmDialog({ title: "Reemplazar el levantamiento", message: "La superficie guardada trae sus puntos y quiebres. Puedes recuperar lo actual con Deshacer.", confirmLabel: "Reemplazar", tone: "danger" })) return null;
+    finish();
+    ui.selection = null;
+    if (ui.solid) showSolid(false);
+    const steps = undoStack.length;
+    change(() => {
+      if (!points) {
+        job = { ...createJob(), ...variable.data.job, name: variable.name };
+        return;
+      }
+      const z = heightsOf(points, ["orthometric"]);
+      const survey = points.map(({ name, n, e, from }, index) => ({ id: index + 1, name, e, n, z: z[index], from: { ...from, z: z[index] } }));
+      if (replace || !job.points.length) job = { ...jobFrom(survey, variable.name), zone: system.zone ?? null, system };
+      else addPoints(job, survey);
+    });
+    plan.fit();
+    return { message: `${plural(points?.length ?? job.points.length, "punto", "puntos")} de «${variable.name}».`, undo: () => { if (undoStack.length === steps + 1) { travel(undoStack, redoStack); plan.fit(); } else toast("Ya hubo otros cambios: usa Deshacer las veces que haga falta."); } };
+  }
+});
+
+const refreshVariables = watchVariables({
+  box: $("#variableNotices"),
+  used: () => job.points.filter(({ from }) => from).map(({ id, name, from }) => ({ key: id, name, from })),
+  current: id => { const { n, e, z } = findPoint(id); return `${meters(n)}, ${meters(e)}, elevación ${meters(z)}`; },
+  system: () => job.system ?? { kind: "local" },
+  apply: updates => change(() => {
+    job.points = job.points.map(point => {
+      const update = updates.get(point.id);
+      if (!update) return point;
+      const { point: fresh, from } = update;
+      return { ...point, from, ...(fresh && { n: fresh.n, e: fresh.e, z: from.z }) };
+    });
+  })
+});
+
+/** Puntos sueltos, o la superficie: lo necesario para volver a calcularla, no la malla. */
+async function chooseDraft() {
+  if (!job.points.length) return null;
+  const answer = job.lines.length || job.boundary.length || job.excluded.length || job.maxSide ? await openDialog(html`
+    <form method="dialog" class="sp-dialog__body"><h2 class="sp-dialog__title">¿Qué guardas?</h2>
+      <button class="sp-btn" value="points">Los puntos, para usarlos en otra herramienta</button>
+      <button class="sp-btn" value="surface">La superficie, con sus quiebres y orilla</button>
+      <div class="sp-dialog__actions"><button class="sp-btn sp-btn--ghost" value="cancel">Cancelar</button></div></form>`) : "points";
+  const name = job.name || "Levantamiento", origin = { tool: "altimetry", params: {} };
+  if (answer === "surface") {
+    const { name: _, ...saved } = job;
+    return { type: "surface", name, system: jobSystem() ?? undefined, data: { about: `${plural(job.points.length, "punto", "puntos")}, ${plural(job.lines.length, "quiebre", "quiebres")}`, job: saved }, origin };
+  }
+  return answer === "points" ? {
+    type: "points", name, system: jobSystem(), zone: job.zone,
+    data: { points: withIds(job.points.map(({ name: label, n, e, z }) => ({ name: label, n, e, heights: [{ value: z, type: "orthometric", reference: "Altimetría" }], source: { method: "unknown" } }))) }, origin
+  } : undefined;
+}
+saveButton($("#saveVariable"), chooseDraft);
 
 const toggle = (list, id, inside) => (inside ? [...list.filter(other => other !== id), id] : list.filter(other => other !== id));
 

@@ -16,6 +16,9 @@ import { zoneForLongitude } from "../../assets/js/core/geodesy.js";
 import { pointFacts, sheetKeys } from "../../assets/js/core/point-info.js";
 import { loadGeoid } from "../../assets/js/core/geoid.js";
 import { initViewer } from "./viewer.js";
+import { elevationVariable, heightsAt } from "./variable.js";
+import { pointsFor, recordResult } from "../../assets/js/core/variables.js";
+import { saveButton, variableInput } from "../../assets/js/core/variables-ui.js";
 
 const WCS_URL = "https://gaia.inegi.org.mx/geoserver/cem30_workespace/wcs";
 const CHART_BASE = "https://www.inegi.org.mx/app/geo2/elevacionesmex/";
@@ -176,6 +179,7 @@ function metric(label, value, hero = false) {
   return html`<div class="sp-metric${hero ? " sp-metric--hero" : ""}"><span class="sp-metric__label">${label}</span><span class="sp-metric__value">${value}</span></div>`;
 }
 
+let lastPoint = null; // resultado en pantalla, como variable
 $("#pointForm").addEventListener("submit", async event => {
   event.preventDefault();
   const lat = toNumber($("#latitude").value);
@@ -186,6 +190,7 @@ $("#pointForm").addEventListener("submit", async event => {
   const result = $("#pointResult");
   const status = $("#pointStatus");
   result.hidden = true;
+  lastPoint = null;
   if (!insideMexico(lat, lon)) {
     setStatus(status, "Captura coordenadas geográficas válidas dentro de la cobertura del CEM (territorio nacional).", "warning");
     return;
@@ -221,6 +226,8 @@ $("#pointForm").addEventListener("submit", async event => {
         <a class="sp-btn sp-btn--sm" href="${wcsUrl(lat, lon, resolution)}" target="_blank" rel="noopener">${icon("download")}Raster del área (GeoTIFF)</a>
       </div>`);
     result.hidden = false;
+    lastPoint = elevationVariable([{ name: keptPoint("point", lat, lon)?.point.name ?? "Punto", lat, lon, heights: heightsAt({ elevation, n, measured, resolution }), source: keptPoint("point", lat, lon) }], resolution);
+    if (lastPoint) recordResult(lastPoint);
     if (wide.matches) viewer.mark(lat, lon);
     if (elevation === null) setStatus(status, `El CEM no respondió: ${cem.reason.message}`, "warning");
     else if (n === null) setStatus(status, "No se pudo leer el geoide: faltan las alturas elipsoidales.", "warning");
@@ -234,7 +241,7 @@ $("#pointForm").addEventListener("submit", async event => {
 
 /* ---------- Batch query ---------- */
 
-let batchDone = false;
+let batchDone = false, batchResult = null;
 const sheet = createSheet($("#batchSheet"), {
   columns: [
     { key: "lat", label: "Latitud", numeric: true, placeholder: "19.4326" },
@@ -257,6 +264,7 @@ const sheet = createSheet($("#batchSheet"), {
   onChange: () => {
     if (!batchDone) return;
     batchDone = false;
+    batchResult = null;
     $("#copyBatch").disabled = true;
     $("#downloadCsv").disabled = true;
   }
@@ -281,6 +289,7 @@ $("#queryBatch").addEventListener("click", async () => {
   setBusy($("#queryBatch"), true, "Consultando…");
   const geoid = await loadGeoid().catch(() => null);
   let failed = 0;
+  const entries = [];
   if (wide.matches) viewer.showPoints(filled.map(({ row, index }) => ({ lat: toNumber(row.lat), lon: toNumber(row.lon), label: `Fila ${index + 1}` })).filter(({ lat, lon }) => insideMexico(lat, lon)));
   for (const [position, { row }] of filled.entries()) {
     setStatus(status, `Consultando ${position + 1} de ${filled.length}…`, "busy");
@@ -293,25 +302,87 @@ $("#queryBatch").addEventListener("click", async () => {
       row.sheet = sheetKeys(lat, lon)["10k"] ?? "";
       const n = geoid?.(lat, lon) ?? null;
       const measured = String(row.measured ?? "").trim() ? toNumber(row.measured) : null;
+      let elevation = null;
       if (n !== null) row.undulation = fixed(n, 2);
       if (n !== null && measured !== null) row.own = Number.isNaN(measured) ? "Altura inválida" : fixed(measured - n, 2);
       try {
-        const { elevation } = await queryElevation(lat, lon, resolution);
+        ({ elevation } = await queryElevation(lat, lon, resolution));
         row.elevation = fixed(elevation, 2);
         if (n !== null) row.ellipsoidal = fixed(elevation + n, 2);
       } catch {
         row.error = "Sin respuesta";
         failed += 1;
       }
+      const source = keptPoint(row, lat, lon);
+      entries.push({ name: source?.point.name ?? `Fila ${position + 1}`, lat, lon, heights: heightsAt({ elevation, n, measured, resolution }), source });
     }
     sheet.refresh();
   }
   batchDone = true;
+  batchResult = elevationVariable(entries, resolution);
+  if (batchResult) recordResult(batchResult);
   setBusy($("#queryBatch"), false);
   $("#copyBatch").disabled = false;
   $("#downloadCsv").disabled = false;
   const done = filled.length - failed;
   setStatus(status, failed ? `${done} de ${filled.length} elevaciones obtenidas; ${failed} con error.` : `${done} ${done === 1 ? "elevación obtenida" : "elevaciones obtenidas"} con CEM ${resolution} m.${geoid ? "" : " No se pudo leer el geoide."}`, failed || !geoid ? "warning" : "success");
+});
+
+/* ---------- Variables ---------- */
+
+/** De qué punto guardado salió un renglón, o null si ya se escribieron otras coordenadas. */
+const origins = new WeakMap();
+let pointOrigin = null;
+function keptPoint(row, lat, lon) {
+  const origin = row === "point" ? pointOrigin : origins.get(row);
+  return origin && origin.lat === lat && origin.lon === lon ? origin.source : null;
+}
+
+// El CEM se consulta en latitud y longitud; NAD27 queda a unos 200 m, así que antes se transforma.
+const CEM_DATUMS = ["itrf2008", "itrf92", "itrf2014", "wgs84"];
+const geographic = (points, system) => pointsFor({ id: "", revision: 0, system, data: { points } }, { kind: "geographic", datum: system.datum });
+/** Solo la altura elipsoidal en ITRF2008 entra como medición GNSS: el geoide está en ese marco. */
+const gnssHeight = ({ heights }, { datum }) => (datum === "itrf2008" ? heights?.find(({ type, reference }) => type === "ellipsoidal" && !/CEM/.test(reference ?? ""))?.value : undefined) ?? "";
+
+saveButton($("#savePoint"), () => lastPoint);
+saveButton($("#saveBatch"), () => batchResult);
+
+// Primero la hoja: el panel de variables manda ahí las listas, y aquí abajo solo llegan las alturas sueltas.
+variableInput({
+  button: $("#useBatch"),
+  need: () => ({ types: ["points"], system: null, datums: CEM_DATUMS, local: false }),
+  hasData: () => sheet.getFilledRows().length > 0,
+  apply({ variable, points, system, replace }) {
+    const clean = ({ lat, lon, measured }) => ({ lat, lon, measured });
+    const setRows = (rows, sources) => {
+      sheet.setRows(rows);
+      sheet.getRows().forEach((row, index) => { if (sources[index]) origins.set(row, sources[index]); });
+    };
+    const before = sheet.getFilledRows().map(({ row }) => ({ row: clean(row), source: origins.get(row) }));
+    const kept = replace ? [] : before;
+    const spots = geographic(points, system);
+    setRows([...kept.map(({ row }) => row), ...spots.map(({ lat, lon }, index) => ({ lat: String(lat), lon: String(lon), measured: String(gnssHeight(points[index], system)) }))],
+      [...kept.map(({ source }) => source), ...spots.map(({ lat, lon }, index) => ({ lat, lon, source: { point: points[index], system } }))]);
+    selectTab("tabBatch");
+    setStatus($("#batchStatus"), "");
+    return { message: `${points.length === 1 ? "Entró 1 punto" : `Entraron ${points.length} puntos`} de «${variable.name}». Toca «Consultar hoja».`, undo: () => setRows(before.map(({ row }) => row), before.map(({ source }) => source)) };
+  }
+});
+
+variableInput({
+  button: $("#usePoint"),
+  need: () => ({ types: ["points", "number"], quantities: ["ellipsoidal"], system: null, datums: CEM_DATUMS, local: false, single: true }),
+  hasData: () => false,
+  apply({ variable, points, system, value }) {
+    const fields = ["latitude", "longitude", "measuredHeight"], before = fields.map(id => $(`#${id}`).value), beforeOrigin = pointOrigin;
+    if (points) {
+      const [{ lat, lon }] = geographic(points, system);
+      [lat, lon, gnssHeight(points[0], system)].forEach((item, index) => { $(`#${fields[index]}`).value = String(item); });
+      pointOrigin = { lat, lon, source: { point: points[0], system } };
+    } else $("#measuredHeight").value = String(value);
+    selectTab("tabPoint");
+    return { message: points ? `«${points[0].name}» listo para consultar.` : `Altura GNSS: ${formatNumber(value, 3)} m, de «${variable.name}».`, undo: () => { fields.forEach((id, index) => { $(`#${id}`).value = before[index]; }); pointOrigin = beforeOrigin; } };
+  }
 });
 
 $("#clearBatch").addEventListener("click", () => {

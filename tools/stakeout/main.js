@@ -12,7 +12,7 @@ import { createPlan } from "../../assets/js/core/plan.js";
 import { meanElevation } from "../../assets/js/core/dem.js";
 import { DATUMS, utmToGeographic } from "../../assets/js/core/geodesy.js";
 import { withIds } from "../../assets/js/core/variables.js";
-import { saveButton, variableInput } from "../../assets/js/core/variables-ui.js";
+import { saveButton, variableInput, watchVariables } from "../../assets/js/core/variables-ui.js";
 import { drawScene } from "./scene.js";
 import { distanceLabel, factorList, fieldSheets } from "./field-sheet.js";
 import { datumOptions, openImport } from "./import-dialog.js";
@@ -324,6 +324,7 @@ function update() {
   renderBase();
   renderTable();
   renderAddForm();
+  refreshVariables();
   render($("#checkResult"), ""); // la comparación era con la base anterior
   plan.redraw();
 }
@@ -381,6 +382,30 @@ variableInput({
       undo: () => { if (undoStack.length === steps + 1) travel(undoStack, redoStack); else toast("Ya hubo otros cambios: usa Deshacer las veces que haga falta."); }
     };
   }
+});
+
+variableInput({
+  button: $("#useHeight"),
+  need: () => ({ types: ["number"], quantities: ["orthometric"] }),
+  hasData: () => job.height !== null,
+  apply({ variable, value, note, from }) {
+    if (!job.zone) throw new Error("La altura solo se usa con coordenadas UTM.");
+    if (value < -100 || value > 6000) throw new Error("La altura va en metros, entre -100 y 6,000.");
+    const steps = undoStack.length;
+    change(() => Object.assign(job, { height: value, heightFrom: from }));
+    return { message: `Altura de la obra: ${meters(value)} m, de «${variable.name}». ${note}`, undo: () => { if (undoStack.length === steps + 1) travel(undoStack, redoStack); } };
+  }
+});
+
+const refreshVariables = watchVariables({
+  box: $("#variableNotices"),
+  used: () => [...job.points.filter(({ from }) => from).map(({ id, name, from }) => ({ key: id, name, from })), ...(job.heightFrom ? [{ key: "height", name: "Altura de la obra", from: job.heightFrom }] : [])],
+  current: key => { const point = findPoint(job, key); return point ? `${meters(point.n)}, ${meters(point.e)}` : `${meters(job.height)} m`; },
+  system: jobSystem,
+  apply: updates => change(() => updates.forEach(({ point, value, from }, key) => {
+    if (key === "height") Object.assign(job, { heightFrom: from, ...(value !== undefined && { height: value }) });
+    else Object.assign(findPoint(job, key), { from, ...(point && { n: point.n, e: point.e }) });
+  }))
 });
 
 saveButton($("#saveVariable"), () => (job.points.length ? {
@@ -549,6 +574,7 @@ $("#height").addEventListener("change", event => {
   }
   change(() => {
     job.height = height;
+    job.heightFrom = null;
     if (height === null) job.correct = false;
   });
 });
@@ -563,7 +589,7 @@ $("#demHeight").addEventListener("click", async () => {
       try { return [utmToGeographic(e, n, job.zone, { ellipsoid: DATUMS[job.datum].ellipsoid })]; } catch { return []; }
     }));
     if (state() !== asked) throw new Error("El trabajo cambió durante la consulta. Vuelve a pedir la altura.");
-    change(() => { job.height = Math.round(mean); });
+    change(() => { job.height = Math.round(mean); job.heightFrom = null; });
     const which = count === job.points.length ? plural(count, "punto", "puntos") : `${count} de ${job.points.length} puntos`;
     toast(`Altura media de ${which} según el CEM de ${resolution} m: ${formatNumber(Math.round(mean), 0)} m (de ${formatNumber(min, 0)} a ${formatNumber(max, 0)}).`, { tone: "success" });
   } catch (error) {

@@ -36,7 +36,8 @@ body { overflow: hidden; }
 .alt-hint { gap: var(--sp-3); min-height: 38px; padding: 4px 4px 4px var(--sp-3); font-size: var(--fs-xs); font-variant-numeric: tabular-nums; }
 .alt-hint:not(:has(#finish:not([hidden]))) { padding-right: var(--sp-3); }
 .alt-alerts { display: flex; flex-wrap: wrap; gap: var(--sp-2); pointer-events: auto; }
-.alt-alerts:empty, #notices:empty, #surface:empty { display: none; }
+.alt-changes { max-width: 420px; pointer-events: auto; }
+.alt-alerts:empty, .alt-changes:empty, #notices:empty, #surface:empty { display: none; }
 .alt-alerts .sp-btn { border-color: currentColor; background: var(--warning-soft); color: var(--warning); box-shadow: var(--shadow-md); }
 .alt-alerts .sp-btn[data-tone="danger"] { background: var(--danger-soft); color: var(--danger); }
 .alt-alerts .sp-btn[data-tone="info"] { background: var(--accent-soft); color: var(--accent-text); }

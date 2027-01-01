@@ -1,9 +1,9 @@
 /*
  * TRAN-ALL services: INEGI TRANINV (NAD27 ⇄ ITRF92, one point per request) and
- * TRANITRF (ITRF92 ⇄ ITRF2008, batch file + ZIP download). See README.md for the verified formats.
+ * TRANITRF (ITRF92 ⇄ ITRF2008, batch file + ZIP download). See tools/tran-all/README.md for the verified formats.
  */
-import { utmToGeographic, geographicToUtm, decimalToDms, ELLIPSOIDS } from "../../assets/js/core/geodesy.js";
-import { hubAvailable, hubUrl } from "../../assets/js/core/hub.js";
+import { utmToGeographic, geographicToUtm, decimalToDms, ELLIPSOIDS } from "./geodesy.js";
+import { hubAvailable, hubUrl } from "./hub.js";
 
 const TRANINV_URL = "https://www.inegi.org.mx/app/geo2/traninv/api/utm";
 const TRANITRF_URL = "https://www.inegi.org.mx/app/geo2/tranitrf/recibe.do";

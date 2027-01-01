@@ -7,6 +7,7 @@
 import { DATUMS, centralMeridian, geographicToUtm, utmToGeographic, zoneForLongitude } from "./geodesy.js";
 import { formatNumber } from "./format.js";
 import { HubError, hubJson } from "./hub.js";
+import { FRAME_NAMES, routeFor } from "./inegi.js";
 
 /* ---------- Describing ---------- */
 
@@ -64,10 +65,30 @@ const position = ({ lat, lon, n, e }, system) => (system.kind === "geographic" ?
   : utmToGeographic(e, n, system.zone, ellipsoidOf(system)));
 const ellipsoidOf = system => ({ ellipsoid: DATUMS[system.datum].ellipsoid });
 
-/** El sistema con que entra a un trabajo vacío: el suyo, o la zona de sus puntos si el campo pide UTM. */
-function ownSystem(system, points, need) {
-  if (system.kind !== "geographic" || need.kind !== "utm") return system;
-  return { kind: "utm", zone: zoneForLongitude(points[0].lon), datum: system.datum };
+/** INEGI solo publica cómo pasar entre NAD27, ITRF92 e ITRF2008. */
+const canTransform = (from, to) => from in FRAME_NAMES && to in FRAME_NAMES;
+
+/** El sistema con que entra a un trabajo vacío: el suyo, salvo que el campo pida UTM u otro datum. */
+function ownSystem(system, points, { kind, datums }) {
+  if (system.kind === "local") return system;
+  const datum = !datums || datums.includes(system.datum) ? system.datum : datums.find(item => canTransform(system.datum, item)) ?? system.datum;
+  return system.kind === "geographic" && kind === "utm" ? { kind: "utm", zone: zoneForLongitude(points[0].lon), datum } : { ...system, datum };
+}
+
+/** Alturas del tipo pedido, una por punto; null si falta en alguno. */
+export function heightsOf(points, types) {
+  const values = points.map(point => point.heights?.find(({ type }) => types.includes(type))?.value);
+  return values.every(Number.isFinite) ? values : null;
+}
+/** ¿Trae alturas sin tipo? Entonces se pregunta una vez cuál es. */
+const untyped = points => points.some(({ heights }) => heights?.length && heights.every(({ type }) => !type));
+
+/** Una lista con elevaciones también sirve donde va una altura: entra su promedio. */
+function fitsMean({ data }, need) {
+  const wanted = need.quantities.map(item => HEIGHT_NAMES[item]).join(" o ");
+  const values = heightsOf(data.points, need.quantities);
+  if (values) return { ok: true, value: values.reduce((sum, value) => sum + value, 0) / values.length, note: values.length > 1 ? `Es el promedio de ${values.length} puntos.` : "" };
+  return untyped(data.points) ? { ok: true, askHeight: true, note: "" } : no(`Los puntos no traen ${wanted}.`);
 }
 
 /**
@@ -80,12 +101,17 @@ function ownSystem(system, points, need) {
  *   zones        zonas UTM que admite; sin ella, todas
  *   local        false si no admite coordenadas locales
  *   datums       datums que admite; sin ella, todos
+ *   heights      "orthometric" si cada punto necesita elevación
+ *   replaceOnly  motivo por el que no se puede agregar a lo que hay, solo reemplazar
+ *   single       solo cabe un punto
  * }
+ * transform: { from, to } si antes hay que pasar por INEGI. askHeight: primero hay que preguntar el tipo de Z.
  */
 export function fits({ type, system, data }, need) {
+  if (type === "points" && !need.types.includes("points") && need.types.includes("number") && data.points?.length) return fitsMean({ data }, need);
   if (!need.types.includes(type)) return no(`Aquí van ${need.types.map(item => TYPE_NAMES[item]).join(" o ")}; esta es ${type === "points" ? "una lista de puntos" : TYPE_NAMES[type] ?? "de otro tipo"}.`);
   if (type === "number") {
-    if (need.quantities.includes(data.quantity)) return { ok: true, note: "" };
+    if (need.quantities.includes(data.quantity)) return { ok: true, value: data.value, note: "" };
     return no(data.quantity ? `Aquí va ${need.quantities.map(item => HEIGHT_NAMES[item] ?? item).join(" o ")}; esta es ${HEIGHT_NAMES[data.quantity] ?? data.about ?? "otra medida"}.` : "No dice qué tipo de altura es.");
   }
   if (type !== "points") return { ok: true, note: "", system };
@@ -99,14 +125,24 @@ export function fits({ type, system, data }, need) {
     if (need.local === false) return no("Está en coordenadas locales; aquí hace falta una zona UTM.");
     return { ok: true, system: target, note: need.system ? "Comprueba que sean las mismas coordenadas locales." : "" };
   }
-  if (need.datums && !need.datums.includes(target.datum)) return no(`Aquí no se puede usar ${DATUMS[target.datum].name}.`);
-  if (system.datum !== target.datum) return no(`Está en ${DATUMS[system.datum].name} y el trabajo en ${DATUMS[target.datum].name}. Transfórmala primero con TRAN-ALL.`);
+  const [own, other] = [DATUMS[system.datum].name, DATUMS[target.datum].name];
+  if (need.datums && !need.datums.includes(target.datum)) return no(`Aquí no se puede usar ${other}.`);
+  if (system.datum !== target.datum && !canTransform(system.datum, target.datum)) return no(`Está en ${own} y el trabajo en ${other}: INEGI no publica cómo pasar de uno a otro.`);
   if (target.kind === "utm" && need.zones && !need.zones.includes(target.zone)) return no(`La zona UTM ${target.zone} no está disponible aquí.`);
+  const asks = untyped(data.points) && (Boolean(need.heights) || (system.datum !== target.datum && routeFor({ source_frame: system.datum, target_frame: target.datum }).includes("TRANITRF")));
+  if (need.heights && !asks && !heightsOf(data.points, [need.heights])) {
+    const ellipsoidal = heightsOf(data.points, ["ellipsoidal"]);
+    return no(ellipsoidal ? `Trae altura elipsoidal y aquí va ${HEIGHT_NAMES[need.heights]}. Pásala antes por Elevaciones CEM.` : `Hay puntos sin ${HEIGHT_NAMES[need.heights]}.`);
+  }
+  const extra = asks && { askHeight: true };
   const same = system.kind === target.kind && system.zone === target.zone;
   if (!same && target.kind === "utm" && data.points.some(point => Math.abs(position(point, system).longitude - centralMeridian(target.zone)) > MAX_OFFSET)) {
     return no(`Hay puntos lejos de la zona ${target.zone}: al convertirlos se perdería precisión.`);
   }
-  return { ok: true, system: target, note: same ? "" : `Se convierte a ${systemText(target)}.` };
+  if (system.datum !== target.datum) {
+    return { ok: true, system: target, transform: { from: system.datum, to: target.datum }, note: `Se transforma de ${own} a ${other} con INEGI; para eso se le mandan las coordenadas.`, ...extra };
+  }
+  return { ok: true, system: target, note: same ? "" : `Se convierte a ${systemText(target)}.`, ...extra };
 }
 
 /** Los puntos en otro sistema con el mismo datum. Cada uno recuerda de dónde salió (`from`). */
@@ -124,6 +160,40 @@ export function pointsFor({ id, revision, system, data }, target) {
       }
     }
     return { ...rest, ...spot, from: { variable: id, point: point.id, revision, ...origin } };
+  });
+}
+
+/**
+ * ¿Ya se había transformado esta versión? Busca un resultado ligado que traiga todos los puntos pedidos.
+ * Devuelve { variable, points } con los puntos en el orden pedido, o null.
+ */
+export function findTransformed({ id, revision, data }, { zone, datum }, variables) {
+  for (const item of variables) {
+    if (item.deleted || item.original || item.type !== "points" || item.origin?.from !== id || item.origin.revision !== revision) continue;
+    if (item.system.kind !== "utm" || item.system.zone !== zone || item.system.datum !== datum) continue;
+    const byId = new Map(item.data.points.map(point => [point.id, point]));
+    if (data.points.every(point => byId.has(point.id))) return { variable: item, points: data.points.map(point => byId.get(point.id)) };
+  }
+  return null;
+}
+
+const AXES = ["n", "e", "lat", "lon"];
+/**
+ * Puntos o valores de un trabajo cuya variable cambió después de usarla.
+ * used: [{ key, name, from }], con from = { variable, point, …coordenadas } o { variable, value }.
+ */
+export function changedSince(used, find) {
+  return used.flatMap(({ key, name, from }) => {
+    const variable = from && find(from.variable);
+    if (!variable || variable.deleted) return []; // borrada: lo usado conserva su valor
+    if (!from.point) {
+      const value = variable.type === "number" ? variable.data.value : heightsOf(variable.data.points, ["orthometric"])?.reduce((sum, item, _, all) => sum + item / all.length, 0);
+      return Number.isFinite(value) && value !== from.value ? [{ key, name, variable, value }] : [];
+    }
+    const point = variable.data.points?.find(item => item.id === from.point);
+    if (!point) return [];
+    const z = "z" in from ? heightsOf([point], ["orthometric"])?.[0] ?? from.z : undefined;
+    return AXES.some(axis => point[axis] !== from[axis]) || z !== from.z ? [{ key, name, variable, point }] : [];
   });
 }
 
@@ -203,6 +273,7 @@ export function syncVariables() {
         variables: [...state.variables.filter(item => alive.has(item.id) && !changed.has(item.id)), ...changed.values()]
       };
       await writeCopy();
+      if (changed.size || gone) channel?.postMessage("changed"); // las demás ventanas; cada una avisa una vez y para
       if (changed.size || gone || before !== JSON.stringify([state.live, state.projects])) announce();
     } catch (error) {
       if (!isOffline(error)) console.warn(error);
@@ -215,7 +286,7 @@ export function syncVariables() {
   return syncing;
 }
 
-/** Un cambio en JARVIS. Espera a tener la copia al día y avisa a las demás ventanas. */
+/** Un cambio en JARVIS. Espera a tener la copia al día. */
 async function send(method, path, body) {
   let result;
   try {
@@ -226,7 +297,6 @@ async function send(method, path, body) {
   }
   await syncing;
   await syncVariables();
-  channel?.postMessage("changed");
   return result;
 }
 

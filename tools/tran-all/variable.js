@@ -1,6 +1,6 @@
 /* El resultado de TRAN-ALL como variable: con los valores que devolvió INEGI, no los redondeados de la tabla. */
 import { fingerprint, withIds } from "../../assets/js/core/variables.js";
-import { FRAME_NAMES, Z_TYPE_NAMES } from "./inegi.js";
+import { FRAME_NAMES, Z_TYPE_NAMES } from "../../assets/js/core/inegi.js";
 
 const EPOCHS = { nad27: null, itrf92: 1988, itrf2008: 2010 };
 

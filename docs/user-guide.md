@@ -61,6 +61,7 @@ La lee el chat de JARVIS para contestar qué hace cada herramienta y dónde est�
   Agrega el mínimo, el máximo y el desnivel del terreno alrededor, UTM, factor de escala, convergencia y claves de carta.
 - Consulta masiva: lo mismo para una lista pegada desde Excel; se copia o se descarga en CSV.
 - En una pantalla grande el visor queda siempre al lado de las otras pestañas: un clic en el mapa llena la coordenada y las consultas se marcan en él.
+- «Usar variable» consulta un punto o una lista guardados, también en NAD27 o UTM; «Guardar como variable» guarda los puntos con su elevación para Replanteo o Altimetría.
 - El geoide tiene un error estimado de unos 20 cm y pide la altura en ITRF2008 época 2010.0. Para nivelación hay que ligarse a un banco de nivel; la herramienta no hace ese ajuste.
 
 ## stakeout
@@ -72,13 +73,15 @@ La lee el chat de JARVIS para contestar qué hace cada herramienta y dónde est�
 - Un punto medido en campo se agrega con su ángulo y distancia.
 - «Hoja de campo» imprime el croquis y la tabla de una base, y «Todas las bases» las imprime juntas. Funciona sin internet y conserva el trabajo al recargar.
 - La tabla de radiación da ángulo, distancia, cinta y azimut de cada punto; sus coordenadas están en «Puntos» y en la hoja de campo.
-- «Usar variable» trae puntos de otras herramientas, todos o algunos; «Guardar como variable» guarda los del trabajo para usarlos en otra.
+- «Usar variable» trae puntos de otras herramientas, todos o algunos; «Guardar como variable» guarda los del trabajo para usarlos en otra. Si están en otro datum se transforman con INEGI. La altura media también puede venir de una variable.
+- Si cambia una variable que el trabajo usó, avisa; «Actualizar» trae el valor nuevo y «Dejar como está» conserva el anterior.
 - Solo trabaja en planta. No abre ni exporta DXF, no genera archivos para la estación y no guía al usuario caminando hacia el punto.
 
 ## altimetry
 
 - Triangula un levantamiento con elevaciones sin que los triángulos brinquen guarniciones u otros quiebres casi verticales.
 - «Abrir puntos» lee TXT, CSV o texto pegado con punto, este, norte y elevación; las columnas se pueden corregir. No necesita códigos de campo.
+- «Usar» trae puntos con elevación o una superficie guardada, y «Guardar» guarda los puntos o la superficie como variable. No acepta alturas elipsoidales. Avisa si cambia una variable que usó.
 - Reconoce solo los pares arriba/abajo (a 30 cm o menos, con 5 cm o más de desnivel). Se pueden separar o formar desde la ficha del punto.
 - «Línea»: clic en los puntos de arriba de cada guarnición, y la de abajo se hace sola. «Terminar» o Esc terminan la línea; clic en el primer punto la cierra.
 - Sugiere guarniciones con líneas punteadas, que no cambian la superficie. Al tocar una se elige «Aceptar» o «Descartar»; también están en «Datos». Puede fallar en cruces y retornos, y solo usa pares arriba/abajo.

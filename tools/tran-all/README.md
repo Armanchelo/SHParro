@@ -19,7 +19,7 @@ Las respuestas se registran en el reporte detallado. Z nunca se interpreta como 
 ## Estructura
 
 - `main.js`: interfaz (configuración, hoja de puntos, resultados).
-- `inegi.js`: rutas de transformación y llamadas a TRANINV y TRANITRF, incluida la lectura del ZIP.
+- `assets/js/core/inegi.js` (lo usan también las variables): rutas de transformación y llamadas a TRANINV y TRANITRF, incluida la lectura del ZIP.
 - `report.js`: reporte HTML imprimible.
 - Usa los componentes y el núcleo compartido de SHParro (`assets/`); ver `docs/design-guide.md`.
 

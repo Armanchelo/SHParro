@@ -1,9 +1,12 @@
 // Variables: qué sirve en cada campo, conversiones y que nada pierda precisión. Correr con: node --test tests/
 import test from "node:test";
 import assert from "node:assert/strict";
-import { describe, deviceName, fingerprint, fits, pointsFor, withIds } from "../assets/js/core/variables.js";
+import { changedSince, describe, deviceName, findTransformed, fingerprint, fits, pointsFor, withIds } from "../assets/js/core/variables.js";
 import { clearPoints, createJob, importPoints } from "../tools/stakeout/job.js";
 import { resultVariable } from "../tools/tran-all/variable.js";
+import { elevationVariable, heightsAt } from "../tools/cem-elevation/variable.js";
+import { addPoints, jobFrom } from "../tools/altimetry/survey.js";
+import { transformList } from "../assets/js/core/datum-change.js";
 
 const utm = (zone = 13, datum = "itrf2008") => ({ kind: "utm", zone, datum });
 const list = (system, points) => ({ id: "v", revision: 1, type: "points", name: "Lote", system, data: { points: withIds(points) } });
@@ -50,7 +53,7 @@ test("cada altura de TRAN-ALL dice su tipo; la que no se transformó no se hace 
 
 test("sin el mismo datum o con coordenadas locales no entra, y dice por qué", () => {
   const local = list({ kind: "local" }, [P]);
-  assert.match(fits(list(utm(13, "nad27"), [P]), need(utm())).reason, /NAD27.*ITRF2008/);
+  assert.match(fits(list(utm(13, "wgs84"), [P]), need(utm())).reason, /WGS84.*ITRF2008.*INEGI no publica/);
   assert.match(fits(local, need(utm())).reason, /locales/);
   assert.match(fits(list(utm(), [P]), need({ kind: "local" })).reason, /locales/);
   assert.match(fits(local, need(null, { local: false })).reason, /zona UTM/);
@@ -77,6 +80,83 @@ test("otra zona o latitud y longitud se convierten, lo dicen y regresan al mismo
   const [again] = pointsFor(geographic, empty.system);
   assert.ok(Math.hypot(again.n - P.n, again.e - 210000) < 1e-3);
   assert.equal(fits(geographic, need(null, { kind: undefined })).system.kind, "geographic");
+});
+
+test("otro datum se transforma con INEGI si hay ruta; si INEGI falla no entra nada", async t => {
+  const variable = list(utm(13, "nad27"), [{ ...P, heights: [{ value: 1500, type: "orthometric" }] }, { name: "V-2", n: 3170010, e: 400010, heights: [{ value: 9, type: "ellipsoidal" }] }]);
+  const fit = fits(variable, need(utm(13, "itrf92")));
+  assert.deepEqual(fit.transform, { from: "nad27", to: "itrf92" });
+  assert.match(fit.note, /INEGI/);
+  assert.deepEqual(fits(variable, need(null, { datums: ["itrf2008", "wgs84"] })).transform, { from: "nad27", to: "itrf2008" });
+  const step = { zone: 13, from: "nad27", to: "itrf92" };
+  let calls = 0;
+  t.mock.method(globalThis, "fetch", async (_, { body }) => {
+    const { x, y } = JSON.parse(body);
+    if (++calls === 99) throw new TypeError("network");
+    return new Response(JSON.stringify([{ proy: "utm", nad27: { x, y }, itrf92: { x: x - 50, y: y + 200 } }]));
+  });
+  const moved = await transformList(variable.data.points, step);
+  assert.deepEqual([moved[0].n, moved[0].e, moved[0].name], [P.n + 200, P.e - 50, "V-1"]);
+  assert.equal(moved[0].heights[0].type, "orthometric"); // la elevación no depende del datum horizontal
+  assert.equal(moved[1].heights[0].type, null); // una elipsoidal de NAD27 ya no vale en ITRF92
+  t.mock.method(globalThis, "fetch", async () => new Response("caído", { status: 503 }));
+  await assert.rejects(transformList(variable.data.points, step), /503|JSON/);
+  // La misma versión ya transformada se reutiliza; otra versión, no.
+  const linked = { ...list(utm(13, "itrf92"), moved), origin: { from: "v", revision: 1 } };
+  const wanted = { ...variable, data: { points: [variable.data.points[1]] } };
+  assert.deepEqual(findTransformed(wanted, { zone: 13, datum: "itrf92" }, [linked]).points, [linked.data.points[1]]);
+  assert.equal(findTransformed({ ...wanted, revision: 2 }, { zone: 13, datum: "itrf92" }, [linked]), null);
+  assert.equal(findTransformed(wanted, { zone: 12, datum: "itrf92" }, [linked]), null);
+});
+
+test("las alturas no se confunden: elipsoidal, elevación y sin tipo", () => {
+  const with_ = (...types) => list(utm(), types.map((type, i) => ({ ...P, name: `V-${i}`, heights: [{ value: 1400 + i * 10, type }] })));
+  const height = { types: ["number"], quantities: ["orthometric"] };
+  assert.deepEqual([fits(with_("orthometric", "orthometric"), height).value, fits(with_("orthometric", "orthometric"), height).note], [1405, "Es el promedio de 2 puntos."]);
+  assert.match(fits(with_("ellipsoidal"), height).reason, /no traen elevación/);
+  assert.ok(fits(with_(null), height).askHeight);
+  const survey = need(null, { heights: "orthometric" });
+  assert.ok(fits(with_("orthometric"), survey).ok);
+  assert.match(fits(with_("ellipsoidal"), survey).reason, /elipsoidal/);
+  assert.match(fits(list(utm(), [P]), survey).reason, /sin elevación/);
+  assert.ok(fits(with_(null), survey).askHeight);
+  assert.ok(!fits(with_(null), need()).askHeight); // Replanteo no usa Z: no pregunta
+});
+
+test("el CEM devuelve los puntos con sus coordenadas originales y cada altura con su origen", () => {
+  const heights = heightsAt({ elevation: 1400.5, n: -25, measured: 1376, resolution: 30 });
+  assert.deepEqual(heights.map(({ value, type }) => [value, type]), [[1401, "orthometric"], [1400.5, "orthometric"], [1376, "ellipsoidal"], [1375.5, "ellipsoidal"]]);
+  assert.deepEqual(heightsAt({ elevation: null, n: -25, measured: null, resolution: 30 }), []);
+  const source = { point: { ...P, id: "V-1", from: { variable: "v" } }, system: utm() };
+  const kept = elevationVariable([{ name: "V-1", lat: 28, lon: -106, heights, source }], 30);
+  assert.deepEqual([kept.system, kept.data.points[0].n, kept.data.points[0].from], [utm(), P.n, undefined]);
+  const mixed = elevationVariable([{ name: "V-1", lat: 28, lon: -106, heights, source }, { name: "F", lat: 28, lon: -106, heights, source: null }], 30);
+  assert.deepEqual([mixed.system.kind, mixed.data.points[0].lat], ["geographic", 28]);
+  assert.equal(elevationVariable([{ name: "x", heights: [] }], 30), null);
+});
+
+test("avisa si la variable cambió, y no si se borró o se dejó así", () => {
+  const variable = list(utm(), [{ ...P, heights: [{ value: 1400, type: "orthometric" }] }]);
+  const [point] = pointsFor(variable, utm());
+  const used = [{ key: 1, name: "V-1", from: point.from }];
+  assert.equal(changedSince(used, () => variable).length, 0);
+  const moved = list(utm(), [{ ...P, n: P.n + 1 }]);
+  assert.equal(changedSince(used, () => moved)[0].point.n, P.n + 1);
+  assert.equal(changedSince(used, () => ({ ...moved, deleted: "2027" })).length, 0);
+  assert.equal(changedSince(used, () => null).length, 0);
+  // Altimetría también sigue la elevación; una altura suelta, su valor.
+  assert.equal(changedSince([{ key: 1, from: { ...point.from, z: 1400 } }], () => variable).length, 0);
+  assert.equal(changedSince([{ key: 1, from: { ...point.from, z: 1399 } }], () => variable).length, 1);
+  assert.equal(changedSince([{ key: "h", from: { variable: "v", value: 1432.5 } }], () => ({ type: "number", data: { value: 1433.1 } }))[0].value, 1433.1);
+});
+
+test("agregar puntos a Altimetría no reutiliza ids ni toca los pares que ya había", () => {
+  const at = (id, e, z) => ({ id, name: `${id}`, e, n: 0, z });
+  const job = jobFrom([at(1, 0, 10), at(2, 0.1, 10.2), at(3, 50, 9)]);
+  job.pairs = []; // la persona lo deshizo
+  addPoints(job, [at(1, 0.05, 10.5), at(2, 80, 9), at(3, 80.1, 9.2)]);
+  assert.deepEqual(job.points.map(({ id }) => id), [1, 2, 3, 4, 5, 6]);
+  assert.deepEqual(job.pairs, [[6, 5]]);
 });
 
 test("ids estables con nombres repetidos, huella y textos", () => {

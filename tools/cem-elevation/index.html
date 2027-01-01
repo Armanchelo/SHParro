@@ -100,9 +100,11 @@
         <button class="sp-btn sp-btn--primary" type="submit" id="queryPoint">
           <svg class="sp-icon" aria-hidden="true"><use href="../../assets/icons.svg#i-mountain"/></svg>Consultar elevación
         </button>
+        <button class="sp-btn" id="usePoint" type="button" title="Usar un punto o una altura GNSS guardados" hidden><svg class="sp-icon" aria-hidden="true"><use href="../../assets/icons.svg#i-variable"/></svg>Usar variable</button>
       </form>
       <div class="sp-status" id="pointStatus" role="status" aria-live="polite"></div>
       <div class="sp-result" id="pointResult" hidden></div>
+      <div class="sp-cluster"><button class="sp-btn sp-btn--sm" id="savePoint" type="button" hidden><svg class="sp-icon" aria-hidden="true"><use href="../../assets/icons.svg#i-save"/></svg>Guardar como variable</button></div>
       <div class="sp-notice">
         <svg class="sp-icon" aria-hidden="true"><use href="../../assets/icons.svg#i-info"/></svg>
         <div class="sp-notice__body"><span>Elevación = altura elipsoidal − N. La altura GNSS debe estar en ITRF2008 época 2010.0. N sale del geoide <a href="https://doi.org/10.5880/isg.2010.001" target="_blank" rel="noopener">GGM10 de INEGI</a> (Avalos Naranjo, 2010; CC BY 4.0), con error estimado de 20 cm: para nivelación, liga a un banco de nivel.</span></div>
@@ -121,6 +123,7 @@
               <option value="15">15 m</option><option value="30">30 m</option><option value="60">60 m</option><option value="90">90 m</option><option value="120">120 m</option>
             </select>
           </label>
+          <button class="sp-btn sp-btn--sm" id="useBatch" type="button" title="Usar puntos guardados" hidden><svg class="sp-icon" aria-hidden="true"><use href="../../assets/icons.svg#i-variable"/></svg>Usar variable</button>
           <button class="sp-btn sp-btn--sm sp-btn--ghost" id="clearBatch" type="button">
             <svg class="sp-icon" aria-hidden="true"><use href="../../assets/icons.svg#i-eraser"/></svg>Limpiar
           </button>
@@ -136,6 +139,7 @@
           <button class="sp-btn sp-btn--sm" id="downloadCsv" type="button" disabled>
             <svg class="sp-icon" aria-hidden="true"><use href="../../assets/icons.svg#i-download"/></svg>CSV
           </button>
+          <button class="sp-btn sp-btn--sm" id="saveBatch" type="button" hidden><svg class="sp-icon" aria-hidden="true"><use href="../../assets/icons.svg#i-save"/></svg>Guardar como variable</button>
           <button class="sp-btn sp-btn--primary" id="queryBatch" type="button">
             <svg class="sp-icon" aria-hidden="true"><use href="../../assets/icons.svg#i-play"/></svg>Consultar hoja
           </button>

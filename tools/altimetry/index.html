@@ -41,6 +41,8 @@
           </div>
           <div class="alt-float alt-files">
             <button class="sp-btn sp-btn--ghost" type="button" data-open aria-label="Abrir puntos" title="Abrir puntos"><svg class="sp-icon" aria-hidden="true"><use href="../../assets/icons.svg#i-upload"/></svg><span>Abrir</span></button>
+            <button class="sp-btn sp-btn--ghost" id="useVariable" type="button" aria-label="Usar variable" title="Usar variable" hidden><svg class="sp-icon" aria-hidden="true"><use href="../../assets/icons.svg#i-variable"/></svg><span>Usar</span></button>
+            <button class="sp-btn sp-btn--ghost" id="saveVariable" type="button" aria-label="Guardar como variable" title="Guardar como variable" hidden><svg class="sp-icon" aria-hidden="true"><use href="../../assets/icons.svg#i-save"/></svg><span>Guardar</span></button>
             <button class="sp-btn sp-btn--ghost" id="exportDxf" type="button" aria-label="Descargar DXF" title="Descargar DXF" disabled><svg class="sp-icon" aria-hidden="true"><use href="../../assets/icons.svg#i-download"/></svg><span>DXF</span></button>
             <button class="sp-btn sp-btn--ghost" id="togglePanel" type="button" aria-label="Datos" title="Líneas, curvas, orilla y puntos" aria-controls="panel" aria-expanded="false"><svg class="sp-icon" aria-hidden="true"><use href="../../assets/icons.svg#i-sidebar"/></svg><span>Datos</span></button>
           </div>
@@ -50,6 +52,7 @@
           <button class="sp-btn sp-btn--sm sp-btn--primary" id="finish" type="button" hidden>Terminar</button>
         </div>
         <div class="alt-alerts" id="alerts" role="status"></div>
+        <div class="alt-changes sp-stack" id="variableNotices" role="status"></div>
         <div class="alt-float alt-selection" id="selection" role="region" aria-label="Selección" hidden></div>
       </div>
 

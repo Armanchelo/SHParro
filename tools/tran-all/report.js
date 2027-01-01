@@ -2,7 +2,7 @@
  * Printable HTML report of a TRAN-ALL run, opened in a new tab.
  */
 import { escapeHtml } from "../../assets/js/core/dom.js";
-import { FRAME_NAMES, Z_TYPE_NAMES } from "./inegi.js";
+import { FRAME_NAMES, Z_TYPE_NAMES } from "../../assets/js/core/inegi.js";
 
 const STYLE = `
   :root{color-scheme:light}

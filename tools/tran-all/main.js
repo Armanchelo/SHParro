@@ -1,6 +1,6 @@
 /*
  * TRAN-ALL interface: configuration, editable point sheet, transformation run and results.
- * Service logic lives in inegi.js; the printable report in report.js.
+ * Service logic lives in core/inegi.js; the printable report in report.js.
  */
 import { $, $$, html, render } from "../../assets/js/core/dom.js";
 import { icon } from "../../assets/js/core/icons.js";
@@ -10,7 +10,7 @@ import { copyText, toTsv } from "../../assets/js/core/io.js";
 import { createSheet } from "../../assets/js/core/sheet.js";
 import { ELLIPSOIDS, utmToGeographic } from "../../assets/js/core/geodesy.js";
 import { createPointsMap } from "../../assets/js/core/points-map.js";
-import { FRAME_NAMES, routeFor, transformPoints } from "./inegi.js";
+import { FRAME_NAMES, routeFor, transformPoints } from "../../assets/js/core/inegi.js";
 import { openReport } from "./report.js";
 import { resultVariable } from "./variable.js";
 import { recordResult } from "../../assets/js/core/variables.js";

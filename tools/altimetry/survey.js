@@ -91,10 +91,18 @@ export function findOutliers(points) {
   }).map(({ id }) => id).sort((a, b) => a - b);
 }
 
-export const createJob = () => ({ version: 1, name: "", points: [], pairs: [], excluded: [], reviewed: [], lines: [], dismissed: [], boundary: [], maxSide: null, interval: 0.25, zone: null });
+export const createJob = () => ({ version: 1, name: "", points: [], pairs: [], excluded: [], reviewed: [], lines: [], dismissed: [], boundary: [], maxSide: null, interval: 0.25, zone: null, system: null });
 
 /** Trabajo nuevo con estos puntos y sus pares reconocidos. */
 export const jobFrom = (points, name = "") => ({ ...createJob(), name, points, pairs: findPairs(points) });
+
+/** Agrega puntos con ids nuevos. Solo busca pares entre ellos: los que ya había no se tocan. */
+export function addPoints(job, points) {
+  const last = Math.max(0, ...job.points.map(({ id }) => id));
+  const added = points.map((point, index) => ({ ...point, id: last + index + 1 }));
+  job.points = [...job.points, ...added];
+  job.pairs = [...job.pairs, ...findPairs(added)];
+}
 
 /** El punto por donde pasa una línea: el de arriba si es parte de un par. */
 export function topOf(job, id) {

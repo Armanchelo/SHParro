@@ -154,7 +154,8 @@ Lo que sólo usa una herramienta (controles del mapa, miniaturas de PDF) vive en
 | `basemaps.js` | Mapas base compartidos. |
 | `map-sheets.js`, `sheet-grid.js`, `map-sheet-cache.js` | Claves de cartas INEGI, su cuadrícula en el mapa y las ya descargadas. |
 | `variables.js` | Variables: qué sirve en cada campo (`fits`), conversiones (`pointsFor`), y guardado en JARVIS con copia en el equipo. |
-| `variables-ui.js` | `variableInput()` (botón que usa una variable en un campo), `saveButton()` y la lista que comparten con el panel. |
+| `inegi.js`, `datum-change.js` | TRANINV y TRANITRF de INEGI, y el cambio de datum de una lista completa (`transformList`). |
+| `variables-ui.js` | `variableInput()` (botón que usa una variable en un campo), `saveButton()`, `watchVariables()` (aviso de «cambió») y la lista que comparten con el panel. |
 | `hub.js` | Llamadas a la API de JARVIS y aviso de si está disponible. |
 
 Reglas:

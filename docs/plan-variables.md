@@ -76,11 +76,7 @@ Hecha el 1 de enero de 2027. Formato en [project-format.md](project-format.md). 
 
 ## Fase 2: elevaciones y datum
 
-- CEM puntual y masivo → altura media de Replanteo y puntos de Altimetría. Cada altura lleva su tipo y de dónde salió.
-- Cambio de datum al usar una variable, con avance, tipo de Z y reintento.
-- Aviso de «cambió» en Replanteo y Altimetría, con su botón.
-
-**Lista cuando:** puntos NAD27 entran a un trabajo ITRF2008 con las mismas coordenadas que da TRAN-ALL; con INEGI caído no entra nada; y una altura elipsoidal no se ofrece donde se pide elevación.
+Hecha el 1 de enero de 2027. Comprobado en el navegador con INEGI de verdad y puntos inventados: una lista en NAD27 entra a ITRF2008 con las mismas coordenadas que da TRAN-ALL; con INEGI bloqueado no entra nada y «Reintentar» la mete; una altura elipsoidal queda en gris en Altimetría; y «cambió» se actualiza, se deja como está y se deshace. Una lista con elevaciones también sirve como altura media: entra su promedio. Altimetría guarda los puntos o la superficie (puntos, quiebres y orilla, no la malla).
 
 ## Fase 3: ArMAPS
 

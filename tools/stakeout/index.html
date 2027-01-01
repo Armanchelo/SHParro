@@ -42,6 +42,7 @@
         </div>
       </div>
       <div id="jobWarnings" role="status"></div>
+      <div class="sp-stack" id="variableNotices" role="status"></div>
     </section>
 
     <div class="rep-work sp-fill">
@@ -142,6 +143,7 @@
               <label class="sp-field">Altura aproximada de la obra (m)<input class="sp-input sp-input--mono" id="height" inputmode="decimal" autocomplete="off"></label>
               <button class="sp-btn" id="demHeight" type="button" title="Altura media de los puntos según el CEM de INEGI. Necesita internet.">Tomar del CEM</button>
             </div>
+            <button class="sp-btn sp-btn--sm" id="useHeight" type="button" title="Usar una elevación guardada, o el promedio de una lista" hidden><svg class="sp-icon" aria-hidden="true"><use href="../../assets/icons.svg#i-variable"/></svg>Usar variable</button>
             <label class="rep-check"><input type="checkbox" role="switch" id="correct" aria-describedby="correctHint"><span>Corregir a terreno</span></label>
             <p class="sp-muted" id="correctHint" role="status"></p>
             <div class="sp-stack" id="factors"></div>
