@@ -4,7 +4,8 @@ import { formatNumber } from "../../assets/js/core/format.js";
 import { notice } from "../../assets/js/core/ui.js";
 import { decodeText, splitTable } from "../../assets/js/core/io.js";
 import { readCivilcadReport } from "./civilcad.js";
-import { DATUMS, systemLabel } from "./job.js";
+import { DATUMS } from "../../assets/js/core/geodesy.js";
+import { systemLabel } from "./job.js";
 import { checkPoints, guessColumns, readPoints, warningTexts } from "./points.js";
 import { formatAngle } from "./radiation.js";
 

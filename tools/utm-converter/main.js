@@ -14,6 +14,8 @@ import {
 import { loadGeoid } from "../../assets/js/core/geoid.js";
 import { pointFacts, sheetKeys } from "../../assets/js/core/point-info.js";
 import { createPointsMap } from "../../assets/js/core/points-map.js";
+import { recordResult, withIds } from "../../assets/js/core/variables.js";
+import { saveButton, variableInput } from "../../assets/js/core/variables-ui.js";
 
 const PRECISION = 6;
 const DATUMS = {
@@ -132,6 +134,7 @@ $("#singleForm").addEventListener("submit", event => {
       : [$("#latitude").value, $("#longitude").value];
     single = convert(a, b);
     renderPoint(single);
+    recordResult(variableOf([["Coordenada", single]]));
     renderDatum();
     showMap();
     setStatus(status, "");
@@ -218,7 +221,11 @@ function batchTable() {
   return [header, ...rows];
 }
 
-$("#convertBatch").addEventListener("click", convertBatch);
+$("#convertBatch").addEventListener("click", () => {
+  convertBatch();
+  const draft = batchVariable();
+  if (draft) recordResult(draft);
+});
 $("#swapColumns").addEventListener("click", () => sheet.swap("a", "b"));
 $("#clearSheet").addEventListener("click", () => {
   sheet.clear();
@@ -228,6 +235,73 @@ $("#copyResults").addEventListener("click", async event => {
   if (await copyText(toTsv(batchTable()))) flashLabel(event.currentTarget, "Copiado");
 });
 $("#downloadCsv").addEventListener("click", () => downloadCsv(batchTable(), "coordenadas_convertidas.csv"));
+
+/* ---------- Variables ---------- */
+
+/** UTM si todo quedó en una zona del norte; si no, latitud y longitud, que sirven para cualquier zona. */
+function variableOf(entries) {
+  const zones = new Set(entries.map(([, { zone, south }]) => `${zone}${south ? "S" : "N"}`));
+  const utm = mode === "geographic-utm" && zones.size === 1 && !entries[0][1].south;
+  const sourceDatum = $("#sourceDatum").value;
+  return {
+    type: "points",
+    name: entries.length === 1 ? "Punto convertido" : "Puntos convertidos",
+    system: utm ? { kind: "utm", zone: entries[0][1].zone, datum: sourceDatum, epoch: null } : { kind: "geographic", datum: sourceDatum, epoch: null },
+    data: {
+      points: withIds(entries.map(([name, { latitude, longitude, easting, northing, zone }]) => {
+        const { k, convergence } = gridFactors(latitude, longitude, zone, datum());
+        return { name, ...(utm ? { n: northing, e: easting } : { lat: latitude, lon: longitude }), scale: k, convergence, source: { method: "calculated" } };
+      }))
+    },
+    origin: { tool: "utm-converter", params: { conversión: mode === "geographic-utm" ? "Geográficas → UTM" : "UTM → Geográficas", datum: datum().name } }
+  };
+}
+
+/** El nombre que traía el punto vale mientras no cambien sus coordenadas. */
+const rowName = ({ row, index }) => (row.from && row.from.a === row.a && row.from.b === row.b ? row.from.name : `Fila ${index + 1}`);
+const batchVariable = () => {
+  const entries = mapped().map(entry => [rowName(entry), entry.row.result]);
+  return batchDone && entries.length ? variableOf(entries) : null;
+};
+saveButton($("#saveVariable"), batchVariable);
+
+variableInput({
+  button: $("#useVariable"),
+  need() {
+    const filled = sheet.getFilledRows().length > 0;
+    const current = { datum: $("#sourceDatum").value, ...(mode === "utm-geographic" ? { kind: "utm", zone: Number($("#zone").value) } : { kind: "geographic" }) };
+    return { types: ["points"], system: filled ? current : null, zones: [11, 12, 13, 14, 15, 16], local: false };
+  },
+  hasData: () => sheet.getFilledRows().length > 0,
+  apply({ variable, points, system, replace }) {
+    const read = () => ({ mode, rows: structuredClone(sheet.getRows().map(({ a, b, from }) => ({ a, b, from }))), fields: ["zone", "hemisphere", "sourceDatum", "geoFormat"].map(id => [id, $(`#${id}`).value]) });
+    const restore = state => {
+      if (state.mode !== mode) setMode(state.mode);
+      state.fields.forEach(([id, value]) => { $(`#${id}`).value = value; });
+      clearBatch();
+      setBatchOutputs(false);
+      hidePoint();
+      single = null;
+      sheet.setRows(state.rows);
+      setStatus($("#batchStatus"), "");
+      renderDatum();
+      showMap();
+    };
+    const before = read();
+    const filled = sheet.getFilledRows().map(({ row }) => row);
+    const kept = replace ? [] : filled.map(({ a, b, from }) => ({ a, b, from }));
+    const utm = system.kind === "utm";
+    const rows = points.map(point => {
+      const [a, b] = (utm ? [point.e, point.n] : [point.lat, point.lon]).map(String);
+      return { a, b, from: { a, b, name: point.name } };
+    });
+    restore({
+      mode: utm ? "utm-geographic" : "geographic-utm", rows: [...kept, ...rows],
+      fields: [["sourceDatum", system.datum], ...(utm ? [["zone", String(system.zone)], ["hemisphere", "N"]] : kept.length ? [] : [["zone", "auto"], ["geoFormat", "dd"]])]
+    });
+    return { message: `${rows.length === 1 ? "Entró 1 punto" : `Entraron ${rows.length} puntos`} de «${variable.name}». Toca «Convertir hoja».`, undo: () => restore(before) };
+  }
+});
 
 /* ---------- Map ---------- */
 

@@ -120,7 +120,9 @@ Ejemplos vivos en [components.html](components.html).
 | Plano de puntos | `createPlan()` de `core/plan.js`; `.sp-plan-layout`, `.sp-plan` con `__bar`, `__tools`, `__view`, `__canvas`, `__empty`, `__status` | SVG con acercar, mover y pegar el cursor (Replanteo; Altimetría usa solo `__canvas` y `__empty`). |
 | Plano a ventana completa | `.alt-shell` de `tools/altimetry/altimetry.css` | Para herramientas donde el dibujo es lo principal. El plano llena la ventana y los controles flotan en zonas fijas: herramientas arriba, vista abajo a la derecha, escala y norte abajo a la izquierda. Lo ocasional va en un panel acoplado que se abre y cierra (derecha; media pantalla abajo en teléfono) y nunca tapa el plano. Dentro de un marco flotante (`.alt-float`), lo activo se marca con relleno y sin borde, como las pestañas. Los mensajes breves salen a la izquierda de los botones de vista. Lo que impide seguir se avisa sobre el plano aunque el panel esté cerrado. |
 | Diálogo | `confirmDialog()`, `promptDialog()` | `<dialog>` nativo con foco atrapado y `Escape`. |
-| Aviso temporal | `toast()` | Confirmaciones breves; los errores también se anuncian. No lo uses para algo que el usuario deba leer con calma. |
+| Diálogo propio | `openDialog()`, `.sp-dialog--wide` | Cuando hace falta elegir o llenar más de un campo. |
+| Variable | `.sp-var`, `.sp-vars` | Renglón de una variable. Si no sirve ahí va en gris, con el motivo debajo. |
+| Aviso temporal | `toast()` | Confirmaciones breves, con una acción si se puede deshacer; los errores también se anuncian. No lo uses para algo que el usuario deba leer con calma. |
 
 Para crear un componente nuevo:
 
@@ -151,6 +153,8 @@ Lo que sólo usa una herramienta (controles del mapa, miniaturas de PDF) vive en
 | `alignment.js` | Distancias, áreas, cadenamientos y datos de un perfil. |
 | `basemaps.js` | Mapas base compartidos. |
 | `map-sheets.js`, `sheet-grid.js`, `map-sheet-cache.js` | Claves de cartas INEGI, su cuadrícula en el mapa y las ya descargadas. |
+| `variables.js` | Variables: qué sirve en cada campo (`fits`), conversiones (`pointsFor`), y guardado en JARVIS con copia en el equipo. |
+| `variables-ui.js` | `variableInput()` (botón que usa una variable en un campo), `saveButton()` y la lista que comparten con el panel. |
 | `hub.js` | Llamadas a la API de JARVIS y aviso de si está disponible. |
 
 Reglas:

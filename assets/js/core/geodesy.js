@@ -9,6 +9,15 @@ export const ELLIPSOIDS = {
   clarke1866: { name: "Clarke 1866", a: 6378206.4, f: 1 / 294.978698214 }
 };
 
+/** Datums que manejan las herramientas, con el elipsoide que usan sus coordenadas. */
+export const DATUMS = {
+  itrf2008: { name: "ITRF2008", ellipsoid: ELLIPSOIDS.grs80 },
+  itrf2014: { name: "ITRF2014", ellipsoid: ELLIPSOIDS.grs80 },
+  itrf92: { name: "ITRF92", ellipsoid: ELLIPSOIDS.grs80 },
+  wgs84: { name: "WGS84", ellipsoid: ELLIPSOIDS.wgs84 },
+  nad27: { name: "NAD27", ellipsoid: ELLIPSOIDS.clarke1866 }
+};
+
 const K0 = 0.9996;
 const FALSE_EASTING = 500000;
 const FALSE_NORTHING_SOUTH = 10000000;

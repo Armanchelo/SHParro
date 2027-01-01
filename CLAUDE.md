@@ -8,7 +8,7 @@ SHParro es el motor: los cálculos, mapas y dibujos de topografía se hacen aqu�
 
 - `docs/design-guide.md`: tokens, componentes y la sección "Gráficas". Cualquier interfaz nueva la sigue.
 - `docs/plan-*.md`: planes en curso o terminados, con el detalle de cada cambio grande.
-- Código compartido en `assets/js/core/`: `dom.js` (`html```, `render`, `on`), `format.js`, `io.js` (CSV/descargas), `geodesy.js`, `dem.js`, `bil.js`, `alignment.js`, `zip.js`, `kml.js`, `map-sheets.js`, `sheet-grid.js`, `map-sheet-cache.js`, `geoid.js`, `sheet.js` (`createSheet()`), `basemaps.js` (mapas base por teselas), `plan.js` (plano de puntos interactivo: Replanteo y Altimetría), `point-info.js` (datos de una posición), `points-map.js` (mapa de puntos, solo en pantallas anchas), `ui.js`, `icons.js`. Revísalo antes de escribir un helper nuevo.
+- Código compartido en `assets/js/core/`: `dom.js` (`html```, `render`, `on`), `format.js`, `io.js` (CSV/descargas), `geodesy.js`, `dem.js`, `bil.js`, `alignment.js`, `zip.js`, `kml.js`, `map-sheets.js`, `sheet-grid.js`, `map-sheet-cache.js`, `geoid.js`, `sheet.js` (`createSheet()`), `basemaps.js` (mapas base por teselas), `plan.js` (plano de puntos interactivo: Replanteo y Altimetría), `point-info.js` (datos de una posición), `points-map.js` (mapa de puntos, solo en pantallas anchas), `ui.js`, `icons.js`, `variables.js` y `variables-ui.js`. Revísalo antes de escribir un helper nuevo.
 
 ## Proyecto
 
@@ -29,6 +29,12 @@ SHParro es el motor: los cálculos, mapas y dibujos de topografía se hacen aqu�
 - Preferencias en `localStorage`: `shparro.sidebar`, `shparro.recentTools`.
 - En el iframe, las herramientas ocultan su encabezado y usan el mismo espaciado superior.
 
+## Variables
+
+- Resultados de una herramienta que se usan en otra. Formato: `docs/project-format.md`; decisiones: `docs/plan-variables.md`. Viven en JARVIS (`/api/variables`), con copia en IndexedDB `shparro-variables`.
+- `core/variables.js` decide qué sirve en cada campo; la herramienta solo declara qué recibe (`variableInput`) y qué da (`saveButton`, `recordResult`). El panel (`assets/js/variables-panel.js`) le pregunta a la herramienta abierta por `window.shparroVariables`.
+- Guarda valores completos, nunca los redondeados de la pantalla, y cada altura con su tipo.
+
 ## Sin conexión
 
 - `sw.js` (lo registra `boot.js`) guarda en el dispositivo la shell, `assets/` y las herramientas con `offline: true`. Pide primero a la red; si el servidor no contesta en 3 s, usa la copia. Cuando un archivo cambió en el servidor, renueva la copia completa.
@@ -40,7 +46,7 @@ SHParro es el motor: los cálculos, mapas y dibujos de topografía se hacen aqu�
 
 | ID | Módulos | Notas |
 |---|---|---|
-| `tran-all` | `main.js` (vista), `inegi.js` (TRANINV, TRANITRF, ZIP), `report.js` | Formatos verificados de INEGI en `tools/tran-all/README.md`. |
+| `tran-all` | `main.js` (vista), `inegi.js` (TRANINV, TRANITRF, ZIP), `report.js`, `variable.js` | Formatos verificados de INEGI en `tools/tran-all/README.md`. |
 | `utm-converter` | `main.js` | Elipsoide según datum: WGS84, Clarke 1866 (NAD27) o GRS80 (ITRF). La zona puede calcularse sola en geográficas → UTM. En móvil, individual y hoja van en pestañas y la ficha del datum se pliega. |
 | `gnss-sky` | `main.js`, `orbits.js` (SGP4, DOP), `forecast-worker.js`, `globe.js`, `charts.js`, `systems.js`, `vendor/` (globe.gl, satellite.js) | Cielo GNSS. Usa la ubicación del dispositivo (respaldo: Chihuahua). Siempre oscura, estilo visionOS. Datos por `/api/espacio/...`; fuera de JARVIS usa CelesTrak y NOAA directo, sin avisos ni PRN de Galileo y GLONASS. |
 | `armaps` | `main.js`, `layers.js`, `rgna.js`, `station-panel.js`, `rgna-snapshot.json`, `grid.js` (cuadrículas de cartas), `files.js`, `draw.js`, `measure.js`, `profile.js`, `profile-chart.js`, `terrain.js` | Ver abajo. |

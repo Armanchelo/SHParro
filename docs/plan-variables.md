@@ -72,13 +72,7 @@ Son las del formato de `plan-projects.md`. Las que más pesan aquí:
 
 ## Fase 1: guardado y panel
 
-- **JARVIS:** tabla `variables` con el formato de elemento (`id`, `project`, `type`, `schema`, `name`, `revision`, `system`, `geometry`, `data`) y su origen, equipo, vencimiento y fecha de borrado. Rutas en `/api/variables`. Las versiones anteriores se conservan.
-- **SHParro:** `core/variables.js` lee, guarda, conserva la copia y decide qué sirve para cada campo. Las herramientas solo declaran qué dan y qué reciben.
-- **Panel** en la shell, igual en todas: Recientes, Guardadas del proyecto y Generales, con buscador y Papelera.
-- **Primer pase completo:** TRAN-ALL y UTM → Replanteo, y de vuelta.
-- La especificación queda en `docs/project-format.md`, que Proyectos usará después.
-
-**Lista cuando:** 40 puntos salen de TRAN-ALL y entran a Replanteo idénticos al milímetro, eligiendo solo algunos; aparecen en otro navegador; sin JARVIS se pueden usar pero no cambiar; y deshacer deja el trabajo como estaba.
+Hecha el 1 de enero de 2027. Formato en [project-format.md](project-format.md). Comprobado con INEGI de verdad y puntos inventados: 40 puntos de TRAN-ALL entran a Replanteo idénticos, eligiendo solo algunos; se ven en otro navegador; sin JARVIS se usan pero no se cambian; y deshacer deja el trabajo como estaba. El factor de escala y la convergencia van dentro de cada punto convertido, no como variables aparte.
 
 ## Fase 2: elevaciones y datum
 

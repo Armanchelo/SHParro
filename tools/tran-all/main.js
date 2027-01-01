@@ -12,6 +12,9 @@ import { ELLIPSOIDS, utmToGeographic } from "../../assets/js/core/geodesy.js";
 import { createPointsMap } from "../../assets/js/core/points-map.js";
 import { FRAME_NAMES, routeFor, transformPoints } from "./inegi.js";
 import { openReport } from "./report.js";
+import { resultVariable } from "./variable.js";
+import { recordResult } from "../../assets/js/core/variables.js";
+import { saveButton, variableInput } from "../../assets/js/core/variables-ui.js";
 
 const FIELDS = { sourceFrame: "source_frame", targetFrame: "target_frame", zone: "zone", zType: "z_type" };
 const STATUS = {
@@ -217,6 +220,8 @@ async function runTransformation() {
       onProgress: text => setStatus($("#progress"), text, "busy")
     });
     renderResults(points, report, messages, config);
+    const draft = resultVariable(report);
+    if (draft) recordResult(draft);
   } finally {
     busy = false;
     setBusy($("#transform"), false);
@@ -238,6 +243,42 @@ function generateReport() {
     toast("El navegador bloqueó la pestaña del reporte. Permite las ventanas emergentes para este sitio.", { tone: "danger" });
   }
 }
+
+/* ---------- Variables ---------- */
+
+saveButton($("#saveVariable"), () => lastRun && resultVariable(lastRun.report));
+
+variableInput({
+  button: $("#useVariable"),
+  need() {
+    const { source_frame: datum, zone } = configuration();
+    const started = sheet.getRows().length && datum && zone;
+    return { types: ["points"], system: started ? { kind: "utm", zone, datum } : null, kind: "utm", zones: [11, 12, 13, 14, 15, 16], datums: Object.keys(FRAMES), local: false };
+  },
+  hasData: () => sheet.getRows().length > 0,
+  apply({ points, system, replace }) {
+    const before = { rows: structuredClone(sheet.getRows()), fields: Object.keys(FIELDS).map(id => [id, $(`#${id}`).value]) };
+    const restore = ({ rows, fields }) => {
+      fields.forEach(([id, value]) => { $(`#${id}`).value = value; });
+      sheet.setRows(rows);
+      renderRouteNotice();
+      updateInterface();
+    };
+    const kept = replace ? [] : before.rows;
+    const types = new Set(points.map(point => point.heights?.[0]?.type ?? null));
+    const zType = types.size === 1 && !types.has(null) ? [...types][0] : null;
+    const rows = points.map(({ name, n, e, heights }) => ({ id: name, easting: String(e), northing: String(n), z: heights?.length ? String(heights[0].value) : "" }));
+    restore({
+      rows: [...kept, ...rows],
+      fields: [["sourceFrame", system.datum], ["zone", String(system.zone)], ...(kept.length ? [] : [["zType", zType ?? ""]])]
+    });
+    const missing = rows.filter(row => !row.z).length;
+    return {
+      message: `${rows.length === 1 ? "Entró 1 punto" : `Entraron ${rows.length} puntos`}.${missing ? ` ${missing === rows.length ? "No traen" : `${missing} no traen`} Z: escríbela antes de transformar.` : ""}`,
+      undo: () => restore(before)
+    };
+  }
+});
 
 /* ---------- Events ---------- */
 

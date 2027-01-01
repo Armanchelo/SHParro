@@ -19,17 +19,19 @@ function toastRegion() {
   return region;
 }
 
-/** toast("Guardado", { tone: "success" }). Tones: info, success, danger. */
-export function toast(message, { tone = "info", timeout = 3600 } = {}) {
+/** toast("Guardado", { tone: "success", action: { label: "Deshacer", run } }). Tones: info, success, danger. */
+export function toast(message, { tone = "info", timeout = 3600, action } = {}) {
   const element = document.createElement("div");
   element.className = `sp-toast${tone === "danger" ? " sp-toast--danger" : ""}`;
   element.setAttribute("role", tone === "danger" ? "alert" : "status");
-  render(element, html`${icon(TONE_ICONS[tone] || "info")}<span>${message}</span>`);
+  render(element, html`${icon(TONE_ICONS[tone] || "info")}<span>${message}</span>${action ? html`<button class="sp-toast__action" type="button">${action.label}</button>` : ""}`);
   toastRegion().append(element);
-  window.setTimeout(() => {
+  const leave = () => {
     element.classList.add("is-leaving");
     window.setTimeout(() => element.remove(), 220);
-  }, timeout);
+  };
+  element.querySelector("button")?.addEventListener("click", () => { leave(); action.run(); });
+  window.setTimeout(leave, timeout);
 }
 
 /* ---------- Inline status ---------- */
@@ -83,9 +85,10 @@ export function flashLabel(button, label, duration = 1600) {
 
 /* ---------- Dialogs ---------- */
 
-function openDialog(content, { onReady } = {}) {
+/** Diálogo con contenido propio. Resuelve con el `value` del botón que lo cerró. */
+export function openDialog(content, { onReady, className = "" } = {}) {
   const dialog = document.createElement("dialog");
-  dialog.className = "sp-dialog";
+  dialog.className = `sp-dialog ${className}`;
   render(dialog, content);
   document.body.append(dialog);
   return new Promise(resolve => {

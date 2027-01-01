@@ -2,6 +2,8 @@
 
 La lee el chat de JARVIS para contestar qué hace cada herramienta y dónde está cada cosa. Una sección por herramienta, con el `id` de `tools.json` como título. Escribe solo lo que ya funciona, con los nombres que se ven en pantalla.
 
+**Variables:** resultados que se guardan en una herramienta para usarlos en otra. El botón «Variables», arriba a la derecha, abre el panel con las Recientes (duran 7 días), las del proyecto activo, las Generales y la Papelera. Ahí se ven sus valores y de dónde salieron, se corrigen, se renombran y se mandan a la herramienta abierta. Se ven en todos los equipos; sin JARVIS solo se puede usar la última copia.
+
 ## tran-all
 
 - Transforma coordenadas UTM entre NAD27, ITRF92 e ITRF2008 con los servicios oficiales de INEGI (TRANINV y TRANITRF). Zonas UTM 11 a 16. Necesita internet.
@@ -10,6 +12,7 @@ La lee el chat de JARVIS para contestar qué hace cada herramienta y dónde est�
 - Los resultados se copian para Excel o salen en un reporte para imprimir o guardar como PDF.
 - Muestra cuánto se movió cada punto (ΔE, ΔN y desplazamiento, con mínimo, promedio y máximo del lote), la latitud y longitud de destino, los elipsoides de los dos marcos y, en la computadora, un mapa. El reporte impreso no lleva esas columnas.
 - No recibe coordenadas geográficas: para eso está el Conversor UTM.
+- Variables: el resultado queda solo en Recientes, y «Guardar como variable» le pone nombre. «Usar variable» llena la tabla con puntos guardados.
 
 ## utm-converter
 
@@ -20,6 +23,7 @@ La lee el chat de JARVIS para contestar qué hace cada herramienta y dónde est�
 - Convergencia: azimut geodésico = azimut de cuadrícula + convergencia.
 - En la computadora, un mapa muestra la zona UTM y los puntos; sin internet quedan los puntos y los límites de zona, sin fondo. Con NAD27 las cartas del punto son aproximadas, la hoja no las lleva y no se da la ondulación.
 - No cambia de un datum a otro: para eso está TRAN-ALL.
+- Variables: lo convertido queda solo en Recientes, y «Guardar como variable» le pone nombre. «Usar variable» llena la hoja con puntos guardados.
 
 ## gnss-sky
 
@@ -68,6 +72,7 @@ La lee el chat de JARVIS para contestar qué hace cada herramienta y dónde est�
 - Un punto medido en campo se agrega con su ángulo y distancia.
 - «Hoja de campo» imprime el croquis y la tabla de una base, y «Todas las bases» las imprime juntas. Funciona sin internet y conserva el trabajo al recargar.
 - La tabla de radiación da ángulo, distancia, cinta y azimut de cada punto; sus coordenadas están en «Puntos» y en la hoja de campo.
+- «Usar variable» trae puntos de otras herramientas, todos o algunos; «Guardar como variable» guarda los del trabajo para usarlos en otra.
 - Solo trabaja en planta. No abre ni exporta DXF, no genera archivos para la estación y no guía al usuario caminando hacia el punto.
 
 ## altimetry

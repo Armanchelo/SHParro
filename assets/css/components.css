@@ -577,6 +577,40 @@ input:is([type="checkbox"], [type="range"]):disabled { opacity: .5; cursor: not-
 .sp-dialog__text { color: var(--text-2); }
 .sp-dialog__actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--sp-2); }
 
+.sp-dialog--wide { width: min(560px, calc(100vw - 32px)); }
+.sp-dialog--wide .sp-dialog__body { grid-template-columns: minmax(0, 1fr); }
+
+/* ---------- Variables ---------- */
+
+.sp-var-scroll { display: grid; align-content: start; gap: var(--sp-4); max-height: min(420px, 50vh); overflow-y: auto; }
+.sp-vars { display: grid; gap: 2px; }
+.sp-vars__title { padding-bottom: var(--sp-1); color: var(--text-3); font-size: var(--fs-xs); font-weight: 650; }
+.sp-var {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sp-3);
+  width: 100%;
+  min-width: 0;
+  padding: var(--sp-2) var(--sp-3);
+  border: 0;
+  border-radius: var(--r-md);
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.sp-var:hover { background: var(--surface-2); }
+.sp-var > .sp-icon { flex: none; width: 18px; height: 18px; margin-top: 2px; color: var(--accent-text); }
+.sp-var__body { display: grid; flex: 1; min-width: 0; }
+.sp-var__name { font-size: var(--fs-md); font-weight: 600; overflow-wrap: anywhere; }
+.sp-var__meta { color: var(--text-3); font-size: var(--fs-xs); }
+.sp-var__why { color: var(--warning); font-size: var(--fs-xs); }
+.sp-var[aria-disabled="true"] { cursor: not-allowed; }
+.sp-var[aria-disabled="true"]:hover { background: none; }
+.sp-var[aria-disabled="true"] > .sp-icon, .sp-var[aria-disabled="true"] .sp-var__name { color: var(--text-3); }
+.sp-var-points input { width: 18px; height: 18px; }
+
 /* ---------- Toast ---------- */
 
 .sp-toast-region {
@@ -604,6 +638,7 @@ input:is([type="checkbox"], [type="range"]):disabled { opacity: .5; cursor: not-
 }
 .sp-toast .sp-icon { width: 18px; height: 18px; margin-top: 1px; }
 .sp-toast--danger { background: var(--danger); color: var(--surface); }
+.sp-toast__action { flex: none; margin-left: auto; padding: 0; border: 0; background: none; color: inherit; font: inherit; font-weight: 700; text-decoration: underline; cursor: pointer; }
 .sp-toast.is-leaving { opacity: 0; transform: translateY(6px); transition: opacity var(--dur), transform var(--dur); }
 
 /* ---------- Spinner ---------- */

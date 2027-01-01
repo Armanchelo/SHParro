@@ -3,14 +3,16 @@ import { fixed, formatNumber, parseNumber } from "../../assets/js/core/format.js
 import { icon } from "../../assets/js/core/icons.js";
 import { confirmDialog, initTabs, notice, setBusy, setStatus, toast } from "../../assets/js/core/ui.js";
 import {
-  DATUMS, activeBase, addBase, addPoint, baseFactors, baseTable, connect, createJob, findPoint, importPoints, keepUnassigned,
+  activeBase, addBase, addPoint, baseFactors, baseTable, clearPoints, connect, createJob, findPoint, importPoints, keepUnassigned,
   lineNear, nextName, pointNear, removeBase, removePoint, snap
 } from "./job.js";
 import { azimuth, checkBase, distance, formatAngle, pointFrom, readAngle } from "./radiation.js";
 import { checkPoints, warningTexts } from "./points.js";
 import { createPlan } from "../../assets/js/core/plan.js";
 import { meanElevation } from "../../assets/js/core/dem.js";
-import { utmToGeographic } from "../../assets/js/core/geodesy.js";
+import { DATUMS, utmToGeographic } from "../../assets/js/core/geodesy.js";
+import { withIds } from "../../assets/js/core/variables.js";
+import { saveButton, variableInput } from "../../assets/js/core/variables-ui.js";
 import { drawScene } from "./scene.js";
 import { distanceLabel, factorList, fieldSheets } from "./field-sheet.js";
 import { datumOptions, openImport } from "./import-dialog.js";
@@ -354,6 +356,38 @@ $("#openImport").addEventListener("click", async () => {
   const repeated = data.points.length - added;
   toast(`${plural(added, "punto agregado", "puntos agregados")}${repeated ? `; ${repeated} ya estaban` : ""}.`, { tone: "success" });
 });
+
+/* ---------- Variables ---------- */
+
+const jobSystem = () => (job.zone ? { kind: "utm", zone: job.zone, datum: job.datum, epoch: null } : { kind: "local" });
+
+variableInput({
+  button: $("#useVariable"),
+  need: () => ({ types: ["points"], system: job.points.length ? jobSystem() : null, kind: "utm", zones: [11, 12, 13, 14, 15, 16] }),
+  hasData: () => job.points.length > 0,
+  apply({ points, system, replace }) {
+    let added = 0;
+    const steps = undoStack.length;
+    change(() => {
+      if (replace) clearPoints(job);
+      if (!job.points.length) setSystem(system.zone ?? null, system.datum ?? null);
+      added = importPoints(job, points);
+    });
+    plan.fit();
+    const repeated = points.length - added;
+    return {
+      message: `${plural(added, "punto agregado", "puntos agregados")}${repeated ? `; ${repeated} ya estaban` : ""}.`,
+      // Solo si es lo último que se hizo: después, deshacer quitaría otra cosa.
+      undo: () => { if (undoStack.length === steps + 1) travel(undoStack, redoStack); else toast("Ya hubo otros cambios: usa Deshacer las veces que haga falta."); }
+    };
+  }
+});
+
+saveButton($("#saveVariable"), () => (job.points.length ? {
+  type: "points", name: job.name || "Puntos de Replanteo", system: jobSystem(),
+  data: { points: withIds(job.points.map(({ name, n, e, measured }) => ({ name, n, e, source: { method: measured ? "total-station" : "unknown" } }))) },
+  origin: { tool: "stakeout", params: {} }
+} : null));
 
 $("#newJob").addEventListener("click", async () => {
   if (job.points.length && !await confirmDialog({

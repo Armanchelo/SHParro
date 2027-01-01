@@ -2,16 +2,8 @@
  * El trabajo de replanteo: datos planos (se guardan como JSON) y operaciones sobre ellos, sin interfaz.
  * Los puntos se enlazan por `id`; el nombre se puede repetir y cambiar.
  */
-import { ELLIPSOIDS } from "../../assets/js/core/geodesy.js";
+import { DATUMS } from "../../assets/js/core/geodesy.js";
 import { azimuth, angleDifference, distance, radiate, scaleFactors } from "./radiation.js";
-
-export const DATUMS = {
-  itrf2008: { name: "ITRF2008", ellipsoid: ELLIPSOIDS.grs80 },
-  itrf2014: { name: "ITRF2014", ellipsoid: ELLIPSOIDS.grs80 },
-  itrf92: { name: "ITRF92", ellipsoid: ELLIPSOIDS.grs80 },
-  wgs84: { name: "WGS84", ellipsoid: ELLIPSOIDS.wgs84 },
-  nad27: { name: "NAD27", ellipsoid: ELLIPSOIDS.clarke1866 }
-};
 
 /** zone null = coordenadas locales. excluded: puntos que no se marcan desde esa base. */
 export function createJob() {
@@ -31,8 +23,9 @@ export function nextName(job) {
   return String(1 + job.points.reduce((max, { name }) => (/^\d{1,9}$/.test(name) ? Math.max(max, Number(name)) : max), 0));
 }
 
-export function addPoint(job, { n, e, name, measured = false }) {
-  const point = { id: job.nextId++, name: name || nextName(job), n, e, ...(measured && { measured: true }) };
+/** from: la variable de donde salió y las coordenadas que tenía, para avisar si cambian. */
+export function addPoint(job, { n, e, name, measured = false, from = null }) {
+  const point = { id: job.nextId++, name: name || nextName(job), n, e, ...(measured && { measured: true }), ...(from && { from }) };
   job.points.push(point);
   return point;
 }
@@ -96,6 +89,12 @@ export function importPoints(job, points, stations = []) {
     });
   }
   return added;
+}
+
+/** Quita puntos, líneas y bases, pero conserva nombre y sistema. Los ids no se reutilizan. */
+export function clearPoints(job) {
+  Object.assign(job, { points: [], lines: [], bases: [], active: 0 });
+  addBase(job);
 }
 
 /** Factores en la estación de la base, o null si no hay zona, altura o un este razonable. */

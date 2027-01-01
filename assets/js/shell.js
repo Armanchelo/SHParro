@@ -9,6 +9,8 @@ import { toast } from "./core/ui.js";
 import { matchesQuery } from "./core/format.js";
 import { hubAvailable } from "./core/hub.js";
 import { crearFondo, crearNube } from "./home-cloud.js";
+import { startVariablesPanel } from "./variables-panel.js";
+import { TOOL_NAMES } from "./core/variables-ui.js";
 
 const FALLBACK_TOOLS = [
   { id: "tran-all", name: "Transformación de coordenadas INEGI", shortName: "TRAN-ALL", description: "Transforma coordenadas UTM entre NAD27, ITRF92 y ITRF2008 con los servicios oficiales de INEGI.", category: "Coordenadas", path: "./tools/tran-all/", status: "available", offline: false, icon: "globe" },
@@ -188,7 +190,7 @@ function frameFor(tool) {
   frame.allow = "geolocation; clipboard-read; clipboard-write; fullscreen";
   frame.hidden = true;
   frame.addEventListener("load", () => {
-    if (activeToolId === tool.id) toolLoading.hidden = true;
+    if (activeToolId === tool.id) { toolLoading.hidden = true; variablesPanel.refresh(); }
     // Same-origin tools: let Ctrl+K and Escape reach the shell while focus is inside the tool.
     try { frame.contentWindow.addEventListener("keydown", handleGlobalKeys); } catch { /* cross-origin tool */ }
   });
@@ -208,6 +210,7 @@ function showHome() {
   renderRecent();
   markActiveNav();
   updateHomeArt();
+  variablesPanel.refresh();
 }
 
 function showTool(id, extra) {
@@ -229,6 +232,7 @@ function showTool(id, extra) {
   renderTopbar(tool);
   markActiveNav();
   rememberTool(id);
+  variablesPanel.refresh();
   if (!tool.offline && !navigator.onLine) toast("Sin conexión: esta herramienta necesita internet para consultar sus servicios.", { tone: "danger" });
   frame.focus?.();
 }
@@ -330,6 +334,14 @@ paletteList.addEventListener("click", event => {
 });
 palette.addEventListener("click", event => { if (event.target === palette) palette.close(); });
 
+/* ---------- Variables ---------- */
+
+const variablesPanel = startVariablesPanel({
+  /** The open tool and what it takes, or null at home. */
+  tool: () => (activeToolId ? { name: TOOL_NAMES[activeToolId], window: frames.get(activeToolId)?.contentWindow } : null),
+  onToggle: open => { if (MOBILE.matches) { closeDrawer(); $("#scrim").hidden = !open; } }
+});
+
 /* ---------- Global keys and connection ---------- */
 
 function handleGlobalKeys(event) {
@@ -338,6 +350,7 @@ function handleGlobalKeys(event) {
     openPalette();
   } else if (event.key === "Escape") {
     closeDrawer();
+    variablesPanel.close();
   }
 }
 
@@ -370,7 +383,7 @@ async function start() {
 
   $("#collapseSidebar").addEventListener("click", () => setCollapsed(shell.dataset.sidebar !== "collapsed"));
   $("#openDrawer").addEventListener("click", openDrawer);
-  $("#scrim").addEventListener("click", closeDrawer);
+  $("#scrim").addEventListener("click", () => { closeDrawer(); variablesPanel.close(); });
   ["#openPaletteSidebar", "#openPaletteHero", "#openPaletteTopbar"].forEach(selector => $(selector).addEventListener("click", openPalette));
   $$('[data-nav="home"]').forEach(link => link.addEventListener("click", goHome));
   $("#reloadTool").addEventListener("click", () => {
@@ -384,7 +397,7 @@ async function start() {
   window.addEventListener("hashchange", route);
   window.addEventListener("online", () => updateConnection(true));
   window.addEventListener("offline", () => updateConnection(true));
-  MOBILE.addEventListener("change", closeDrawer);
+  MOBILE.addEventListener("change", () => { closeDrawer(); variablesPanel.close(); });
 
   hubAvailable().then(available => { $("#hubLink").hidden = !available; });
 
